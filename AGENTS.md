@@ -7,31 +7,23 @@ Auth: Clerk (phone OTP). DB/backend: Convex. Same stack as the sibling Saptagita
 
 ## Goal of the current milestone
 
-Build **v14**: an Expo Go–viewable app matching `docs/design/v14/` closely, with its functionality
-working (navigation, Yakṣa's question, Gunometer, Mandala completion, search, series, donate flow,
-profile toggles…). It must run with **zero keys** (mock mode). Convex + Clerk switch on only when env keys exist.
+Build **v17**: an Expo Go–viewable app that matches `docs/design/v17/` closely, in **light and dark mode**, with the whole flow working: first-open onboarding, Home, Practice and Player, Wisdom, Gunometer, Sangha, events, programmes, Give and Profile. It must run with **zero keys** (mock mode). Convex and Clerk switch on only when env keys exist. Content arrives later, screen by screen. Until then, unknowns render as dashed `Slot` placeholders.
 
 ## Design source of truth
 
-**Current target: v14 (locked).** `docs/design/v14/screenshots/*.png` (2×, 390pt) +
-`docs/design/v14/mocks/*.html` (inline styles: copy them), and the rules in **`docs/PRD-v0.5-v14.md`**
-(naming rules N-1…N-5, the four places, screens and routes, data contract additions).
-Where v14 and older docs disagree, **v14 wins**. Naming is binding: never "Gurudev" (use "Mahamuni";
-"Most Venerable Mahamuni" on first introduction), never "Mahagate" (use "Mahagathe Ashram").
-v12 (`docs/design/v12/`, PRD v0.4) and the v3 notes below are kept for history only.
+**Current target: v17 (locked 2 Dec 2026).** Read **`docs/PRD-v0.6-v17.md`** first.
 
-- `docs/design/mocks/*V3.dc.html` — the HTML mocks. All sizes/colours/spacing are inline styles: copy them exactly.
-- `docs/design/screenshots/*V3.png` — rendered at 2× (390pt wide). Compare your screen against these.
-- `docs/design/mocks/BrandV3.dc.html` — the system: brand red `#F60000` (logo/Mandala ring only),
-  action red `#C20000` (buttons, links, active tab), feature gradient `#CC0000→#9A0A0A`
-  (ONE red block per browsing screen), surfaces cream `#FFFBF5` / sand `#F0E8DE` / white card + `#E9DFD3` border.
-  Lora = titles & teachings, Poppins = UI, Noto Serif Devanagari = scripture.
-  (Lora and Poppins are retired in v14: type is now Eczar + Mukta.)
-- The mocks link screens with `href="XxxV3.dc.html"` — those are the navigation flows to implement.
-- `<a href="#…">` anchors in mocks (calendar, vibhaga hubs, pathways, about, rules, Q&A, next episode)
-  are screens/sheets not drawn yet: build them in the same visual language, calm style (no red block).
-- Mock frame heights include the bottom tab bar; in the app the tab bar is the real navigator, and
-  the status bar area is the device's (mocks have ~52px top padding standing in for it).
+- Screens: `docs/design/v17/light/screens/*.jpg` and `docs/design/v17/dark/screens/*.jpg` (2×, 390 pt wide).
+- Exact inline styles: `docs/design/v17/{light,dark}/mocks/*.html`.
+- Every size and colour: `docs/design/v17/generator/fb.py` (the source of truth) and the system sheets `docs/design/v17/system-{light,dark}.png`.
+
+Rules:
+- One frame on every screen: emblem + wordmark, maroon titles, red buttons, red lamps.
+- Places differ only by a soft top halo (Home red, Practice indigo, Wisdom gold, Sangha green) and quiet accents. Never recolour buttons per place.
+- Use only the shared parts in `src/components/ui`. No one-off sizes, radii or colours in screens.
+- Naming is binding: never "Gurudev" (use "Mahamuni"; "Most Venerable Mahamuni" on first introduction), never "Mahagate" (use "Mahagathe Ashram").
+
+v14 (`docs/design/v14/`, PRD v0.5), v12 and the v3 notes are kept for history only.
 
 ## Code layout & rules
 
@@ -39,7 +31,7 @@ v12 (`docs/design/v12/`, PRD v0.4) and the v3 notes below are kept for history o
 src/app/            routes only (Expo Router). Keep screens thin; compose from features.
 src/features/<x>/   screen-specific components (home/, wisdom/, sadhana/, sangha/, profile/, onboarding/)
 src/components/ui/  shared primitives: AppText, Button, Icon, Card, Chip, RedFeature, SandBand, Screen, DetailHeader, TabBar
-src/theme/tokens.ts every colour, font, radius. Never hard-code a hex in a screen — add a token.
+src/theme/tokens.ts every colour (light + dark), font, radius. Never hard-code a hex in a screen — add a token. Read colours through useTheme().
 src/data/           THE DATA CONTRACT: hooks.ts + types.ts. Screens import only from '@/data'.
 src/providers/      AppProviders (Clerk/Convex go here, gated on env)
 convex/             Convex backend (schema, functions, seed)
