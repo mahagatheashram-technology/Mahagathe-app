@@ -49,7 +49,8 @@ export type IconName =
   | 'share'
   | 'scales'
   | 'replay15'
-  | 'forward15';
+  | 'forward15'
+  | 'gift' | 'receipt' | 'moon' | 'users' | 'cal';
 
 type Props = {
   name: IconName;
@@ -262,6 +263,11 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
           </SvgText>
         </>
       );
+    case 'gift': return <><Rect {...p} x="4" y="9" width="16" height="11" rx="1.5" /><Path {...p} d="M4 13h16M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z" /></>;
+    case 'receipt': return <><Path {...p} d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" /><Path {...p} d="M9 8h6M9 11.5h6M9 15h4" /></>;
+    case 'moon': return <Path {...p} d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />;
+    case 'users': return <><Circle {...p} cx="12" cy="8" r="3.5" /><Path {...p} d="M5 20a7 7 0 0 1 14 0" /></>;
+    case 'cal': return <><Rect {...p} x="4" y="5.5" width="16" height="14.5" rx="2" /><Path {...p} d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></>;
     case 'forward15':
       return (
         <>
