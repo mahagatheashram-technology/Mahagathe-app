@@ -229,7 +229,7 @@ export const links = {
 
 /** Single draft exception requested by v14; never presented as approved. */
 export const yakshaQuestions: Omit<YakshaQuestion, 'dayKey'>[] = [{
-  id: 'yaksha-wind', question: 'What is swifter than the wind?', answer: 'The mind', distractors: ['Time', 'A rumour'],
+  id: 'yaksha-wind', question: 'What is swifter than the wind?', answer: 'The mind', distractors: ['Time', 'A rumour', 'An arrow'],
   reference: 'Āraṇyaka Parva 3.297 [verse to confirm]',
   meaning: 'Nothing outruns a thought. Today, notice where yours runs before you follow it. [draft, to approve]', approved: false,
 }];

@@ -1,0 +1,182 @@
+/**
+ * v17 data contract, area A: first open, signing in, Home and the daily riddle.
+ *
+ * Mock mode (no keys) rules, so every state can be reached in Expo Go:
+ *  - Sign-in code `000000` is always wrong (the OtpWrong state). Any other 6 digits are right.
+ *  - A phone number ending in `0` finds an account that already has lamps (the Merge screen).
+ *  - Onboarding answers are device-local; they are copied into the account profile after sign-in.
+ *
+ * Query hooks return `undefined` while loading and `null` for none.
+ */
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+
+import { isLiveBackend } from '../backend';
+import { useClock } from '../clock';
+import { useAnswerYaksha, useMandala, useProfile, useSession, useTodayPractice, useTodayYaksha, useUpdateProfile } from '../hooks';
+import type { AgeBand, YakshaQuestion } from '../types';
+
+// ───────────────────────────── Onboarding (device-local) ─────────────────────────────
+
+export type OnboardingAgeBand = 'u13' | '13-17' | '18-24' | '25-39' | '40-59' | '60+';
+export const ONBOARDING_AGE_BANDS: { value: OnboardingAgeBand; label: string }[] = [
+  { value: 'u13', label: 'Under 13' }, { value: '13-17', label: '13–17' }, { value: '18-24', label: '18–24' },
+  { value: '25-39', label: '25–39' }, { value: '40-59', label: '40–59' }, { value: '60+', label: '60 or over' },
+];
+export const isUnder18 = (band?: OnboardingAgeBand) => band === 'u13' || band === '13-17';
+/** The account profile (v14 contract) uses its own bands; this maps v17 bands onto them. */
+export const profileAgeBand = (band: OnboardingAgeBand): AgeBand =>
+  ({ u13: 'under13', '13-17': '13-17', '18-24': '18-24', '25-39': '25-44', '40-59': '45-64', '60+': '65plus' } as const)[band];
+export type ConsentState = 'none' | 'pending' | 'approved';
+export type OnboardingValue = {
+  seen: boolean; name?: string; ageBand?: OnboardingAgeBand; consent: ConsentState;
+  setSeen: (seen: boolean) => void; setName: (name: string | undefined) => void;
+  setAgeBand: (band: OnboardingAgeBand | undefined) => void; setConsent: (consent: ConsentState) => void;
+};
+type Saved = { seen: boolean; name?: string; ageBand?: OnboardingAgeBand; consent: ConsentState };
+const KEY = 'mg-v17-onboarding';
+const BANDS = ONBOARDING_AGE_BANDS.map(b => b.value);
+let saved: Saved = { seen: false, consent: 'none' };
+let ready = false;
+let hydration: Promise<void> | undefined;
+const listeners = new Set<() => void>();
+const setters = {
+  setSeen: (seen: boolean) => update({ seen }),
+  setName: (name: string | undefined) => update({ name: name?.trim().slice(0, 40) || undefined }),
+  setAgeBand: (ageBand: OnboardingAgeBand | undefined) => update({ ageBand }),
+  setConsent: (consent: ConsentState) => update({ consent }),
+};
+let snapshot: OnboardingValue | undefined;
+function rebuild() { snapshot = ready ? { ...saved, ...setters } : undefined; listeners.forEach(l => l()); }
+function parse(value: string | null): Saved {
+  try {
+    const raw = JSON.parse(value ?? '{}') as Partial<Saved>;
+    return { seen: raw.seen === true, name: typeof raw.name === 'string' ? raw.name.slice(0, 40) : undefined,
+      ageBand: BANDS.includes(raw.ageBand as OnboardingAgeBand) ? raw.ageBand : undefined,
+      consent: raw.consent === 'pending' || raw.consent === 'approved' ? raw.consent : 'none' };
+  } catch { return { seen: false, consent: 'none' }; }
+}
+function hydrate() {
+  return hydration ??= (async () => {
+    try {
+      const value = Platform.OS === 'web' ? typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY) : await SecureStore.getItemAsync(KEY);
+      saved = { ...parse(value), ...(ready ? saved : {}) };
+    } catch { /* Storage can be unavailable; this session still works. */ }
+    ready = true; rebuild();
+  })();
+}
+async function persist() {
+  const value = JSON.stringify(saved);
+  try { if (Platform.OS === 'web') localStorage.setItem(KEY, value); else await SecureStore.setItemAsync(KEY, value); } catch { /* Keep session state. */ }
+}
+function update(patch: Partial<Saved>) { saved = { ...saved, ...patch }; ready = true; rebuild(); void persist(); }
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+/** `undefined` until the device store has been read. */
+export function useOnboarding(): OnboardingValue | undefined {
+  void hydrate();
+  return useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
+}
+/** Dev and tests: forget everything this device knows about onboarding. */
+export function resetOnboarding() { saved = { seen: false, consent: 'none' }; ready = true; rebuild(); void persist(); }
+
+const delay = (ms = 350) => new Promise(resolve => setTimeout(resolve, ms));
+const tenDigits = (phone: string) => { const d = phone.replace(/\D/g, '').slice(-10); if (!/^\d{10}$/.test(d)) throw new Error('Enter a 10-digit mobile number.'); return d; };
+
+/** Mock: records `pending`. Real: creates a Guardian record and sends one SMS with the approval link. */
+export async function requestGuardianConsent(phone: string): Promise<void> {
+  tenDigits(phone); await delay();
+  setters.setConsent('pending');
+}
+
+// ───────────────────────────── Signing in ─────────────────────────────
+
+export const MOCK_WRONG_CODE = '000000';
+export type VerifyResult = 'ok' | 'wrong' | 'merge';
+export type MergeChoice = 'account' | 'guest';
+export type SignInFlow = {
+  sendCode: (phone: string) => Promise<void>;
+  verifyCode: (code: string, phone: string) => Promise<VerifyResult>;
+};
+export function useSignInFlow(): SignInFlow {
+  const { sendOtp, verifyOtp } = useSession();
+  const updateProfile = useUpdateProfile();
+  const sendCode = useCallback(async (phone: string) => { await sendOtp(`+91${tenDigits(phone)}`); }, [sendOtp]);
+  const verifyCode = useCallback(async (code: string, phone: string): Promise<VerifyResult> => {
+    if (!isLiveBackend && code === MOCK_WRONG_CODE) { await delay(); return 'wrong'; }
+    if (!(await verifyOtp(code))) return 'wrong';
+    if (snapshot?.name || snapshot?.ageBand) {
+      try { await updateProfile({ ...(snapshot.name ? { displayName: snapshot.name } : {}), ...(snapshot.ageBand ? { ageBand: profileAgeBand(snapshot.ageBand) } : {}) }); } catch { /* Profile sync is best effort. */ }
+    }
+    setters.setSeen(true);
+    return !isLiveBackend && phone.replace(/\D/g, '').endsWith('0') ? 'merge' : 'ok';
+  }, [verifyOtp, updateProfile]);
+  return useMemo(() => ({ sendCode, verifyCode }), [sendCode, verifyCode]);
+}
+/** Both sides of the Merge screen. Mock values; the backend returns the real counts. */
+export type MergeOffer = { name?: string; account: { lamps: number; lastPractised: string }; guest: { lamps: number } };
+export function useMergeOffer(): MergeOffer {
+  const profile = useProfile(); const onboarding = useOnboarding();
+  const name = profile?.displayName?.trim() || onboarding?.name;
+  return useMemo(() => ({ name, account: { lamps: 10, lastPractised: '17 November' }, guest: { lamps: 3 } }), [name]);
+}
+/** Keeps the chosen Mandala. Guna and saved words from the phone are added either way. */
+export async function mergeGuest(choice: MergeChoice): Promise<void> { void choice; await delay(); }
+
+// ───────────────────────────── Daily riddle ─────────────────────────────
+
+const REVIEW_TAG = /\s*\[[^\]]+\]\s*$/;
+const stripTag = (text: string) => text.replace(REVIEW_TAG, '').trimEnd();
+/** Four choices in a fixed, per-question order (the answer is never always first). */
+export function riddleChoices(question: Pick<YakshaQuestion, 'id' | 'answer' | 'distractors'>): string[] {
+  const list = [...question.distractors];
+  list.splice(([...question.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + 1) % (list.length + 1), 0, question.answer);
+  return list;
+}
+export type Riddle = {
+  id: string; dayKey: string; question: string; answer: string; choices: string[];
+  /** "Mahabharata, Āraṇyaka Parva 3.297" */
+  source: string; meaning: string;
+  choice: string | null; revealed: boolean; correct: boolean | null;
+};
+/** Today's riddle with the guest's or account's answer. Playable without an account. */
+export function useRiddle(): { riddle: Riddle | null | undefined; answer: (choice: string | null) => Promise<void> } {
+  const today = useTodayYaksha(); const answer = useAnswerYaksha();
+  const riddle = useMemo<Riddle | null | undefined>(() => today === undefined || today === null ? today : {
+    id: today.question.id, dayKey: today.question.dayKey, question: today.question.question, answer: today.question.answer,
+    choices: riddleChoices(today.question), source: `Mahabharata, ${stripTag(today.question.reference)}`, meaning: stripTag(today.question.meaning),
+    choice: today.state.choice, revealed: today.state.revealed, correct: today.state.correct,
+  }, [today]);
+  return { riddle, answer };
+}
+/** The share-sheet fallback and message. The link domain is still to come, so no link is invented. */
+export function riddleShareText(riddle: Pick<Riddle, 'question' | 'answer' | 'source'>, answered: boolean) {
+  return answered ? `${riddle.question} … ${riddle.answer}. (${riddle.source}) Free in the Mahagathe app.` : `${riddle.question} Can you answer this? Free in the Mahagathe app.`;
+}
+
+// ───────────────────────────── Home ─────────────────────────────
+
+export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string };
+/** Lamps count only for people who can store personal data; a guest starts on the first-day Home. */
+export function useHomeLamps(): HomeLamps {
+  const { canUsePersonalFeatures } = useSession();
+  const mandala = useMandala(); const practice = useTodayPractice();
+  return useMemo(() => {
+    const lit = canUsePersonalFeatures ? mandala?.sittingsDone ?? 0 : 0;
+    const todayDone = canUsePersonalFeatures && !!mandala?.todayComplete;
+    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '' };
+  }, [canUsePersonalFeatures, mandala, practice]);
+}
+/** "Wednesday, 18 November" from the app clock. */
+export function useTodayLabel(): string {
+  const now = useClock();
+  return useMemo(() => {
+    const d = new Date(now);
+    return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]}`;
+  }, [now]);
+}
+/** Good morning / afternoon / evening, from the app clock. */
+export function useGreeting(): string {
+  const hour = new Date(useClock()).getHours();
+  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+}

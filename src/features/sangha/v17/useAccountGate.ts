@@ -5,7 +5,7 @@ import { isLiveBackend, useSession } from '@/data';
 
 /**
  * Registering, enrolling and monthly giving need an account (PRD v0.6 §4). Returns a check: `true` means go ahead,
- * `false` means the `/sign-in` sheet was opened with `returnTo` set to this screen, so the person can repeat the action.
+ * `false` means the `/sign-in` sheet was opened with `then` set to this screen, so the person can repeat the action.
  * With no keys (mock mode) the person counts as signed in so every screen can be tried.
  */
 export function useAccountGate() {
@@ -14,7 +14,7 @@ export function useAccountGate() {
   const { canUsePersonalFeatures } = useSession();
   return useCallback(() => {
     if (!isLiveBackend || canUsePersonalFeatures) return true;
-    router.push({ pathname: '/sign-in', params: { returnTo: pathname } });
+    router.push({ pathname: '/sign-in', params: { then: pathname } });
     return false;
   }, [canUsePersonalFeatures, pathname, router]);
 }

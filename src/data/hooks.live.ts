@@ -166,7 +166,7 @@ export function useTodayYaksha(): import('./types').TodayYaksha | null | undefin
   const result = useQuery(api.v14.todayYaksha, {});
   const { isSignedIn } = useSession();
   const guest = useGuestYakshaAnswers();
-  return useMemo(() => !result ? result : ({ question: { ...result.question, distractors: result.question.distractors as [string, string] }, state: !isSignedIn && guest[result.question.dayKey]?.questionId === result.question.id ? guest[result.question.dayKey] : result.state }), [result, isSignedIn, guest]);
+  return useMemo(() => !result ? result : ({ question: { ...result.question, distractors: result.question.distractors }, state: !isSignedIn && guest[result.question.dayKey]?.questionId === result.question.id ? guest[result.question.dayKey] : result.state }), [result, isSignedIn, guest]);
 }
 export function useAnswerYaksha() {
   const save = useMutation(api.v14.answerYaksha); const today = useTodayYaksha(); const { isSignedIn } = useSession();

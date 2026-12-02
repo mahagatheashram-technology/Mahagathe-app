@@ -43,3 +43,6 @@ export function ThemeLight({ children }: { children: ReactNode }) {
     place: (place: Place) => { const p = v17Places[place]; return { rgb: p.rgb, a: p.a, a2: p.a2, accent: p.accent.light, soft: p.soft.light }; } }), [theme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+
+/** Alias used by the Home share cards. */
+export const LightSurface = ThemeLight;

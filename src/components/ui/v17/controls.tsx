@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputP
 import { Icon, type IconName } from '../Icon';
 import { T } from './Text';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Radii as R, v17Size as Z, v17Space as S, v17Type, type Place } from '@/theme/tokens';
+import { fonts, v17Area, v17Radii as R, v17Size as Z, v17Space as S, v17Type, type Place } from '@/theme/tokens';
 
 type Action = { onPress?: () => void; accessibilityLabel?: string; disabled?: boolean };
 type Styled = { style?: StyleProp<ViewStyle> };
@@ -36,15 +36,19 @@ export function MoreLink({ children = 'see more', onPress, disabled, accessibili
     <T variant="item" color={colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
   </Pressable>;
 }
-export type OptionProps = Action & Styled & { label: string; selected?: boolean; /** Grid options (amounts, Yes/No): centred, with the tick before the label. */ centered?: boolean };
-export function Option({ label, selected = false, centered = false, onPress, disabled, accessibilityLabel, style }: OptionProps) {
+export type OptionProps = Action & Styled & { label: string; selected?: boolean; wrong?: boolean; dimmed?: boolean;
+  /** Grid options (amounts, Yes/No, riddle reveal): centred, with the mark before the label. `centered` is an alias. */ center?: boolean; centered?: boolean };
+export function Option({ label, selected = false, wrong = false, dimmed = false, center = false, centered = false, onPress, disabled, accessibilityLabel, style }: OptionProps) {
   const { colors } = useTheme();
-  const ink = selected ? colors.selText : colors.text;
-  return <Pressable accessibilityRole="radio" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, checked: selected, disabled: !!disabled }} aria-checked={selected} aria-disabled={!!disabled}
-    onPress={onPress} disabled={disabled} style={[styles.option, centered && styles.optionCentred, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: selected ? colors.selFill : colors.optionBorder, opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
-    {centered && selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null}
+  const mid = center || centered;
+  const ink = wrong ? colors.redText : selected ? colors.selText : colors.text;
+  const mark = wrong ? <Icon name="close" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null;
+  return <Pressable accessibilityRole="radio" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, checked: selected || wrong, disabled: !!disabled }} aria-checked={selected || wrong} aria-disabled={!!disabled}
+    onPress={onPress} disabled={disabled} style={[styles.option, mid && styles.optionCentred, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: wrong ? colors.redText : selected ? colors.selFill : colors.optionBorder,
+      opacity: disabled ? Z.mutedOpacity : dimmed ? v17Area.dimOpacity : 1, justifyContent: mid ? 'center' : 'space-between' }, style]}>
+    {mid ? mark : null}
     <T variant="item" color={ink} style={{ flexShrink: 1 }}>{label}</T>
-    {!centered && selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null}
+    {mid ? null : mark}
   </Pressable>;
 }
 export function OptionGrid({ options, value, onChange, columns = 2, centered = false, style, accessibilityLabel = 'Options' }: Styled & {
@@ -66,8 +70,8 @@ export function Chip({ label, selected, disabled, onPress, accessibilityLabel, s
     <T variant="item" color={ink} style={{ fontSize: Z.smallText }}>{label}</T>
   </Pressable>;
 }
-export type InputProps = TextInputProps & { label?: string; state?: 'default' | 'focus' | 'locked'; right?: ReactNode; containerStyle?: StyleProp<ViewStyle> };
-export function Input({ label, state = 'default', right, containerStyle, style, onFocus, onBlur, multiline, editable, accessibilityLabel, ...props }: InputProps) {
+export type InputProps = TextInputProps & { label?: string; state?: 'default' | 'focus' | 'locked'; left?: ReactNode; right?: ReactNode; containerStyle?: StyleProp<ViewStyle> };
+export function Input({ label, state = 'default', left, right, containerStyle, style, onFocus, onBlur, multiline, editable, accessibilityLabel, ...props }: InputProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const locked = state === 'locked';
@@ -76,6 +80,7 @@ export function Input({ label, state = 'default', right, containerStyle, style, 
     {label ? <T variant="meta" style={styles.inputLabel}>{label}</T> : null}
     <View style={[styles.input, { minHeight: multiline ? Z.multiline : Z.large, alignItems: multiline ? 'flex-start' : 'center',
       backgroundColor: locked ? colors.fill : colors.card, borderColor: active ? colors.text : colors.optionBorder, borderWidth: active ? Z.focusBorder : Z.controlBorder }]}>
+      {left}
       <TextInput {...props} accessibilityLabel={accessibilityLabel ?? label ?? props.placeholder} accessibilityState={{ disabled: locked || editable === false }} aria-disabled={locked || editable === false}
         editable={!locked && editable !== false} multiline={multiline} placeholderTextColor={colors.faint} selectionColor={colors.redText}
         onFocus={event => { setFocused(true); onFocus?.(event); }} onBlur={event => { setFocused(false); onBlur?.(event); }}
@@ -177,7 +182,7 @@ const styles = StyleSheet.create({
   chip: { minHeight: Z.touch, borderRadius: R.pill, borderWidth: Z.controlBorder, paddingHorizontal: S.cardPad, gap: S.sm, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
   inputLabel: { fontFamily: fonts.uiSemibold, marginBottom: S.sm },
   input: { borderRadius: R.control, paddingHorizontal: S.input, flexDirection: 'row', gap: S.md },
-  inputText: { ...v17Type.body, flex: 1, minWidth: 0, padding: 0, paddingVertical: S.xs },
+  inputText: { ...v17Type.body, flex: 1, minWidth: 0, padding: 0, paddingVertical: S.xs, outlineWidth: 0 },
   toggleTarget: { minWidth: Z.toggleWidth, minHeight: Z.touch, justifyContent: 'center', alignItems: 'center' },
   toggle: { width: Z.toggleWidth, height: Z.toggleHeight, borderRadius: Z.toggleHeight / 2 },
   thumb: { position: 'absolute', top: Z.toggleInset, width: Z.toggleThumb, height: Z.toggleThumb, borderRadius: R.pill, shadowOpacity: .25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
