@@ -1,1 +1,1 @@
-export { SanghaScreen as default } from '@/features/sangha/SanghaScreen';
+export { SanghaScreen as default } from '@/features/sangha/v17/SanghaScreen';

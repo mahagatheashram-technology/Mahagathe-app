@@ -260,3 +260,11 @@ export const v17Size = {
   galleryHalo: 150, galleryHall: 360,
   player: { glow: 180, lamp: 64, button: 80, buttonFirst: 88, bar: 4, skip: 36, afterRing: 240, mandalaRing: 260, checkBox: 28, lockDot: 28, lockIcon: 14, alertIcon: 48, glowAlpha: .24, glowEnd: .7 },
 } as const;
+
+/** Sangha, events, programmes and Give (v17 area D): sizes the mocks use that the shared scale has no name for. */
+export const v17Sangha = {
+  cardPhoto: 104, thumb: 64, thumbWidth: 84, map: 120, mapGrid: 22, childAge: 120, copyGutter: space.gutterWide, hallBadge: 40,
+  mark: { fontFamily: fonts.serif, fontSize: 40, lineHeight: 40 },
+  markHero: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 34 },
+  gridLine: .5, gridAlpha: .6,
+} as const;

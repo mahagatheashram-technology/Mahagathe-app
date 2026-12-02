@@ -52,7 +52,8 @@ export type IconName =
   | 'forward15'
   | 'gift' | 'receipt' | 'moon' | 'users' | 'cal'
   | 'alert'
-  | 'repeat';
+  | 'repeat'
+  | 'rupee' | 'child';
 
 type Props = {
   name: IconName;
@@ -257,6 +258,8 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
       return <Path {...p} d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z" />;
     case 'alert': return <><Path {...p} d="M12 4l9 16H3z" /><Path {...p} d="M12 10v4.5M12 17.2v.2" /></>;
     case 'repeat': return <><Path {...p} d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><Path {...p} d="M18 3v4h-4M6 21v-4h4" /></>;
+    case 'rupee': return <Path {...p} d="M7 5h10M7 9h10M7 5c6 0 6 8 0 8l7 6" />;
+    case 'child': return <><Circle {...p} cx={12} cy={6.5} r={2.5} /><Path {...p} d="M8 21v-6.5l-2-3.5 4-1.5h4l4 1.5-2 3.5V21M10 21v-4h4v4" /></>;
     case 'replay15':
       return (
         <>
