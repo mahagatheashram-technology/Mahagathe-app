@@ -31,6 +31,8 @@ export default function RootLayout() {
             <Stack.Screen name="sign-in" />
             <Stack.Screen name="setup" />
             <Stack.Screen name="player/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="practice/checklist" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="practice/done" options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack>
           </AccountRouteGate>
         </AppProviders>

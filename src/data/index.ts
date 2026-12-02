@@ -7,3 +7,4 @@ export { isLiveBackend } from './backend';
 export { gunaResultFromAnswers } from './v14';
 
 export * from './v17/profile';
+export * from './v17/practice';

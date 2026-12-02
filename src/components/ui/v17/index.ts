@@ -9,3 +9,4 @@ export { Emblem, Wordmark } from './brand';
 export { TabBar, type TabName } from './TabBar';
 export { TimeWheel, type WheelTime } from './wheels';
 export { IdentityHeader } from './identity';
+export { SlotText, PlayerLamp, RoundButton, ProgressBar, SkipButton, CheckRow, LockDot, type SlotPart } from './practice';

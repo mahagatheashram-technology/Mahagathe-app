@@ -1,3 +1,1 @@
-import MandalaScreen from '@/features/sadhana/MandalaScreen';
-
-export default MandalaScreen;
+export { default } from '@/features/practice/MandalaScreen';

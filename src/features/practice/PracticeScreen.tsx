@@ -1,0 +1,65 @@
+import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { useDailyReminder, usePracticeCount } from '@/data';
+import { formatReminder } from '@/features/sadhana/format';
+import {
+  Button, CardRows, ListRow, LampRing, LockDot, MoreLink, NumDot, Screen, SectionTitle,
+  Skeleton, SlotText, T, TabHeader,
+} from '@/components/ui/v17';
+import { useTheme } from '@/theme/ThemeProvider';
+import { fonts, v17Size as Z, v17Space as S } from '@/theme/tokens';
+import { beginLabel, lampsLeftCopy } from './copy';
+
+/** Practice tab: lamps, begin, the path of practice, the daily reminder. */
+export function PracticeScreen() {
+  const router = useRouter();
+  const { place } = useTheme();
+  const count = usePracticeCount();
+  const reminder = useDailyReminder();
+  const first = count?.lit === 0;
+  return <Screen place="practice">
+    <TabHeader title="Practice" />
+    <View style={styles.hero}>
+      {count === undefined ? <Skeleton width={Z.lampRing} height={Z.lampRing} />
+        : <LampRing lit={count.lit} size={200} place="practice" />}
+      {count && !first ? <MoreLink onPress={() => router.push('/mandala')} style={styles.centre}>See your Mandala</MoreLink> : null}
+      {count ? <T variant="body" tone="meta" style={[styles.copy, { marginTop: first ? S.row : 0 }]}>{lampsLeftCopy(count.lit, count.total)}</T> : null}
+      <Button icon="play" label={count ? beginLabel(count.lit, count.total) : 'Begin today’s practice'} disabled={count === undefined} onPress={() => router.push('/practice/checklist')} />
+    </View>
+    <SectionTitle>The path of practice</SectionTitle>
+    <CardRows style={styles.card}>
+      <View style={styles.step}>
+        <NumDot place="practice">1</NumDot>
+        <View style={styles.stepCopy}>
+          <T variant="item">Samatha meditation</T>
+          <SlotText variant="meta" parts={['Calm-abiding meditation with the breath, about', { slot: 'N' }, 'min. Open to everyone.']} />
+          {first ? null : <T variant="caption" color={place('practice').accent} style={styles.practising}>You’re practising this</T>}
+        </View>
+      </View>
+      <View style={styles.step}>
+        <LockDot />
+        <View style={styles.stepCopy}>
+          <T variant="item">Dhyanbhaari</T>
+          <T variant="meta">Taught in person at Dhyanodaya. Opens here after your first class.</T>
+          <Button kind="secondary" size="small" label="See classes" onPress={() => router.push('/programme/dhyanodaya')} style={styles.classes} />
+        </View>
+      </View>
+    </CardRows>
+    <CardRows style={styles.reminder}>
+      <ListRow icon="bell" title="Daily reminder" meta={reminder === undefined ? undefined : reminder.time ? `${formatReminder(reminder.time)} · change in Profile` : 'Off · set it in Profile'}
+        accessibilityLabel={reminder?.time ? `Daily reminder, ${formatReminder(reminder.time)}. Change in Profile` : 'Daily reminder, off. Set it in Profile'} onPress={() => router.push('/profile')} />
+    </CardRows>
+  </Screen>;
+}
+const styles = StyleSheet.create({
+  hero: { alignItems: 'center', paddingHorizontal: S.gutter, paddingTop: S.row },
+  centre: { alignSelf: 'center' },
+  copy: { textAlign: 'center', marginHorizontal: S.row, marginBottom: S.header },
+  card: { marginHorizontal: S.gutter },
+  step: { flexDirection: 'row', gap: S.row + S.xxs, padding: S.cardPad },
+  stepCopy: { flex: 1, minWidth: 0, gap: S.xxs },
+  practising: { fontFamily: fonts.uiSemibold, marginTop: S.xs },
+  classes: { marginTop: S.lg },
+  reminder: { marginHorizontal: S.gutter, marginTop: S.cardGap, marginBottom: S.actionTop + S.xs },
+});
