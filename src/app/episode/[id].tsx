@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { EpisodeReader } from '@/features/wisdom/EpisodeReader';
+import { EpisodeScreen } from '@/features/wisdom/v17/EpisodeScreen';
 
-export default function EpisodeScreen() {
+export default function EpisodeRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <EpisodeReader key={id} episodeId={id ?? ''} />;
+  return <EpisodeScreen key={id} episodeId={id ?? ''} />;
 }

@@ -36,3 +36,10 @@ export function ThemeSurface({ tone, children }: { tone: 'hall' | 'feature'; chi
   } }), [theme, tone]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+/** Share images stay light in both modes: render them inside this. */
+export function ThemeLight({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const value = useMemo<Theme>(() => ({ ...theme, mode: 'light', colors: v17Colors.light,
+    place: (place: Place) => { const p = v17Places[place]; return { rgb: p.rgb, a: p.a, a2: p.a2, accent: p.accent.light, soft: p.soft.light }; } }), [theme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

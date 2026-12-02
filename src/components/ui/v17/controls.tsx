@@ -136,7 +136,39 @@ export function Skeleton({ width = '100%', height = Z.smallIcon, style }: Styled
   const { colors } = useTheme();
   return <View accessibilityRole="progressbar" accessibilityLabel="Loading" style={[{ width, height, borderRadius: R.skeleton, backgroundColor: colors.skeleton }, style]} />;
 }
+/** 44 pt round button in the fill colour: Save, Aa, close. Pass an icon or a short text label (Aa). */
+export function CircleButton({ icon, label, accessibilityLabel, onPress, selected, style }: Action & Styled & { icon?: IconName; label?: string; accessibilityLabel: string; selected?: boolean }) {
+  const { colors } = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress}
+    style={({ pressed }) => [styles.circleButton, { backgroundColor: colors.fill, opacity: pressed ? Z.pressedOpacity : 1 }, style]}>
+    {icon ? <Icon name={icon} size={Z.headerIcon} color={colors.text} strokeWidth={2} /> : <T variant="section" color={colors.text} style={{ fontFamily: fonts.serif, fontSize: Z.smallIcon, lineHeight: Z.smallIcon * 1.2 }}>{label}</T>}
+  </Pressable>;
+}
+/** The 52 pt search field. Static (a button that opens search) when `onPress` is given, otherwise a real input with a Clear button. */
+export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onClear, placeholder = 'Search teachings and stories', autoFocus, style }: Styled & {
+  value?: string; onChangeText?: (text: string) => void; onSubmitEditing?: () => void; onPress?: () => void; onClear?: () => void; placeholder?: string; autoFocus?: boolean;
+}) {
+  const { colors } = useTheme();
+  const body = onPress
+    ? <T variant="body" color={colors.faint} style={{ flex: 1 }}>{placeholder}</T>
+    : <TextInput accessibilityLabel="Search" value={value} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.faint} autoFocus={autoFocus}
+        returnKeyType="search" selectionColor={colors.redText} style={[styles.searchText, { color: colors.text }]} />;
+  const field = <View accessibilityRole="search" style={[styles.search, { backgroundColor: colors.card, borderColor: colors.optionBorder }, style]}>
+    <Icon name="search" size={Z.icon - 2} color={colors.faint} />
+    {body}
+    {!onPress && value ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={onClear} hitSlop={S.md} style={styles.searchClear}><Icon name="close" size={Z.smallIcon} color={colors.meta} /></Pressable> : null}
+  </View>;
+  return onPress ? <Pressable accessibilityRole="search" accessibilityLabel={placeholder} onPress={onPress}>{field}</Pressable> : field;
+}
+/** Thin step bar (Gunometer): `done` of `total` segments in the place accent, the rest in hairline. */
+export function Segments({ done, total, place = 'wisdom', accessibilityLabel, style }: Styled & { done: number; total: number; place?: Place; accessibilityLabel?: string }) {
+  const theme = useTheme();
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={accessibilityLabel ?? `${done} of ${total}`} accessibilityValue={{ min: 0, max: total, now: done }} style={[styles.segments, style]}>
+    {Array.from({ length: total }, (_, i) => <View key={i} style={[styles.segment, { backgroundColor: i < done ? theme.place(place).accent : theme.colors.hairline }]} />)}
+  </View>;
+}
 const styles = StyleSheet.create({
+  segments: { flexDirection: 'row', gap: Z.segmentGap }, segment: { flex: 1, height: Z.segmentHeight, borderRadius: R.grabber },
   button: { borderRadius: R.control, flexDirection: 'row', gap: S.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.cardPad, paddingVertical: S.sm },
   link: { minHeight: Z.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   option: { minHeight: Z.large, paddingHorizontal: S.cardPad, paddingVertical: S.md, borderRadius: R.control, borderWidth: Z.controlBorder, flexDirection: 'row', gap: S.actionGap, alignItems: 'center', justifyContent: 'space-between' },
@@ -154,5 +186,9 @@ const styles = StyleSheet.create({
   round: { borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   stepper: { flexDirection: 'row', gap: S.stepper, alignItems: 'center' },
   stepperButton: { width: Z.large, minHeight: Z.large, borderRadius: R.control, borderWidth: Z.controlBorder, alignItems: 'center', justifyContent: 'center' },
+  circleButton: { width: Z.touch, height: Z.touch, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
+  search: { minHeight: Z.large, borderRadius: R.control, borderWidth: Z.controlBorder, paddingHorizontal: S.input, flexDirection: 'row', alignItems: 'center', gap: S.lg },
+  searchText: { ...v17Type.body, flex: 1, minWidth: 0, padding: 0, minHeight: Z.touch },
+  searchClear: { minWidth: Z.touch, minHeight: Z.touch, alignItems: 'center', justifyContent: 'center', marginRight: -S.input + S.sm },
   stepperValue: { minWidth: Z.stepperText, fontSize: Z.stepperText, lineHeight: Z.stepperLineHeight, textAlign: 'center' },
 });

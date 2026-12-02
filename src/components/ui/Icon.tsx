@@ -9,6 +9,7 @@ import { colors, fonts } from '@/theme/tokens';
 export type IconName =
   | 'lampi' | 'open-book' | 'leafi' | 'people' | 'save' | 'pin' | 'close' | 'waves' | 'down'
   | 'retake'
+  | 'savef' | 'sun' | 'link'
   | 'lamp'
   | 'offering-hands'
   | 'globe'
@@ -89,6 +90,9 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
     case 'people':
       return <><Circle {...p} cx={9} cy={8.5} r={3} /><Path {...p} d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 6a3 3 0 0 1 0 6M17 14.5a5.5 5.5 0 0 1 3.5 4.5" /></>;
     case 'save': return <Path {...p} d="M7 4h10v16l-5-4-5 4z" />;
+    case 'savef': return <Path {...p} d="M7 4h10v16l-5-4-5 4z" fill={color} />;
+    case 'sun': return <><Circle {...p} cx="12" cy="12" r="4" /><Path {...p} d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" /></>;
+    case 'link': return <><Path {...p} d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><Path {...p} d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>;
     case 'pin': return <><Path {...p} d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><Circle {...p} cx={12} cy={10} r={2.3} /></>;
     case 'close': return <Path {...p} d="M7 7l10 10M17 7L7 17" />;
     case 'down': return <Path {...p} d="M6 9l6 6 6-6" />;

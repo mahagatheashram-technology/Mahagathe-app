@@ -108,7 +108,7 @@ export const mandalaDays: MandalaDayState[] = Array.from({ length: 40 }, (_, i) 
 export const groupCount: GroupCount = { todayCount: 318, cycleSittings: 14206 };
 
 export const seasons: Season[] = [
-  { id: 'adi', number: 1, roman: 'I', name: 'Ādi', devanagari: 'आदि', title: 'Ādi Parva', blurb: 'The bard at Naimiṣa, the serpent sacrifice, the Kuru line.', episodeCount: 10, status: 'published' },
+  { id: 'adi', number: 1, roman: 'I', name: 'Ādi', devanagari: 'आदि', title: 'Ādi Parva', blurb: 'The beginning: the bard at Naimiṣa, the serpent sacrifice and the Kuru line.', episodeCount: 10, status: 'published' },
   { id: 'sabha', number: 2, roman: 'II', name: 'Sabhā', devanagari: 'सभा', title: 'Sabhā Parva', blurb: '', episodeCount: 0, status: 'coming' },
   { id: 'aranyaka', number: 3, roman: 'III', name: 'Āraṇyaka', devanagari: 'आरण्यक', title: 'Āraṇyaka Parva', blurb: '', episodeCount: 0, status: 'coming' },
   { id: 'virata', number: 4, roman: 'IV', name: 'Virāṭa', devanagari: 'विराट', title: 'Virāṭa Parva', blurb: '', episodeCount: 0, status: 'coming' },
@@ -141,18 +141,17 @@ export const episodes: Episode[] = ADI_TITLES.map((title, i) => ({
     i === 0
       ? [
           'In the forest of Naimiṣa, the sage Śaunaka and his companions had gathered for a sacrifice that would last twelve years. One morning a traveller walked into their clearing: Ugraśravas, a bard who had learned the old stories by heart.',
-          'The sages welcomed him and gave him a seat. When he had rested, they asked where he had come from. He told them he had just heard a great telling — the story of the Bhāratas, first sung by Vyāsa.',
+          'The sages welcomed him and gave him a seat. When he had rested, they asked where he had come from. He told them he had just heard a great telling: the story of the Bhāratas, first sung by Vyāsa.',
           '“Tell it to us,” they said, “just as you heard it.” And so the story begins with a listener asking, and a teller willing to give.',
         ]
       : i === 2 ? [
           'The gods were weary, and the demons were strong. So Viṣṇu gave them a counsel that neither side expected: work together, and churn the ocean of milk for the nectar of immortality.',
           'They took Mount Mandara for a churning rod and the serpent Vāsuki for a rope. The demons seized the head, the gods the tail, and the great ocean began to turn.',
-          '[Episode text continues, as approved]',
         ] : ['[Episode text, written by Mahagathe from the BORI critical edition, pending review.]'],
   reflection:
     i === 0
       ? 'The sages listen before they speak. When did you last listen to someone fully?'
-      : i === 2 ? 'Gods and demons could only win the nectar together. Where in your life does it take both sides?' : '[Reflection prompt pending review.]',
+      : i === 2 ? 'Both sides had to churn. Where in your life does it take working with someone you disagree with?' : '[Reflection prompt pending review.]',
   questions:
     i === 0
       ? [
@@ -235,7 +234,7 @@ export const yakshaQuestions: Omit<YakshaQuestion, 'dayKey'>[] = [{
   meaning: 'Nothing outruns a thought. Today, notice where yours runs before you follow it. [draft, to approve]', approved: false,
 }];
 export const series: Series[] = [
-  { id: 'mahabharata', titleDev: 'महाभारत', title: 'The Mahabharata', color: '#9C3D22', motif: 'wheel', description: '[Series description, as approved]', status: 'reading', parts: seasons.map(s => ({ number: s.number, title: s.title, seasonId: s.id, when: s.number === 2 ? 'December' : s.number > 2 ? '2027' : undefined, episodeIds: episodes.filter(e => e.seasonId === s.id).map(e => e.id), locked: s.status !== 'published' })) },
+  { id: 'mahabharata', titleDev: 'महाभारत', title: 'The Mahabharata', color: '#9C3D22', motif: 'wheel', description: 'The great story, retold from the BORI critical edition in eighteen parvas. Each episode takes about eight minutes.', status: 'reading', parts: seasons.map(s => ({ number: s.number, title: s.title, seasonId: s.id, when: s.number === 2 ? 'December' : s.number > 2 ? '2027' : undefined, episodeIds: episodes.filter(e => e.seasonId === s.id).map(e => e.id), locked: s.status !== 'published' })) },
   { id: 'ramayana', titleDev: 'रामायण', title: 'The Rāmāyaṇa', color: '#4C6639', motif: 'bow', description: 'Vālmīki’s Rāmāyaṇa in seven kāṇḍas, retold one short episode at a time. [Description, as approved]', status: 'upcoming', parts: ['Bāla','Ayodhyā','Araṇya','Kiṣkindhā','Sundara','Yuddha','Uttara'].map((name, i) => ({ number: i + 1, title: `${name} Kāṇḍa`, when: ['January', 'February', 'Later in 2027'][i], locked: true })) },
   { id: 'pashupata', titleDev: 'पाशुपत', title: 'Pāśupata Śaivism', color: '#5E5A57', motif: 'ash', description: '[Series, as approved]', status: 'upcoming', parts: [{ number: 1, title: '[Part title, as approved]', locked: true }] },
   { id: 'iks', titleDev: 'भारतीय ज्ञान', title: 'Indian knowledge systems', color: '#9A6B12', motif: 'yantra', description: '[What the series covers, as approved.] The first session is free.', status: 'free-first', parts: Array.from({ length: 5 }, (_, i) => ({ number: i + 1, title: `[Session ${i + 1} title]`, free: i === 0, locked: i > 0 })) },
