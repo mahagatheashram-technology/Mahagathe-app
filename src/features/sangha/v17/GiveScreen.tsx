@@ -1,0 +1,114 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/ui/Icon';
+import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Screen, SectionTitle, Sheet, T, Toggle } from '@/components/ui/v17';
+import { photos, useDonationOptions, useGive, type PhotoKey } from '@/data';
+import { useTheme } from '@/theme/ThemeProvider';
+import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
+import { formatRupees, giftDay, ordinal } from './format';
+import { Field, Foot, TitleBlock } from './parts';
+import { UpiSheet } from './UpiSheet';
+import { useAccountGate } from './useAccountGate';
+
+const PAN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const DEFAULT_CAUSE = 'bhandara';
+
+/** Give dāna: where it goes, how much, once or monthly, optional 80G receipt, then the UPI hand-off. */
+export function GiveScreen() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { purpose, upi: reopen } = useLocalSearchParams<{ purpose?: string; upi?: string }>();
+  const options = useDonationOptions();
+  const { give, lastInput } = useGive();
+  const gate = useAccountGate();
+  const causes = useMemo(() => options?.purposes ?? [], [options]);
+  const presets = useMemo(() => options?.presets ?? [], [options]);
+  const [causeId, setCauseId] = useState(() => causes.find(c => c.id === (purpose ?? lastInput?.causeId))?.id ?? causes.find(c => c.id === DEFAULT_CAUSE)?.id ?? causes[0]?.id ?? '');
+  const [choice, setChoice] = useState<string | undefined>(() => lastInput ? (presets.includes(lastInput.amount) ? String(lastInput.amount) : 'other') : undefined);
+  const [other, setOther] = useState(() => lastInput && !presets.includes(lastInput.amount) ? String(lastInput.amount) : '');
+  const [repeat, setRepeat] = useState(lastInput?.repeat ?? false);
+  const [want80G, setWant80G] = useState(!!lastInput?.pan);
+  const [pan, setPan] = useState(lastInput?.pan ?? '');
+  const [picking, setPicking] = useState(false);
+  const [sheet, setSheet] = useState(reopen === '1' && !!lastInput);
+  const [abroad, setAbroad] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const cause = causes.find(c => c.id === causeId);
+  const amount = choice === 'other' ? Number(other) || 0 : Number(choice) || 0;
+  const cleanPan = pan.trim().toUpperCase();
+  const panOk = !want80G || PAN.test(cleanPan);
+  const label = amount < 1 ? 'Choose an amount' : !panOk ? 'Enter your PAN to continue' : repeat ? `Give ${formatRupees(amount)} every month` : `Give ${formatRupees(amount)}`;
+  const ready = amount >= 1 && panOk;
+  const photoKey = (cause && cause.id in photos ? cause.id : 'abhyudaya') as PhotoKey;
+  const summary = `${formatRupees(amount)}${repeat ? ' every month' : ''} to ${cause?.name ?? ''}`;
+  const amounts = useMemo(() => [...presets.slice(0, 3).map(n => ({ value: String(n), label: formatRupees(n) })), { value: 'other', label: 'Other' }], [presets]);
+  const back = () => router.canGoBack() ? router.back() : router.replace('/(tabs)/sangha');
+
+  const pay = async (app: string, fail = false) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const outcome = await give({ amount, causeId, repeat, pan: want80G ? cleanPan : undefined, app }, { fail });
+      setSheet(false);
+      // Replace, so Back from the result goes to wherever Give was opened.
+      router.replace({ pathname: '/give/result', params: { id: outcome.id } });
+    } finally { setBusy(false); }
+  };
+  const start = () => { if (!ready) return; if (repeat && !gate()) return; setSheet(true); };
+
+  return <Screen place="sangha" footer={<Foot note="Paid securely through your UPI app. Receipt by SMS.">
+    <Button label={label} disabled={!ready} onPress={start} />
+    <Button kind="tertiary" tone="dim" icon="globe" label="Giving from outside India" onPress={() => setAbroad(true)} />
+  </Foot>}>
+    <DetailHeader backLabel="Sangha" onBack={back} />
+    <TitleBlock wide title="Give dāna" />
+    <Card style={styles.cause}>
+      <View style={styles.causeRow}>
+        <Image source={photos[photoKey]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.thumb} />
+        <View style={styles.flex}><T variant="meta">Your gift goes to</T><T variant="item">{cause ? `${cause.name}, ${cause.tagline.charAt(0).toLowerCase()}${cause.tagline.slice(1)}` : ''}</T></View>
+        <Button kind="tertiary" size="small" label="Change" accessibilityLabel="Change where your gift goes" style={styles.change} onPress={() => setPicking(true)} />
+      </View>
+    </Card>
+    <SectionTitle style={styles.askTop}>How much would you like to give?</SectionTitle>
+    <View style={styles.gutter}>
+      <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />
+      {choice === 'other' ? <Field label="Amount in rupees" style={styles.other}><Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /></Field> : null}
+    </View>
+    <View style={styles.toggles}>
+      <CardRows>
+        <ListRow icon="retake" title="Repeat every month" meta={repeat ? `On the ${ordinal(giftDay())}. Stop any time in Profile.` : 'By UPI AutoPay. Stop any time in Profile.'} right={<Toggle value={repeat} onValueChange={setRepeat} accessibilityLabel="Repeat every month" />} />
+        <View>
+          <ListRow icon="receipt" title="80G tax receipt" meta={want80G ? undefined : 'We’ll ask for your PAN.'} right={<Toggle value={want80G} onValueChange={setWant80G} accessibilityLabel="80G tax receipt" />} />
+          {want80G ? <View style={styles.pan}><Field label="PAN"><Input value={pan} onChangeText={t => setPan(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))} autoCapitalize="characters" autoCorrect={false} placeholder="ABCDE1234F" accessibilityLabel="PAN" /></Field>
+            {pan.length === 10 && !panOk ? <T variant="caption" color={colors.redText}>That doesn’t look like a PAN. It has five letters, four digits and a letter.</T> : null}</View> : null}
+        </View>
+      </CardRows>
+    </View>
+    <View style={styles.end} />
+
+    <UpiSheet visible={sheet} onClose={() => setSheet(false)} busy={busy} onPick={app => pay(app)} onFail={() => pay('preview', true)} summary={summary}
+      intro={repeat ? 'Your app will ask you to approve a monthly AutoPay. Come back here when it’s done.' : 'Your app will ask you to approve the payment. Come back here when it’s done.'} />
+    <Sheet visible={picking} onClose={() => setPicking(false)} title="Where should it go?">
+      {causes.map(c => <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ selected: c.id === causeId, checked: c.id === causeId }} accessibilityLabel={`${c.name}, ${c.tagline}`}
+        onPress={() => { setCauseId(c.id); setPicking(false); }} style={[styles.pick, { borderColor: c.id === causeId ? colors.selFill : colors.optionBorder, backgroundColor: c.id === causeId ? colors.selFill : colors.card }]}>
+        <View style={styles.flex}><T variant="item" color={c.id === causeId ? colors.selText : colors.text}>{c.name}</T><T variant="meta" color={c.id === causeId ? colors.selText : colors.meta}>{c.tagline}</T></View>
+        {c.id === causeId ? <Icon name="check" size={Z.smallIcon} color={colors.selText} strokeWidth={2.6} /> : null}
+      </Pressable>)}
+    </Sheet>
+    <Sheet visible={abroad} onClose={() => setAbroad(false)} title="Giving from outside India">
+      <T variant="body" color={colors.meta}>Indian rupees only for now. The Trust can accept gifts from abroad once its FCRA registration is in place.</T>
+      <Button kind="secondary" label="Close" onPress={() => setAbroad(false)} />
+    </Sheet>
+  </Screen>;
+}
+const styles = StyleSheet.create({
+  gutter: { marginHorizontal: S.gutter }, flex: { flex: 1, minWidth: 0 },
+  cause: { marginHorizontal: S.gutter, marginTop: S.header }, causeRow: { flexDirection: 'row', alignItems: 'center', gap: S.input },
+  thumb: { width: G.thumbWidth, height: G.thumb, borderRadius: R.control },
+  askTop: { marginTop: S.sectionTop - S.xs }, other: { marginTop: S.cardGap },
+  toggles: { marginHorizontal: S.gutter, marginTop: S.header }, change: { paddingHorizontal: 0 }, pan: { paddingLeft: S.cardPad + Z.lead + S.cardGap, paddingRight: S.cardPad, paddingBottom: S.input, gap: S.sm },
+  pick: { minHeight: Z.large, borderRadius: R.control, borderWidth: Z.controlBorder, paddingHorizontal: S.cardPad, paddingVertical: S.md, flexDirection: 'row', alignItems: 'center', gap: S.actionGap },
+  end: { height: S.sectionTop },
+});

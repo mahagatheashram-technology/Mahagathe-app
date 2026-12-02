@@ -8,3 +8,4 @@ export { gunaResultFromAnswers } from './v14';
 
 export * from './v17/profile';
 export * from './v17/practice';
+export * from './v17/sangha';

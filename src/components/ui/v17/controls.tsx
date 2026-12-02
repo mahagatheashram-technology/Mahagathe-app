@@ -12,11 +12,13 @@ export type ButtonProps = Action & Styled & {
   children?: ReactNode; label?: string; kind?: 'primary' | 'secondary' | 'tertiary';
   size?: 'large' | 'small'; onFeature?: boolean; icon?: IconName;
   /** Replaces the label text, for labels that carry an inline Slot. Pass `accessibilityLabel` with it. */ content?: ReactNode;
+  /** Text and outline ink: 'dim' = meta colour, 'red' = red text (destructive). */
+  tone?: 'default' | 'dim' | 'red';
 };
-export function Button({ children, label, kind = 'primary', size = 'large', onFeature = false, disabled, icon, content, onPress, accessibilityLabel, style }: ButtonProps) {
+export function Button({ children, label, kind = 'primary', size = 'large', onFeature = false, disabled, icon, content, tone = 'default', onPress, accessibilityLabel, style }: ButtonProps) {
   const { colors } = useTheme();
   const primary = kind === 'primary';
-  const ink = disabled ? colors.faint : primary ? onFeature ? colors.actionRed : colors.white : colors.text;
+  const ink = disabled ? colors.faint : primary ? onFeature ? colors.actionRed : colors.white : tone === 'dim' ? colors.meta : tone === 'red' ? colors.redText : colors.text;
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label ?? (typeof children === 'string' ? children : undefined)}
     accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.button, { minHeight: size === 'large' && kind !== 'tertiary' ? Z.large : Z.touch,
@@ -34,23 +36,24 @@ export function MoreLink({ children = 'see more', onPress, disabled, accessibili
     <T variant="item" color={colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
   </Pressable>;
 }
-export type OptionProps = Action & Styled & { label: string; selected?: boolean };
-export function Option({ label, selected = false, onPress, disabled, accessibilityLabel, style }: OptionProps) {
+export type OptionProps = Action & Styled & { label: string; selected?: boolean; /** Grid options (amounts, Yes/No): centred, with the tick before the label. */ centered?: boolean };
+export function Option({ label, selected = false, centered = false, onPress, disabled, accessibilityLabel, style }: OptionProps) {
   const { colors } = useTheme();
   const ink = selected ? colors.selText : colors.text;
   return <Pressable accessibilityRole="radio" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, checked: selected, disabled: !!disabled }} aria-checked={selected} aria-disabled={!!disabled}
-    onPress={onPress} disabled={disabled} style={[styles.option, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: selected ? colors.selFill : colors.optionBorder, opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
+    onPress={onPress} disabled={disabled} style={[styles.option, centered && styles.optionCentred, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: selected ? colors.selFill : colors.optionBorder, opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
+    {centered && selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null}
     <T variant="item" color={ink} style={{ flexShrink: 1 }}>{label}</T>
-    {selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null}
+    {!centered && selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null}
   </Pressable>;
 }
-export function OptionGrid({ options, value, onChange, columns = 2, style, accessibilityLabel = 'Options' }: Styled & {
-  options: { value: string; label: string; disabled?: boolean }[]; value?: string; onChange: (value: string) => void; columns?: number; accessibilityLabel?: string;
+export function OptionGrid({ options, value, onChange, columns = 2, centered = false, style, accessibilityLabel = 'Options' }: Styled & {
+  options: { value: string; label: string; disabled?: boolean }[]; value?: string; onChange: (value: string) => void; columns?: number; centered?: boolean; accessibilityLabel?: string;
 }) {
   const count = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 2;
   return <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={[styles.grid, style]}>
     {Array.from({ length: Math.ceil(options.length / count) }, (_, row) => <View key={row} style={styles.gridRow}>
-      {options.slice(row * count, (row + 1) * count).map(option => <Option key={option.value} label={option.label} selected={option.value === value} disabled={option.disabled} onPress={() => onChange(option.value)} style={{ flex: 1 }} />)}
+      {options.slice(row * count, (row + 1) * count).map(option => <Option key={option.value} label={option.label} selected={option.value === value} centered={centered} disabled={option.disabled} onPress={() => onChange(option.value)} style={{ flex: 1 }} />)}
     </View>)}
   </View>;
 }
@@ -137,6 +140,7 @@ const styles = StyleSheet.create({
   button: { borderRadius: R.control, flexDirection: 'row', gap: S.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.cardPad, paddingVertical: S.sm },
   link: { minHeight: Z.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   option: { minHeight: Z.large, paddingHorizontal: S.cardPad, paddingVertical: S.md, borderRadius: R.control, borderWidth: Z.controlBorder, flexDirection: 'row', gap: S.actionGap, alignItems: 'center', justifyContent: 'space-between' },
+  optionCentred: { justifyContent: 'center' },
   grid: { gap: S.cardGap }, gridRow: { flexDirection: 'row', gap: S.cardGap },
   chip: { minHeight: Z.touch, borderRadius: R.pill, borderWidth: Z.controlBorder, paddingHorizontal: S.cardPad, gap: S.sm, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
   inputLabel: { fontFamily: fonts.uiSemibold, marginBottom: S.sm },
