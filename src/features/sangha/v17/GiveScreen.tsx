@@ -92,7 +92,7 @@ export function GiveScreen() {
       intro={repeat ? 'Your app will ask you to approve a monthly AutoPay. Come back here when it’s done.' : 'Your app will ask you to approve the payment. Come back here when it’s done.'} />
     <Sheet visible={picking} onClose={() => setPicking(false)} title="Where should it go?">
       {causes.map(c => <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ selected: c.id === causeId, checked: c.id === causeId }} accessibilityLabel={`${c.name}, ${c.tagline}`}
-        onPress={() => { setCauseId(c.id); setPicking(false); }} style={[styles.pick, { borderColor: c.id === causeId ? colors.selFill : colors.optionBorder, backgroundColor: c.id === causeId ? colors.selFill : colors.card }]}>
+        onPress={() => { setCauseId(c.id); setPicking(false); }} style={[styles.pick, { borderColor: c.id === causeId ? colors.selBorder : colors.optionBorder, backgroundColor: c.id === causeId ? colors.selFill : colors.card }]}>
         <View style={styles.flex}><T variant="item" color={c.id === causeId ? colors.selText : colors.text}>{c.name}</T><T variant="meta" color={c.id === causeId ? colors.selText : colors.meta}>{c.tagline}</T></View>
         {c.id === causeId ? <Icon name="check" size={Z.smallIcon} color={colors.selText} strokeWidth={2.6} /> : null}
       </Pressable>)}

@@ -199,8 +199,16 @@ export const v17Light = {
   ground: '#FBFAF7', card: '#FFFFFF', hairline: '#E8E2D8', title: '#4C1515',
   text: '#2A1E14', meta: '#6A5E54', faint: '#978B80', fill: '#F1ECE4',
   optionBorder: '#D9D0C4', selFill: '#2A1E14', selText: '#FFFFFF',
+  /** Selected option/chip: light = solid ink fill; dark = soft red wash with a 2 pt red border. */
+  selBorder: '#2A1E14', selBorderWidth: 1.5,
   actionRed: '#C20000', redText: '#C20000', lampRed: '#F60000', terracotta: '#9C3D22',
-  disabled: '#E2D9CF', toggleOff: '#CFC6BA', skeleton: '#EFEAE2',
+  /** Devanagari marks (आदि) and other small lettered marks. */
+  mark: '#9C3D22',
+  disabled: '#E2D9CF', toggleOff: '#CFC6BA', toggleOn: '#2A1E14', skeleton: '#EFEAE2',
+  /** Profile avatar disc and the initial on it. */
+  avatarBg: '#4C1515', avatarFg: '#FFFFFF',
+  /** The main action on the feature card looks the same in both modes: light fill, red ink (cream on maroon is 5.3:1). */
+  featureButton: '#FFFFFF', featureButtonInk: '#C20000',
   featureTop: '#CC0000', featureBottom: '#9A0A0A', onFeature: '#FFFFFF',
   onFeatureMeta: '#FFE0C2', onAccent: '#FFFFFF', white: '#FFFFFF',
   scrim: 'rgba(20,12,8,.45)', photoPill: 'rgba(255,253,246,.94)', photoInk: '#2A1E14',
@@ -208,25 +216,39 @@ export const v17Light = {
 };
 export type V17Palette = typeof v17Light;
 export const v17Dark: V17Palette = {
-  ...v17Light, ground: '#17130F', card: '#221C16', hairline: '#3A3027',
-  title: '#F4E6D6', text: '#F1E8DA', meta: '#BFAE96', faint: '#8E806F',
-  fill: '#2B241D', optionBorder: '#4A3E31', selFill: '#F1E8DA', selText: '#17130F',
-  redText: '#FF7A6B', terracotta: '#E39A7E', disabled: '#3A3027',
-  toggleOff: '#4A3E31', skeleton: '#2B241D', onAccent: '#17130F',
+  ...v17Light, ground: '#1C1713', card: '#28211A', hairline: '#3D3229',
+  title: '#F4E6D3', text: '#EFE5D6', meta: '#C2B39F', faint: '#988A79',
+  fill: '#322920', optionBorder: '#54463A',
+  selFill: 'rgba(255,122,107,.12)', selText: '#EFE5D6', selBorder: '#FF7A6B', selBorderWidth: 2,
+  actionRed: '#D21A12', redText: '#FF7A6B', terracotta: '#E39A7E', mark: '#E2C08C', disabled: '#3D3229',
+  toggleOff: '#54463A', toggleOn: '#E0352B', skeleton: '#322920', onAccent: '#1C1713',
+  avatarBg: '#4A2A24', avatarFg: '#FFD9CF',
+  featureTop: '#4C1515', featureBottom: '#3A1010', featureButton: '#F1E8DA', featureButtonInk: '#C20000',
 };
 export const v17Colors = { light: v17Light, dark: v17Dark };
+/**
+ * "Each place tints its room, strongest at the top, and the frame never changes."
+ * `room` is the surface a place paints: light = ground under the halo (cards stay white), dark = ground / card / hairline
+ * (hairline also serves as `fill`). `none` pages (detail, Profile, onboarding) keep the base palette.
+ */
 export const v17Places = {
-  home: { rgb: '232,40,40', a: .13, a2: .05, accent: { light: '#C20000', dark: '#FF8A7A' }, soft: { light: '#F6DCD8', dark: '#3A1F1B' } },
-  practice: { rgb: '52,82,226', a: .30, a2: .12, accent: { light: '#28348A', dark: '#A3AEF7' }, soft: { light: '#DFE3F5', dark: '#232946' } },
-  wisdom: { rgb: '232,158,36', a: .32, a2: .12, accent: { light: '#8A5410', dark: '#E6B566' }, soft: { light: '#F5E6CB', dark: '#382B17' } },
-  sangha: { rgb: '64,140,64', a: .24, a2: .09, accent: { light: '#2F6A33', dark: '#93CC92' }, soft: { light: '#DEEBDA', dark: '#1E3020' } },
-  none: { rgb: '0,0,0', a: 0, a2: 0, accent: { light: '#2A1E14', dark: '#F1E8DA' }, soft: { light: '#EFEAE2', dark: '#2B241D' } },
+  home: { rgb: '232,40,40', a: .13, a2: .05, accent: { light: '#C20000', dark: '#FF8A7A' }, soft: { light: '#F6DCD8', dark: '#3A1F1B' },
+    room: { light: { ground: '#FBF7F5' }, dark: { ground: '#1F1312', card: '#2D1D1B', hairline: '#43312D' } } },
+  practice: { rgb: '52,82,226', a: .30, a2: .12, accent: { light: '#28348A', dark: '#A3AEF7' }, soft: { light: '#DFE3F5', dark: '#232946' },
+    room: { light: { ground: '#F7F7FB' }, dark: { ground: '#12131E', card: '#1B1D2C', hairline: '#2D2F43' } } },
+  wisdom: { rgb: '232,158,36', a: .32, a2: .12, accent: { light: '#8A5410', dark: '#E6B566' }, soft: { light: '#F5E6CB', dark: '#382B17' },
+    room: { light: { ground: '#FBF8F1' }, dark: { ground: '#201910', card: '#2E2519', hairline: '#473B29' } } },
+  sangha: { rgb: '64,140,64', a: .24, a2: .09, accent: { light: '#2F6A33', dark: '#93CC92' }, soft: { light: '#DEEBDA', dark: '#1E3020' },
+    room: { light: { ground: '#F6F8F4' }, dark: { ground: '#141D16', card: '#1E2A20', hairline: '#304132' } } },
+  none: { rgb: '0,0,0', a: 0, a2: 0, accent: { light: '#2A1E14', dark: '#F1E8DA' }, soft: { light: '#EFEAE2', dark: '#2B241D' }, room: null },
 } as const;
 export const v17Hall = {
   gradient: ['#34408C', '#2B3160', '#1F2347'] as const,
   text: '#FFFFFF', title: '#FFFFFF', meta: '#C9CCE6', faint: '#9AA0C8',
   ground: '#1F2347', card: 'rgba(255,255,255,.08)', hairline: 'rgba(255,255,255,.14)',
   fill: 'rgba(255,255,255,.1)', lamp: '#FF5A4A', track: 'rgba(255,255,255,.2)',
+  /** Buttons on the indigo hall stay white with red ink in both modes. */
+  featureButton: '#FFFFFF', featureButtonInk: '#C20000',
 };
 export const v17Type = {
   display: { fontFamily: fonts.serifSemibold, fontSize: 34, lineHeight: 34 * 1.15 },
@@ -238,7 +260,8 @@ export const v17Type = {
   item: { fontFamily: fonts.uiSemibold, fontSize: 16, lineHeight: 16 * 1.35 },
   meta: { fontFamily: fonts.ui, fontSize: 14, lineHeight: 14 * 1.45 },
   caption: { fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 12.5 * 1.4 },
-  eyebrow: { fontFamily: fonts.uiSemibold, fontSize: 12.5, lineHeight: 12.5 * 1.4, letterSpacing: .5, textTransform: 'uppercase' as const },
+  /** Sentence case, never all caps. Colour is `meta`. */
+  eyebrow: { fontFamily: fonts.uiSemibold, fontSize: 14, lineHeight: 14 * 1.45 },
   quoteSmall: { fontFamily: fonts.serifMedium, fontSize: 18, lineHeight: 18 * 1.4 },
   reading: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 18 * 1.72 },
   devanagari: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 20 },
@@ -255,7 +278,7 @@ export const v17Size = {
   multiline: 80, border: 1, controlBorder: 1.5, focusBorder: 2, lampRing: 192,
   halo: { rx: 560, ry: 430, top: -90, aDark: .85, a2Dark: .70, middle: .45, end: .75 },
   hall: { rx: 520, ry: 520, cy: .4, middle: .45 },
-  lamp: { total: 40, inset: 6, insetRatio: .04, minDot: 2.4, divisor: 46, offScale: .75, offOpacity: .45, glowScale: 3.4, glowOpacity: .18, freshScale: 1.5, countRatio: .26 },
+  lamp: { total: 40, inset: 6, insetRatio: .04, minDot: 2.4, divisor: 46, offScale: .75, offOpacity: .45, glowScale: 3.4, glowOpacity: .18, litGlowScale: 1.9, litGlowOpacity: .16, freshScale: 1.5, countRatio: .26 },
   feature: { start: { x: 0, y: 0 }, end: { x: .342, y: .94 } },
   smallText: 15, slotText: 16 * .82, slotLineHeight: 16 * .82 * 1.5, sheetMaxHeight: '88%' as const, mutedOpacity: .4, pressedOpacity: .75,
   galleryHalo: 150, galleryHall: 360, segmentGap: 3, segmentHeight: 4,

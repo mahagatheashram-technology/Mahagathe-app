@@ -68,7 +68,7 @@ export function GiftScreen() {
     </Sheet>
     <Sheet visible={sheet === 'cause'} onClose={() => setSheet(null)} title="Where should it go?">
       {(options?.purposes ?? []).map(c => { const on = c.id === gift.causeId; return <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${c.name}, ${c.tagline}`}
-        onPress={() => run(() => change({ causeId: c.id }))} style={[styles.pick, { borderColor: on ? colors.selFill : colors.optionBorder, backgroundColor: on ? colors.selFill : colors.card }]}>
+        onPress={() => run(() => change({ causeId: c.id }))} style={[styles.pick, { borderColor: on ? colors.selBorder : colors.optionBorder, backgroundColor: on ? colors.selFill : colors.card }]}>
         <View style={{ flex: 1 }}><T variant="item" color={on ? colors.selText : colors.text}>{c.name}</T><T variant="meta" color={on ? colors.selText : colors.meta}>{c.tagline}</T></View>
         {on ? <Icon name="check" size={Z.smallIcon} color={colors.selText} strokeWidth={2.6} /> : null}
       </Pressable>; })}

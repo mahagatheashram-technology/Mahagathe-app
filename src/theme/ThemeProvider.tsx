@@ -27,6 +27,19 @@ export function useTheme() {
   if (!theme) throw new Error('useTheme requires ThemeProvider.');
   return theme;
 }
+/** The palette a place paints for its room: ground (and in dark card, hairline, fill) are the place's. `none` is the base palette. */
+export function placePalette(mode: ThemeMode, place: Place): V17Palette {
+  const base = v17Colors[mode]; const room = v17Places[place].room;
+  if (!room) return base;
+  if (mode === 'light') return { ...base, ground: room.light.ground };
+  return { ...base, ground: room.dark.ground, card: room.dark.card, hairline: room.dark.hairline, fill: room.dark.hairline };
+}
+/** Each place tints its room; the frame (header, title colour, red buttons) never changes. Everything below reads the place's surfaces. */
+export function PlaceSurface({ place, children }: { place: Place; children: ReactNode }) {
+  const theme = useTheme();
+  const value = useMemo<Theme>(() => place === 'none' ? theme : { ...theme, colors: placePalette(theme.mode, place) }, [theme, place]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
 /** Text and surfaces inherit the Player/feature palette without changing appearance. */
 export function ThemeSurface({ tone, children }: { tone: 'hall' | 'feature'; children: ReactNode }) {
   const theme = useTheme();

@@ -93,8 +93,8 @@ export function Note({ icon, children, centered = false }: { icon: IconName; chi
 }
 
 export function GoingMark() {
-  const { place } = useTheme(); const accent = place('sangha').accent;
-  return <View style={styles.going}><Icon name="check" size={Z.smallIcon} color={accent} strokeWidth={2.6} /><T variant="item" color={accent} style={{ fontSize: Z.smallText }}>You’re going</T></View>;
+  const { colors } = useTheme();
+  return <View style={styles.going}><Icon name="check" size={Z.smallIcon} color={colors.text} strokeWidth={2.6} /><T variant="item" color={colors.text} style={{ fontSize: Z.smallText }}>You’re going</T></View>;
 }
 
 /** A calendar row: date tile, title, meta, then "You're going" or an "I'm coming" button. */

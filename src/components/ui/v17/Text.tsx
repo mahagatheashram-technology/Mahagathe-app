@@ -11,7 +11,7 @@ export function T({ variant = 'body', color, tone, style, ...props }: TProps) {
   const { colors } = useTheme();
   const ink = ['display', 'title', 'section', 'quote', 'quoteSmall'].includes(variant) ? colors.title
     : tone === 'meta' || ['meta', 'caption'].includes(variant) ? colors.meta
-    : ['eyebrow', 'devanagari'].includes(variant) ? colors.terracotta : colors.text;
+    : variant === 'eyebrow' ? colors.meta : variant === 'devanagari' ? colors.mark : colors.text;
   return <AppText {...props} accessibilityRole={props.accessibilityRole ?? (['display', 'title', 'section'].includes(variant) ? 'header' : undefined)}
     style={[v17Type[variant], { color: color ?? ink }, style]} />;
 }

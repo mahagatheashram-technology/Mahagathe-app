@@ -12,9 +12,9 @@ export function PlaceHalo({ place = 'none' }: { place?: Place }) {
   const p = theme.place(place);
   const id = `halo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const h = Z.halo;
-  if (place === 'none') return null;
-  const a = p.a * (theme.mode === 'dark' ? h.aDark : 1);
-  const a2 = p.a2 * (theme.mode === 'dark' ? h.a2Dark : 1);
+  // Dark rooms are tinted by their surfaces (PlaceSurface), not by a halo.
+  if (place === 'none' || theme.mode === 'dark') return null;
+  const { a, a2 } = p;
   return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.halo}>
     <Svg width="100%" height="100%">
       <Defs><RadialGradient id={id} cx="50%" cy="50%" r="50%" gradientUnits="objectBoundingBox">
@@ -34,6 +34,10 @@ export function HallBackground() {
     </RadialGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg>
   </View>;
 }
+/**
+ * The lead block of a browsing screen. The main action on the feature card looks the same in both modes;
+ * only the card shade changes (red in light, maroon in dark).
+ */
 export function FeatureBlock({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   return <LinearGradient colors={[colors.featureTop, colors.featureBottom]} start={Z.feature.start} end={Z.feature.end} style={[styles.feature, style]}>

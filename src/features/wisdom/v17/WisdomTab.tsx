@@ -38,7 +38,7 @@ export function WisdomTab() {
         onPress={() => router.push(`/episode/${reading ? reading.id : 'adi-e1'}`)} />
       <ListRow icon="save" title="Saved" meta={saved.counts.all ? `${saved.counts.all} ${saved.counts.all === 1 ? 'word or episode' : 'words and episodes'}` : 'Nothing saved yet'} onPress={() => router.push('/saved')} />
     </CardRows></Gutter>
-    <SectionTitle>Looking for help with…</SectionTitle>
+    <SectionTitle>Looking for help with</SectionTitle>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
       {[1, 2, 3, 4].map(n => <Card key={n} padded={false} style={styles.tile}><Slot label={`topic ${n}`} /></Card>)}
     </ScrollView>

@@ -11,12 +11,12 @@ import { FeatureCard } from './FeatureCard';
 import { RiddleCard } from './RiddleCard';
 
 export type HomeViewProps = {
-  loading?: boolean; name?: string; greeting: string; dateLabel: string; lamps: HomeLamps;
+  loading?: boolean; name?: string; greeting: string; lamps: HomeLamps;
   word: { id: string; text: string } | null | undefined; riddle: Riddle | null | undefined; onAnswer: (choice: string | null) => void;
   reading: { id: string; title: string; mark: string; number: number; total?: number } | null | undefined;
 };
 /** Home: today's practice, Mahamuni's word, the riddle, and the story to continue. No events here. */
-export function HomeView({ loading = false, name, greeting, dateLabel, lamps, word, riddle, onAnswer, reading }: HomeViewProps) {
+export function HomeView({ loading = false, name, greeting, lamps, word, riddle, onAnswer, reading }: HomeViewProps) {
   const router = useRouter(); const { colors } = useTheme();
   const title = name ? `${greeting}, ${name}` : greeting;
   const wordBlock = (top: number) => <View style={[styles.word, { marginTop: top }]}>
@@ -29,7 +29,7 @@ export function HomeView({ loading = false, name, greeting, dateLabel, lamps, wo
     </> : <T variant="meta" style={{ marginTop: S.sm }}>Mahamuni’s word for today will appear here when it is ready.</T>}
   </View>;
   if (loading) return <Screen place="home">
-    <TabHeader title={title} meta={dateLabel} />
+    <TabHeader title={title} />
     <FeatureCard lamps={lamps} loading />
     <View style={[styles.word, { marginTop: S.sectionTop }]}>
       <Skeleton width="40%" height={v17Area.loadingMeta} /><Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
@@ -37,7 +37,7 @@ export function HomeView({ loading = false, name, greeting, dateLabel, lamps, wo
     <RiddleCard riddle={undefined} onAnswer={onAnswer} loading />
   </Screen>;
   return <Screen place="home" contentStyle={{ paddingBottom: S.gutter }}>
-    <TabHeader title={title} meta={dateLabel} />
+    <TabHeader title={title} />
     <FeatureCard lamps={lamps} />
     {lamps.firstDay ? <>
       <CardRows style={styles.rows}>
