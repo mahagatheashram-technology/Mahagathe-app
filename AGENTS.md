@@ -11,7 +11,7 @@ Build **v17**: an Expo Go–viewable app that matches `docs/design/v17/` closely
 
 ## Design source of truth
 
-**Current target: v17 (locked 2 Dec 2026).** Read **`docs/PRD-v0.6-v17.md`** first.
+**Current target: v17 (locked 1 Dec 2026).** Read **`docs/PRD-v0.6-v17.md`** first.
 
 - Screens: `docs/design/v17/light/screens/*.jpg` and `docs/design/v17/dark/screens/*.jpg` (2×, 390 pt wide).
 - Exact inline styles: `docs/design/v17/{light,dark}/mocks/*.html`.
@@ -41,7 +41,7 @@ convex/             Convex backend (schema, functions, seed)
 - **Fonts**: select by family (`fonts.serifSemibold`), never `fontWeight`, so Android renders correctly.
 - **Data**: query hooks return `undefined` while loading (show a loading state), `null` for none (show an empty state). Do not import fixtures/mockStore from screens.
 - If a screen needs data the contract lacks, add it to `src/data/types.ts` + `hooks.ts` (mock impl) in your PR and say so in the PR body — the backend thread mirrors it in Convex.
-- **Guests** (T-01) can read Home and Wisdom. Practice, events registration, donating and profile prompt sign-in (route to `/welcome`).
+- **Guests** can use Home, Practice, Wisdom and the riddle. Registering, enrolling, monthly giving and syncing lamps open the `/sign-in` sheet and return to the action afterwards (PRD v0.6 §4). `/welcome` is first launch only.
 - Accessibility: real touchables with `accessibilityRole`/`accessibilityLabel`, ≥44pt targets, never colour alone.
 - Content is placeholder until approved (PRD D-21) — keep `[placeholders]` as in the mocks; invent no claims (C-7).
 - Expo changes every SDK: check versioned docs `https://docs.expo.dev/versions/v58.0.0/` before using an Expo API.
@@ -58,7 +58,7 @@ CI=1 npx expo export --platform web --output-dir /tmp/mg-web   # bundling smoke 
 ```
 
 Visual check: `npx expo start --web` (or the export above + any static server) and screenshot at
-390×844 with headless Chrome; compare to `docs/design/screenshots/`.
+390×844 with headless Chrome; compare to `docs/design/v17/light/screens/` and `dark/screens/` (check both modes).
 
 ## Git workflow (mandatory)
 

@@ -1,4 +1,4 @@
-# Mahagathe app · PRD v0.6 · v17 design (LOCKED, 2 December 2026)
+# Mahagathe app · PRD v0.6 · v17 design (LOCKED, 1 December 2026)
 
 v17 replaces v14 as the build target. Light and dark mode are both locked. Where v17 and older docs disagree, **v17 wins**.
 
@@ -6,7 +6,7 @@ v17 replaces v14 as the build target. Light and dark mode are both locked. Where
 - Dark screens: `docs/design/v17/dark/screens/*.jpg` and `dark/mocks/*.html`.
 - System sheets: `docs/design/v17/system-light.png`, `system-dark.png`.
 - Full documents: `docs/design/v17/Mahagathe-v17-light.pdf`, `Mahagathe-v17-dark.pdf`.
-- The generator `docs/design/v17/generator/fb.py` is the source of truth for every size and colour. If a mock and this doc disagree, `fb.py` wins.
+- The generator `docs/design/v17/generator/fb.py` (with `g15base.py` beside it; run `python3 fa.py fp.py fs.py` from that folder, `MG_DARK=1` for dark) is the source of truth for every size and colour. If a mock and this doc disagree, `fb.py` wins.
 
 Naming rules N-1…N-5 from PRD v0.5 still bind. Never "Gurudev": use "Mahamuni", or "Most Venerable Mahamuni" on first introduction. Never "Mahagate": use "Mahagathe Ashram". No events on Home. Practice is meditation only. Invent no content.
 
@@ -23,6 +23,8 @@ One Mahagathe frame on every screen, with four **places** told apart only by a s
 | Wisdom | gold ribbon `rgb(232,158,36)` | `#8A5410` | `#E6B566` |
 | Sangha | banyan green `rgb(64,140,64)` | `#2F6A33` | `#93CC92` |
 | Profile and account | none (plain ground) | ink | cream |
+
+Soft colours (date tiles, done ticks): light: home `#F6DCD8`, practice `#DFE3F5`, wisdom `#F5E6CB`, sangha `#DEEBDA`, none `#EFEAE2`. Dark: home `#3A1F1B`, practice `#232946`, wisdom `#382B17`, sangha `#1E3020`, none `#2B241D`.
 
 **Halo:** a radial gradient, ellipse 560×430 pt centred 90 pt above the top edge. It runs from alpha `a` at the centre, to `a2` at 45%, to 0 at 75%.
 
@@ -97,7 +99,16 @@ Build it with `react-native-svg` `RadialGradient`, absolutely positioned behind 
 
 ## 4. Screens and routes
 
-Names match the files in `docs/design/v17/light/screens/` (the `F_` prefix is dropped). (N) marks a screen new in v17.
+Names match the files in `docs/design/v17/light/screens/` (the `F_` prefix is dropped). (N) marks a screen new in v17. HomeNight and EpisodeNight are the light-set previews of dark mode; the dark folder is the full reference. ShareQuestion, ShareAnswer and GunaCard are images made with `react-native-view-shot` and handed to the share sheet; they stay light in both modes.
+
+Mock frames include the tab bar, and their 54 pt top padding stands in for the status bar. In the app the tab bar is the real navigator and the status bar area is the device's.
+
+### Route migration from v14
+- Rename: `donate` → `/give`, `parampara` → `/lineage`, `pathway/[id]` → `/programme/[id]`, `setup` → `/onboarding/*`, `gunometer/index` → `/gunometer/result`.
+- `sign-in.tsx` becomes a folder: `sign-in/index` (sheet), `sign-in/code`, `sign-in/merge`.
+- `events` becomes Sangha's "Full calendar" list; single events move to `/event/[id]`.
+- Retired in v17 (delete with their screens, or keep as redirects to the nearest v17 screen): `teachings`, `seva`, `vibhaga/[id]`, `wisdom-theme/[theme]`. Seva cards on Sangha open a Slot until the vibhāga pages are designed.
+- Guests (no account) can use Home, Practice, Wisdom and the riddle. Actions that need an account (registering, enrolling, giving monthly, syncing lamps) open the `/sign-in` sheet and return to the action afterwards.
 
 ### First open
 | Screen | Route | Place | Notes |
