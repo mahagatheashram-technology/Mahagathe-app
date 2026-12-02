@@ -1,0 +1,171 @@
+/**
+ * v17 Wisdom, reading, search, Saved and Gunometer. MOCK implementation on the shared mock store;
+ * the backend thread mirrors each signature in Convex.
+ *
+ * Guests (PRD v0.6 §4, D8 pending) can read, save and take the Gunometer: state is device-local until
+ * they sign in. Query hooks return `null` for "none" and never `undefined` here because the mock is synchronous.
+ */
+import { useMemo, useSyncExternalStore } from 'react';
+
+import { istDay } from '../clock';
+import * as fx from '../fixtures';
+import { getState, setState, useMockState } from '../mockStore';
+import { persistMockV14 } from '../mockV14Persistence';
+import { foldForSearch, semanticScore } from '../search';
+import { THEME_LABELS, type Guna, type GunaResult, type Vakyam } from '../types';
+import { gunaResultFromAnswers } from '../v14';
+
+// ───────────────────────────── Dates ─────────────────────────────
+
+const monthDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' });
+/** "12 November" for an ISO date or timestamp, in India time. */
+export function formatDay(value: string | number): string {
+  return monthDay(typeof value === 'number' ? istDay(value) : value.slice(0, 10));
+}
+/** "today", "yesterday" or "5 November". */
+export function dayLabel(value: string | number, now = Date.now()): string {
+  const day = typeof value === 'number' ? istDay(value) : value.length > 10 ? istDay(new Date(value).getTime()) : value;
+  const today = istDay(now);
+  if (day === today) return 'today';
+  if (day === istDay(now - 86_400_000)) return 'yesterday';
+  return monthDay(day);
+}
+
+// ───────────────────────────── Saved ─────────────────────────────
+
+export type SavedKind = 'vakyam' | 'episode';
+export type SavedItem = { kind: SavedKind; id: string; savedAt: string };
+export type SavedFilter = 'all' | SavedKind;
+export const SAVED_FILTERS: { value: SavedFilter; label: string }[] = [
+  { value: 'all', label: 'All' }, { value: 'vakyam', label: 'Vākyams' }, { value: 'episode', label: 'Episodes' },
+];
+export type SavedEntry = { kind: SavedKind; id: string; title: string; meta: string; savedAt: string; href: string };
+
+export function useIsSaved(kind: SavedKind, id: string): boolean {
+  return useMockState(s => s.savedItems).some(item => item.kind === kind && item.id === id);
+}
+/** Adds or removes a bookmark. Never needs an account. */
+export function toggleSaved(kind: SavedKind, id: string) {
+  setState(s => ({
+    savedItems: s.savedItems.some(item => item.kind === kind && item.id === id)
+      ? s.savedItems.filter(item => !(item.kind === kind && item.id === id))
+      : [{ kind, id, savedAt: new Date().toISOString() }, ...s.savedItems],
+  }));
+}
+/** Saved items newest first, with the counts for the filter chips. `all` is the total. */
+export function useSaved(filter: SavedFilter = 'all') {
+  const items = useMockState(s => s.savedItems);
+  return useMemo(() => {
+    const entries: SavedEntry[] = [];
+    for (const item of items) {
+      if (item.kind === 'vakyam') {
+        const v = fx.vakyams.find(x => x.id === item.id);
+        if (v) entries.push({ ...item, title: `“${v.text}”`, meta: `Vākyam · ${THEME_LABELS[v.theme]} · saved ${dayLabel(item.savedAt)}`, href: `/vakyam/${v.id}` });
+      } else {
+        const e = fx.episodes.find(x => x.id === item.id);
+        if (e) entries.push({ ...item, title: e.title, meta: `The Mahabharata, episode ${e.number} · saved ${dayLabel(item.savedAt)}`, href: `/episode/${e.id}` });
+      }
+    }
+    const counts = { all: entries.length, vakyam: entries.filter(e => e.kind === 'vakyam').length, episode: entries.filter(e => e.kind === 'episode').length };
+    return { counts, entries: filter === 'all' ? entries : entries.filter(e => e.kind === filter) };
+  }, [items, filter]);
+}
+
+// ───────────────────────────── Reading text size ─────────────────────────────
+
+export type ReadingSize = 'small' | 'default' | 'large';
+export const READING_SIZES: { value: ReadingSize; label: string }[] = [
+  { value: 'small', label: 'Small' }, { value: 'default', label: 'Default' }, { value: 'large', label: 'Large' },
+];
+let readingSize: ReadingSize = 'default';
+const sizeListeners = new Set<() => void>();
+export function setReadingSize(next: ReadingSize) { readingSize = next; sizeListeners.forEach(l => l()); }
+export function useReadingSize(): ReadingSize {
+  return useSyncExternalStore(l => { sizeListeners.add(l); return () => { sizeListeners.delete(l); }; }, () => readingSize, () => readingSize);
+}
+
+// ───────────────────────────── Vākyams on the Wisdom tab ─────────────────────────────
+
+/** The newest published words after today's, with "Work, yesterday" style meta. */
+export function useRecentVakyams(excludeId: string | undefined, count = 2): { vakyam: Vakyam; meta: string }[] {
+  return useMemo(() => fx.vakyams
+    .filter(v => v.id !== excludeId && !v.text.startsWith('['))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, count)
+    .map(vakyam => ({ vakyam, meta: `${THEME_LABELS[vakyam.theme]}, ${dayLabel(vakyam.date)}` })), [excludeId, count]);
+}
+export const totalVakyams = () => fx.themeSummaries.reduce((sum, t) => sum + t.count, 0);
+
+// ───────────────────────────── Search ─────────────────────────────
+
+export const SEARCH_TOPICS = ['Exams', 'Anger', 'Focus', 'Family', 'Sleep', 'Work', 'Fear', 'Friendship'] as const;
+export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
+const RELATED: Record<string, string[]> = { Exams: ['Focus', 'Fear'], Anger: ['Fear', 'Family'], Focus: ['Exams', 'Sleep'], Family: ['Anger', 'Friendship'], Sleep: ['Focus', 'Fear'], Work: ['Focus', 'Exams'], Fear: ['Exams', 'Sleep'], Friendship: ['Family', 'Anger'] };
+/** The topic a query names, if any (spelling-tolerant). */
+export function topicOf(query: string): string | undefined {
+  const q = foldForSearch(query);
+  return SEARCH_TOPICS.find(t => foldForSearch(t) === q);
+}
+export const relatedTopics = (topic: string): string[] => RELATED[topic] ?? [];
+
+export type SearchHit =
+  | { kind: 'vakyam'; id: string; title: string; body: string; meta: string; href: string }
+  | { kind: 'episode'; id: string; title: string; body?: string; meta: string; mark: string; href: string };
+export type SearchOutcome =
+  | { state: 'start' }
+  | { state: 'results'; hits: SearchHit[]; topic?: string }
+  | { state: 'none'; nearest: SearchHit | null };
+
+/** Mock retrieval tags for the example topics. Never generated prose; real search replaces this. */
+const tags: Record<string, string[]> = {
+  'vk-001': ['exam', 'exams', 'focus', 'calm', 'steady'], 'vk-002': ['exam', 'exams', 'work'], 'vk-003': ['family', 'home'], 'adi-e9': ['exam', 'exams', 'focus'],
+};
+const nearestTags: Record<string, string[]> = { 'vk-003': ['abroad', 'moving', 'away'] };
+const MATCH = 4;
+
+const vakyamHit = (v: Vakyam): SearchHit => ({ kind: 'vakyam', id: v.id, title: `“${v.text}”`, body: v.meaning, meta: `Vākyam · ${THEME_LABELS[v.theme]}`, href: `/vakyam/${v.id}` });
+const episodeHit = (e: (typeof fx.episodes)[number]): SearchHit => ({
+  kind: 'episode', id: e.id, title: e.title, mark: fx.seasons.find(s => s.id === e.seasonId)?.devanagari ?? '',
+  body: e.paragraphs[0] && !e.paragraphs[0].startsWith('[') ? e.paragraphs[0] : undefined,
+  meta: `The Mahabharata, ${e.seasonTitle}, episode ${e.number}`, href: `/episode/${e.id}`,
+});
+export function searchWisdom(query: string): SearchOutcome {
+  const q = query.trim();
+  if (!q) return { state: 'start' };
+  const published = fx.vakyams.filter(v => !v.text.startsWith('['));
+  const scored = [
+    ...published.map(v => ({ id: v.id, hit: vakyamHit(v), text: `${v.text} ${v.meaning} ${THEME_LABELS[v.theme]} ${(tags[v.id] ?? []).join(' ')}`, nearest: `${v.text} ${v.meaning} ${(nearestTags[v.id] ?? []).join(' ')}` })),
+    ...fx.episodes.map(e => ({ id: e.id, hit: episodeHit(e), text: `${e.title} ${e.seasonTitle} ${e.paragraphs.join(' ')} ${(tags[e.id] ?? []).join(' ')}`, nearest: `${e.title}` })),
+  ].map(entry => ({ ...entry, score: semanticScore(entry.text, q), near: semanticScore(entry.nearest, q) }));
+  const hits = scored.filter(s => s.score >= MATCH).sort((a, b) => b.score - a.score || (a.hit.kind === b.hit.kind ? 0 : a.hit.kind === 'vakyam' ? -1 : 1)).map(s => s.hit);
+  if (hits.length) return { state: 'results', hits, topic: topicOf(q) };
+  const best = [...scored].filter(s => s.hit.kind === 'vakyam').sort((a, b) => Math.max(b.score, b.near) - Math.max(a.score, a.near))[0];
+  return { state: 'none', nearest: best?.hit ?? null };
+}
+export function useWisdomSearchV17(query: string): SearchOutcome { return useMemo(() => searchWisdom(query), [query]); }
+
+// ───────────────────────────── Gunometer ─────────────────────────────
+
+export type GunaSummary = { strand: Guna; /** ISO date the result was taken. */ date: string; takenAt: number };
+/** Today's result, or null before the first run. Guests keep theirs on the device. */
+export function useGunaSummary(): GunaSummary | null {
+  const result = useMockState(s => s.gunaResult);
+  return useMemo(() => result ? { strand: result.dominant, date: istDay(result.takenAt), takenAt: result.takenAt } : null, [result]);
+}
+/** The full scored result (percentages for the rope and share image). */
+export function useGunaFullResult(): GunaResult | null { return useMockState(s => s.gunaResult); }
+/** Answers given so far in an unfinished run: question id → 1–5. */
+export function useGunaProgress(): Record<string, number> { return useMockState(s => s.gunaProgress); }
+export function saveGunaAnswer(questionId: string, value: number) { setState(s => ({ gunaProgress: { ...s.gunaProgress, [questionId]: value } })); }
+/** Scores a complete run, replaces any earlier result and clears the saved progress. */
+export async function completeGunometer(answers: Record<string, number>, startedAt?: number): Promise<GunaResult> {
+  const takenAt = Date.now();
+  const result = gunaResultFromAnswers(answers, takenAt, startedAt === undefined ? undefined : Math.max(0, (takenAt - startedAt) / 1000));
+  setState(() => ({ gunaResult: result, gunaPrompt: 'done', gunaProgress: {} }));
+  await persistMockV14();
+  return result;
+}
+/** Start the quiz again from question 1. The old result stays until a new one is saved (only one is kept). */
+export function retakeGunometer() { setState(() => ({ gunaProgress: {} })); }
+/** "Not now, go to Home". */
+export function deferGunometer() { if (getState().gunaPrompt !== 'done') setState(() => ({ gunaPrompt: 'later' })); }

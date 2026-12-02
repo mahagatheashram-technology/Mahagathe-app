@@ -1,1 +1,1 @@
-export { default } from '@/features/gunometer/GunaInviteScreen';
+export { GunaInvite as default } from '@/features/gunometer/v17/GunaInvite';

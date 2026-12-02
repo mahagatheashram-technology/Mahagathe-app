@@ -1,0 +1,74 @@
+import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/ui/Icon';
+import { Gutter, semibold, useWisdomBack } from './parts';
+import { Button, CardRows, DetailHeader, ListRow, NumDot, Screen, SectionTitle, T } from '@/components/ui/v17';
+import { useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, type Series } from '@/data';
+import { useTheme } from '@/theme/ThemeProvider';
+import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+
+/** `/series/[id]`: the Mahabharata page as drawn; other series use the same frame until they are designed. */
+export function SeriesScreen({ seriesId }: { seriesId: string }) {
+  const series = useSeriesById(seriesId); const back = useWisdomBack();
+  if (!series) return <Screen place="wisdom">
+    <DetailHeader backLabel="Wisdom" onBack={back} />
+    <T variant="body" style={styles.pad}>{series === undefined ? 'Loading…' : 'This series is not available yet.'}</T>
+  </Screen>;
+  return series.id === 'mahabharata' ? <Mahabharata series={series} /> : <OtherSeries series={series} />;
+}
+function Mahabharata({ series }: { series: Series }) {
+  const router = useRouter(); const back = useWisdomBack(); const { place, colors } = useTheme(); const wisdom = place('wisdom');
+  const seasons = useSeasons(); const adi = seasons?.find(s => s.status === 'published');
+  const episodes = useSeasonEpisodes(adi?.id ?? ''); const resume = useContinueReading();
+  const target = resume?.episode ?? episodes?.[0];
+  const coming = (seasons ?? []).filter(s => s.status === 'coming').slice(0, 2).map(s => `${s.roman} ${s.title}, ${series.parts.find(p => p.seasonId === s.id)?.when ?? 'to come'}`);
+  return <Screen place="wisdom">
+    <DetailHeader backLabel="Wisdom" onBack={back} />
+    <View style={styles.hero}>
+      <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
+      <T variant="title" style={styles.heroTitle}>{series.title}</T>
+      <T variant="body" color={colors.meta} style={styles.lede}>{series.description}</T>
+      {target ? <Button label={resume ? `Continue episode ${target.number}` : `Start episode ${target.number}`} onPress={() => router.push(`/episode/${target.id}`)} style={styles.start} /> : null}
+    </View>
+    {adi ? <>
+      <SectionTitle>{`${adi.roman}. ${adi.title}`}</SectionTitle>
+      <T variant="meta" style={styles.blurb}>{adi.blurb}</T>
+      <Gutter><CardRows>
+        {(episodes ?? []).map(e => {
+          const here = e.id === target?.id;
+          return <ListRow key={e.id} title={e.title} lead={<NumDot place="wisdom" filled={here}>{e.number}</NumDot>}
+            accessibilityLabel={`Episode ${e.number}, ${e.title}, ${e.readMinutes} minutes`}
+            right={here ? <T variant="caption" color={wisdom.accent} style={[semibold, styles.here]}>{resume ? 'Continue' : 'Start here'}</T> : <T variant="meta">{e.readMinutes} min</T>}
+            onPress={() => router.push(`/episode/${e.id}`)} />;
+        })}
+      </CardRows></Gutter>
+    </> : null}
+    <SectionTitle>Still to come</SectionTitle>
+    <T variant="meta" style={styles.coming}>{[...coming, 'and fifteen more parvas, released in order.'].join(' · ')}</T>
+  </Screen>;
+}
+function OtherSeries({ series }: { series: Series }) {
+  const back = useWisdomBack(); const { colors } = useTheme();
+  return <Screen place="wisdom">
+    <DetailHeader backLabel="Wisdom" onBack={back} />
+    <View style={styles.hero}>
+      <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
+      <T variant="title" style={styles.heroTitle}>{series.title}</T>
+      <T variant="body" color={colors.meta} style={styles.lede}>{series.description}</T>
+    </View>
+    <SectionTitle>Parts</SectionTitle>
+    <Gutter><CardRows>
+      {series.parts.map(part => <ListRow key={part.number} title={part.title} meta={part.when ? part.when : part.free ? 'Free' : undefined}
+        lead={<NumDot place="wisdom" filled={false}>{part.number}</NumDot>}
+        right={part.locked && !part.free ? <Icon name="lock" size={Z.smallIcon} color={colors.faint} /> : 'none'} />)}
+    </CardRows></Gutter>
+    <View style={{ height: S.sectionTop }} />
+  </Screen>;
+}
+const styles = StyleSheet.create({
+  pad: { padding: S.gutter }, hero: { paddingHorizontal: W.textPad, paddingTop: S.header },
+  dev: { fontSize: W.devanagariHero, lineHeight: W.devanagariHero * 1.1 }, heroTitle: { marginTop: S.md },
+  lede: { marginTop: S.sm }, start: { marginTop: S.header }, blurb: { marginHorizontal: S.gutter, marginTop: -S.xs, marginBottom: S.lg },
+  here: { fontSize: Z.smallText - 2 }, coming: { marginHorizontal: S.gutter, marginBottom: S.actionBottom, fontSize: Z.smallText },
+});

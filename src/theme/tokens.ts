@@ -257,7 +257,7 @@ export const v17Size = {
   lamp: { total: 40, inset: 6, insetRatio: .04, minDot: 2.4, divisor: 46, offScale: .75, offOpacity: .45, glowScale: 3.4, glowOpacity: .18, freshScale: 1.5, countRatio: .26 },
   feature: { start: { x: 0, y: 0 }, end: { x: .342, y: .94 } },
   smallText: 15, slotText: 16 * .82, slotLineHeight: 16 * .82 * 1.5, sheetMaxHeight: '88%' as const, mutedOpacity: .4, pressedOpacity: .75,
-  galleryHalo: 150, galleryHall: 360,
+  galleryHalo: 150, galleryHall: 360, segmentGap: 3, segmentHeight: 4,
   player: { glow: 180, lamp: 64, button: 80, buttonFirst: 88, bar: 4, skip: 36, afterRing: 240, mandalaRing: 260, checkBox: 28, lockDot: 28, lockIcon: 14, alertIcon: 48, glowAlpha: .24, glowEnd: .7 },
 } as const;
 
@@ -267,4 +267,21 @@ export const v17Sangha = {
   mark: { fontFamily: fonts.serif, fontSize: 40, lineHeight: 40 },
   markHero: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 34 },
   gridLine: .5, gridAlpha: .6,
+} as const;
+
+/** v17 Wisdom, reading and Gunometer. Strand colours; the share image always uses `light`. */
+export const v17Guna = {
+  light: { sattva: '#FFFDF6', rajas: '#B5341F', tamas: '#2A1E14', edge: '#C9AE78' },
+  dark: { sattva: '#FFFDF6', rajas: '#E8664F', tamas: '#8E806F', edge: '#3A3027' },
+} as const;
+export const v17Wisdom = {
+  devanagariSeries: 28, devanagariHero: 44, devanagariGuna: 30, devanagariGunaHero: 48, devanagariShare: 30,
+  gunaDisplay: 48, gunaShareDisplay: 52, devanagariRowSearch: 20,
+  topicTileWidth: 128, topicTileHeight: 80,
+  ropeHeight: 64, ropeShareHeight: 72, ropeShareWidth: 286, ropeAmplitude: .26, ropeLambda: 2.5, ropeOutline: 3, ropeStep: 3, ropeInset: 12, ropeMinStroke: 4, ropeStrokePerPercent: .34,
+  shareWidth: 330, shareHeight: 587, sharePadTop: 28, sharePadSide: 26, sharePadBottom: 22, shareHaloW: 420, shareHaloH: 300, shareHaloTop: -60,
+  shareCaptureWidth: 1080, shareCaptureHeight: 1920, qr: 56,
+  progressGap: 3, progressHeight: 4, progressRadius: 2,
+  readingSizes: { small: 16, default: 18, large: 21 },
+  textPad: 24, readingLine: 1.72, quoteRow: 18, bullet: 20, shareMinHeight: 44,
 } as const;

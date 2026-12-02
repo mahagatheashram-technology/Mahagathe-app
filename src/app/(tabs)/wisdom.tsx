@@ -1,1 +1,1 @@
-export { WisdomScreen as default } from '@/features/wisdom/WisdomScreen';
+export { WisdomTab as default } from '@/features/wisdom/v17/WisdomTab';

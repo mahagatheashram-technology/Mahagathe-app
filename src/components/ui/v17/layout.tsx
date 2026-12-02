@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useScreenInsets } from '../useStatusBarInset';
@@ -15,17 +15,19 @@ export type ScreenProps = {
   footer?: ReactNode; tabBar?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps;
   /** Hero photos already contain their own status-area spacing. */
   edgeToEdgeTop?: boolean;
+  /** Lets a reading screen restore and report its scroll position. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 };
 export function Screen({ mode = 'default', ...props }: ScreenProps) {
   return mode === 'hall' ? <ThemeSurface tone="hall"><ScreenBody {...props} hall /></ThemeSurface> : <ScreenBody {...props} />;
 }
-function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = false, contentStyle, scrollProps, edgeToEdgeTop, hall = false }: Omit<ScreenProps, 'mode'> & { hall?: boolean }) {
+function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = false, contentStyle, scrollProps, edgeToEdgeTop, scrollRef, hall = false }: Omit<ScreenProps, 'mode'> & { hall?: boolean }) {
   const { colors, mode } = useTheme(); const insets = useScreenInsets();
   const inner = <>{!hall ? <PlaceHalo place={place} /> : null}<View style={[{ paddingTop: edgeToEdgeTop ? 0 : insets.top, flexGrow: 1 }, contentStyle]}>{children}</View></>;
   return <View style={[styles.screen, { backgroundColor: hall ? v17Hall.ground : colors.ground }]}>
     <StatusBar style={hall || mode === 'dark' ? 'light' : 'dark'} />
     {hall ? <HallBackground /> : null}
-    {scroll ? <ScrollView {...scrollProps} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
+    {scroll ? <ScrollView ref={scrollRef} {...scrollProps} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: !footer && !tabBar ? insets.bottom : 0 }}>{inner}</ScrollView>
       : <View style={styles.screen}>{inner}</View>}
     {footer ? <View style={{ paddingBottom: Math.max(0, insets.bottom - S.actionBottom) }}>{footer}</View> : null}
@@ -35,8 +37,8 @@ function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = 
 export function SectionTitle({ children, link, onPress, style }: { children: string; link?: string; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.section, style]}><T variant="section" style={{ flexShrink: 1 }}>{children}</T>{link ? <MoreLink onPress={onPress}>{link}</MoreLink> : null}</View>;
 }
-export function BottomActions({ children, note, style }: { children: ReactNode; note?: string; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.actions, style]}>{children}{note ? <T variant="meta" style={{ textAlign: 'center' }}>{note}</T> : null}</View>;
+export function BottomActions({ children, note, style }: { children: ReactNode; note?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.actions, style]}>{children}{note ? typeof note === 'string' ? <T variant="meta" style={{ textAlign: 'center' }}>{note}</T> : note : null}</View>;
 }
 export function Slot({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();

@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 
 import * as fx from './fixtures';
+import type { SavedItem } from './v17/wisdom';
 import type { GunaResult, GunaPromptState, PracticeUnlocks, YakshaState, DonationResult, Mandala, NotificationPrefs, Profile, SessionStatus } from './types';
 
 export type MockState = {
@@ -27,6 +28,10 @@ export type MockState = {
   groupTodayCount: number;
   groupCycleSittings: number;
   savedVakyamIds: string[];
+  /** v17: saved Vākyams and episodes; device-local for guests. */
+  savedItems: SavedItem[];
+  /** v17: Gunometer answers so far (question id → 1–5), kept until the quiz completes. */
+  gunaProgress: Record<string, number>;
   readingPositions: Record<string, number>; // episodeId -> 0..1
   lastEpisodeId: string | null;
   donations: DonationResult[];
@@ -58,7 +63,7 @@ let state: MockState = {
   lastCountedSittingDay: null,
   groupTodayCount: fx.groupCount.todayCount,
   groupCycleSittings: fx.groupCount.cycleSittings,
-  savedVakyamIds: [],
+  savedVakyamIds: [], savedItems: [], gunaProgress: {},
   readingPositions: { 'adi-e1': 1, 'adi-e2': 1, 'adi-e3': 0.42 },
   lastEpisodeId: 'adi-e3',
   donations: [],
@@ -95,7 +100,7 @@ export function clearMockUserData() {
   sessionGeneration++;
   setState(() => ({ accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {}, session: 'signedOut', pendingPhone: null, profile: null,
     prefs: { practiceReminder: false, dailyVakyam: false, registeredEvents: true },
-    registeredEventIds: [], mandala: null, mandalaCompletionDays: [], lastCountedSittingDay: null, savedVakyamIds: [], readingPositions: {},
+    registeredEventIds: [], mandala: null, mandalaCompletionDays: [], lastCountedSittingDay: null, savedVakyamIds: [], savedItems: [], gunaProgress: {}, readingPositions: {},
     lastEpisodeId: null, donations: [],
   }));
 }
