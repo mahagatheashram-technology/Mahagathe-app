@@ -1,1 +1,1 @@
-export { PracticeScreen as default } from '@/features/sadhana/PracticeScreen';
+export { PracticeScreen as default } from '@/features/practice/PracticeScreen';

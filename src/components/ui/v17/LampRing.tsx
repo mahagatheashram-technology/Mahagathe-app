@@ -3,15 +3,16 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { T } from './Text';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Size as Z, type Place } from '@/theme/tokens';
+import { fonts, v17Hall, v17Size as Z, type Place } from '@/theme/tokens';
 
-export type LampRingProps = { lit: number; size?: number; place?: Place; count?: boolean; caption?: string; fresh?: number; onFeature?: boolean };
-export function LampRing({ lit, size = Z.lampRing, place = 'practice', count = true, caption = 'of 40 lamps lit', fresh, onFeature = false }: LampRingProps) {
+export type LampRingProps = { lit: number; size?: number; place?: Place; count?: boolean; caption?: string; fresh?: number; onFeature?: boolean;
+  /** On the indigo hall (Player, after practice): lit lamps use the hall lamp, unlit outlines the hall meta colour. */ hall?: boolean };
+export function LampRing({ lit, size = Z.lampRing, place = 'practice', count = true, caption = 'of 40 lamps lit', fresh, onFeature = false, hall = false }: LampRingProps) {
   const theme = useTheme(); const l = Z.lamp;
   const done = Math.max(0, Math.min(l.total, Math.floor(lit)));
   const c = size / 2; const r = c - Math.max(l.inset, size * l.insetRatio); const dot = Math.max(l.minDot, size / l.divisor);
-  const ink = onFeature ? theme.colors.white : theme.colors.lampRed;
-  const outline = onFeature ? theme.colors.white : theme.place(place).accent;
+  const ink = onFeature ? theme.colors.white : hall ? v17Hall.lamp : theme.colors.lampRed;
+  const outline = onFeature ? theme.colors.white : hall ? v17Hall.meta : theme.place(place).accent;
   const fontSize = Math.max(Z.icon, size * l.countRatio);
   return <View accessible accessibilityRole="image" accessibilityLabel={`${done} of ${l.total} lamps lit`} style={{ width: size, height: size, flexShrink: 0 }}>
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>

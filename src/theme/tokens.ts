@@ -226,7 +226,7 @@ export const v17Hall = {
   gradient: ['#34408C', '#2B3160', '#1F2347'] as const,
   text: '#FFFFFF', title: '#FFFFFF', meta: '#C9CCE6', faint: '#9AA0C8',
   ground: '#1F2347', card: 'rgba(255,255,255,.08)', hairline: 'rgba(255,255,255,.14)',
-  fill: 'rgba(255,255,255,.1)', lamp: '#FF5A4A',
+  fill: 'rgba(255,255,255,.1)', lamp: '#FF5A4A', track: 'rgba(255,255,255,.2)',
 };
 export const v17Type = {
   display: { fontFamily: fonts.serifSemibold, fontSize: 34, lineHeight: 34 * 1.15 },
@@ -258,4 +258,5 @@ export const v17Size = {
   feature: { start: { x: 0, y: 0 }, end: { x: .342, y: .94 } },
   smallText: 15, slotText: 16 * .82, slotLineHeight: 16 * .82 * 1.5, sheetMaxHeight: '88%' as const, mutedOpacity: .4, pressedOpacity: .75,
   galleryHalo: 150, galleryHall: 360,
+  player: { glow: 180, lamp: 64, button: 80, buttonFirst: 88, bar: 4, skip: 36, afterRing: 240, mandalaRing: 260, checkBox: 28, lockDot: 28, lockIcon: 14, alertIcon: 48, glowAlpha: .24, glowEnd: .7 },
 } as const;

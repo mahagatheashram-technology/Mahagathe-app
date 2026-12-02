@@ -1,3 +1,1 @@
-import PlayerScreen from '@/features/sadhana/PlayerScreen';
-
-export default PlayerScreen;
+export { default } from '@/features/practice/PlayerScreen';

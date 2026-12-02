@@ -11,8 +11,9 @@ type Styled = { style?: StyleProp<ViewStyle> };
 export type ButtonProps = Action & Styled & {
   children?: ReactNode; label?: string; kind?: 'primary' | 'secondary' | 'tertiary';
   size?: 'large' | 'small'; onFeature?: boolean; icon?: IconName;
+  /** Replaces the label text, for labels that carry an inline Slot. Pass `accessibilityLabel` with it. */ content?: ReactNode;
 };
-export function Button({ children, label, kind = 'primary', size = 'large', onFeature = false, disabled, icon, onPress, accessibilityLabel, style }: ButtonProps) {
+export function Button({ children, label, kind = 'primary', size = 'large', onFeature = false, disabled, icon, content, onPress, accessibilityLabel, style }: ButtonProps) {
   const { colors } = useTheme();
   const primary = kind === 'primary';
   const ink = disabled ? colors.faint : primary ? onFeature ? colors.actionRed : colors.white : colors.text;
@@ -24,7 +25,7 @@ export function Button({ children, label, kind = 'primary', size = 'large', onFe
       borderColor: kind === 'secondary' ? disabled ? colors.faint : colors.text : colors.transparent,
       borderWidth: kind === 'secondary' ? Z.controlBorder : 0, opacity: pressed ? Z.pressedOpacity : 1 }, style]}>
     {icon ? <Icon name={icon} size={Z.buttonIcon} color={ink} /> : null}
-    <T variant="item" color={ink} style={size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : undefined}>{label ?? children}</T>
+    {content ?? <T variant="item" color={ink} style={size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : undefined}>{label ?? children}</T>}
   </Pressable>;
 }
 export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style }: Action & Styled & { children?: string }) {
