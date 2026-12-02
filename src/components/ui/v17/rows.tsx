@@ -21,12 +21,14 @@ export type ListRowProps = {
   title: string; meta?: ReactNode; icon?: IconName; mark?: string; lead?: ReactNode;
   right?: ReactNode | 'chevron' | 'none'; onPress?: () => void; accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>; titleColor?: string;
+  /** Inline node after the title text, e.g. a Slot. */
+  titleAfter?: ReactNode;
 };
-export function ListRow({ title, meta, icon, mark, lead, right = 'chevron', onPress, accessibilityLabel, style, titleColor }: ListRowProps) {
+export function ListRow({ title, meta, icon, mark, lead, right = 'chevron', onPress, accessibilityLabel, style, titleColor, titleAfter }: ListRowProps) {
   const { colors } = useTheme();
   const content = <>
     {lead != null || icon || mark ? <View style={styles.lead}>{lead ?? (mark ? <T variant="devanagari">{mark}</T> : icon ? <Icon name={icon} size={Z.icon} color={colors.meta} strokeWidth={1.7} /> : null)}</View> : null}
-    <View style={styles.copy}><T variant="item" color={titleColor}>{title}</T>{typeof meta === 'string' ? <T variant="meta">{meta}</T> : meta}</View>
+    <View style={styles.copy}>{titleAfter ? <View style={styles.titleLine}><T variant="item" color={titleColor}>{title}</T>{titleAfter}</View> : <T variant="item" color={titleColor}>{title}</T>}{typeof meta === 'string' ? <T variant="meta">{meta}</T> : meta}</View>
     {right === 'chevron' ? <Icon name="chevronRight" size={Z.smallIcon} color={colors.faint} /> : right === 'none' ? null : right}
   </>;
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? [title, typeof meta === 'string' ? meta : null].filter(Boolean).join(', ')} onPress={onPress} style={[styles.row, style]}>{content}</Pressable>
@@ -44,4 +46,5 @@ const styles = StyleSheet.create({
   fact: { paddingVertical: S.row, paddingHorizontal: S.cardPad, flexDirection: 'row', alignItems: 'flex-start', gap: S.cardGap },
   lead: { width: Z.lead, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   copy: { flex: 1, minWidth: 0 },
+  titleLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: S.md },
 });

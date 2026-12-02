@@ -7,3 +7,5 @@ export { Screen, SectionTitle, BottomActions, Sheet, SheetContent, Slot, type Sc
 export { TabHeader, DetailHeader, FocusHeader, HeroHeader, BackPill } from './headers';
 export { Emblem, Wordmark } from './brand';
 export { TabBar, type TabName } from './TabBar';
+export { TimeWheel, type WheelTime } from './wheels';
+export { IdentityHeader } from './identity';
