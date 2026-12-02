@@ -190,3 +190,72 @@ export const placeColors = { today: colors.limewash, hall: colors.indigo, librar
 /** Canonical v14 names; historical `colors.ink`/`tabInactive` remain untouched above. */
 export const v14Colors = { ...colors, ink: colors.v14Ink, tabInactive: colors.v14TabInactive } as const;
 export const v14Radii = { leaf: 16, photo: 12, button: 14, card: 20 } as const;
+
+/** v17 foundation. Historical exports above remain unchanged for v14 routes. */
+export type ThemeMode = 'light' | 'dark';
+export type Appearance = 'system' | ThemeMode;
+export type Place = 'home' | 'practice' | 'wisdom' | 'sangha' | 'none';
+export const v17Light = {
+  ground: '#FBFAF7', card: '#FFFFFF', hairline: '#E8E2D8', title: '#4C1515',
+  text: '#2A1E14', meta: '#6A5E54', faint: '#978B80', fill: '#F1ECE4',
+  optionBorder: '#D9D0C4', selFill: '#2A1E14', selText: '#FFFFFF',
+  actionRed: '#C20000', redText: '#C20000', lampRed: '#F60000', terracotta: '#9C3D22',
+  disabled: '#E2D9CF', toggleOff: '#CFC6BA', skeleton: '#EFEAE2',
+  featureTop: '#CC0000', featureBottom: '#9A0A0A', onFeature: '#FFFFFF',
+  onFeatureMeta: '#FFE0C2', onAccent: '#FFFFFF', white: '#FFFFFF',
+  scrim: 'rgba(20,12,8,.45)', photoPill: 'rgba(255,253,246,.94)', photoInk: '#2A1E14',
+  transparent: 'transparent', shadow: '#000000',
+};
+export type V17Palette = typeof v17Light;
+export const v17Dark: V17Palette = {
+  ...v17Light, ground: '#17130F', card: '#221C16', hairline: '#3A3027',
+  title: '#F4E6D6', text: '#F1E8DA', meta: '#BFAE96', faint: '#8E806F',
+  fill: '#2B241D', optionBorder: '#4A3E31', selFill: '#F1E8DA', selText: '#17130F',
+  redText: '#FF7A6B', terracotta: '#E39A7E', disabled: '#3A3027',
+  toggleOff: '#4A3E31', skeleton: '#2B241D', onAccent: '#17130F',
+};
+export const v17Colors = { light: v17Light, dark: v17Dark };
+export const v17Places = {
+  home: { rgb: '232,40,40', a: .13, a2: .05, accent: { light: '#C20000', dark: '#FF8A7A' }, soft: { light: '#F6DCD8', dark: '#3A1F1B' } },
+  practice: { rgb: '52,82,226', a: .30, a2: .12, accent: { light: '#28348A', dark: '#A3AEF7' }, soft: { light: '#DFE3F5', dark: '#232946' } },
+  wisdom: { rgb: '232,158,36', a: .32, a2: .12, accent: { light: '#8A5410', dark: '#E6B566' }, soft: { light: '#F5E6CB', dark: '#382B17' } },
+  sangha: { rgb: '64,140,64', a: .24, a2: .09, accent: { light: '#2F6A33', dark: '#93CC92' }, soft: { light: '#DEEBDA', dark: '#1E3020' } },
+  none: { rgb: '0,0,0', a: 0, a2: 0, accent: { light: '#2A1E14', dark: '#F1E8DA' }, soft: { light: '#EFEAE2', dark: '#2B241D' } },
+} as const;
+export const v17Hall = {
+  gradient: ['#34408C', '#2B3160', '#1F2347'] as const,
+  text: '#FFFFFF', title: '#FFFFFF', meta: '#C9CCE6', faint: '#9AA0C8',
+  ground: '#1F2347', card: 'rgba(255,255,255,.08)', hairline: 'rgba(255,255,255,.14)',
+  fill: 'rgba(255,255,255,.1)', lamp: '#FF5A4A',
+};
+export const v17Type = {
+  display: { fontFamily: fonts.serifSemibold, fontSize: 34, lineHeight: 34 * 1.15 },
+  title: { fontFamily: fonts.serifSemibold, fontSize: 28, lineHeight: 28 * 1.2 },
+  section: { fontFamily: fonts.serifSemibold, fontSize: 22, lineHeight: 22 * 1.25 },
+  quote: { fontFamily: fonts.serifMedium, fontSize: 22, lineHeight: 22 * 1.4 },
+  lead: { fontFamily: fonts.ui, fontSize: 18, lineHeight: 18 * 1.55 },
+  body: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 16 * 1.55 },
+  item: { fontFamily: fonts.uiSemibold, fontSize: 16, lineHeight: 16 * 1.35 },
+  meta: { fontFamily: fonts.ui, fontSize: 14, lineHeight: 14 * 1.45 },
+  caption: { fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 12.5 * 1.4 },
+  eyebrow: { fontFamily: fonts.uiSemibold, fontSize: 12.5, lineHeight: 12.5 * 1.4, letterSpacing: .5, textTransform: 'uppercase' as const },
+  reading: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 18 * 1.72 },
+  devanagari: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 20 },
+} as const;
+export const v17Space = { gutter: 20, cardGap: 12, sectionTop: 28, cardPad: 16, actionTop: 20, actionBottom: 34, actionGap: 10,
+  xxs: 2, xs: 4, sm: 6, md: 8, lg: 10, row: 12, input: 14, header: 16, sheetTop: 10, grabberBottom: 18, slot: 7, stepper: 16 } as const;
+export const v17Radii = { control: 12, card: 20, sheet: 22, pill: 999, skeleton: 8, time: 10, grabber: 3, slot: 6 } as const;
+export const v17Size = {
+  emblemAspect: 136 / 200, wordmarkAspect: 400 / 71,
+  touch: 44, large: 52, row: 60, lead: 34, icon: 22, smallIcon: 18, buttonIcon: 18, headerIcon: 20,
+  tabIcon: 23, tabBar: 80, tabBottom: 18, tabTop: 10, emblem: 34, tabEmblem: 40, heroEmblem: 30, wordmark: 17,
+  avatar: 36, toggleWidth: 52, toggleHeight: 32, toggleThumb: 26, toggleInset: 3, dateWidth: 56,
+  dateNumber: 24, stepperText: 24, stepperLineHeight: 24 * 1.55, tick: 28, badge: 64, hero: 220, grabberWidth: 40, grabberHeight: 5,
+  multiline: 80, border: 1, controlBorder: 1.5, focusBorder: 2, lampRing: 192,
+  halo: { rx: 560, ry: 430, top: -90, aDark: .85, a2Dark: .70, middle: .45, end: .75 },
+  hall: { rx: 520, ry: 520, cy: .4, middle: .45 },
+  lamp: { total: 40, inset: 6, insetRatio: .04, minDot: 2.4, divisor: 46, offScale: .75, offOpacity: .45, glowScale: 3.4, glowOpacity: .18, freshScale: 1.5, countRatio: .26 },
+  feature: { start: { x: 0, y: 0 }, end: { x: .342, y: .94 } },
+  smallText: 15, slotText: 16 * .82, slotLineHeight: 16 * .82 * 1.5, sheetMaxHeight: '88%' as const, mutedOpacity: .4, pressedOpacity: .75,
+  galleryHalo: 150, galleryHall: 360,
+} as const;

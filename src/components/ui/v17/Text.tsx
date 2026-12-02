@@ -1,0 +1,17 @@
+import type { TextProps } from 'react-native';
+
+import { AppText } from '../AppText';
+import { useTheme } from '@/theme/ThemeProvider';
+import { v17Type } from '@/theme/tokens';
+
+export type TVariant = keyof typeof v17Type;
+export type TProps = TextProps & { variant?: TVariant; color?: string };
+/** Reuse AppText so native font/baseline handling stays shared with existing routes. */
+export function T({ variant = 'body', color, style, ...props }: TProps) {
+  const { colors } = useTheme();
+  const ink = ['display', 'title', 'section', 'quote'].includes(variant) ? colors.title
+    : ['meta', 'caption'].includes(variant) ? colors.meta
+    : ['eyebrow', 'devanagari'].includes(variant) ? colors.terracotta : colors.text;
+  return <AppText {...props} accessibilityRole={props.accessibilityRole ?? (['display', 'title', 'section'].includes(variant) ? 'header' : undefined)}
+    style={[v17Type[variant], { color: color ?? ink }, style]} />;
+}
