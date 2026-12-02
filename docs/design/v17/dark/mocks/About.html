@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><title>F_About</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Eczar:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&display=block');
+* { box-sizing: border-box; }
+svg { flex-shrink: 0; }
+body { margin: 0; background: #ddd; }
+.ph { width: 390px; min-height: 844px; background: #FBFAF7; color: #2A1E14; font-family: Mukta, sans-serif; font-size: 16px; line-height: 1.55; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.ez { font-family: Eczar, serif; }
+p, h1, h2, h3 { margin: 0; }
+a { color: inherit; text-decoration: none; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 14px; background: #C20000; color: #fff; font-weight: 600; font-size: 17px; }
+.btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1.5px solid currentColor; font-weight: 600; font-size: 16px; }
+.tap { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.leaf { position: relative; border-radius: 16px; background:#E7D3A8;background-image:repeating-linear-gradient(0deg, rgba(120,90,40,.07) 0 1px, transparent 1px 7px); border: 1px solid #C9AE78; }
+.hole { position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #FBFAF7; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+.slot { display: inline-flex; align-items: center; padding: 0 7px; border-radius: 6px; border: 1.5px dashed currentColor; opacity: .75; font-size: .82em; font-weight: 600; line-height: 1.5; vertical-align: .08em; }
+.row { display: flex; align-items: center; gap: 14px; min-height: 60px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 15px; font-weight: 600; }
+.input { min-height: 52px; border-radius: 12px; border: 1.5px solid #CFC4B4; background: #fff; display: flex; align-items: center; padding: 0 14px; font-size: 17px; }
+
+.ph { --t1:#2A1E14; --t2:#6A5E54; --t3:#978B80; --ti:#4C1515; --card:#FFFFFF; --hl:#E8E2D8; --g:#FBFAF7; --fill:#F1ECE4; --opt:#FFFFFF; --optb:#D9D0C4; --sel:#2A1E14; --selt:#fff; --red:#C20000; --sk:#EFEAE2; --off:#E2D9CF; --offt:#CFC6BA; color:var(--t1); }
+.ph.night { --t1:#F1E8DA; --t2:#BFAE96; --t3:#8E806F; --ti:#F4E6D6; --card:#221C16; --hl:#3A3027; --g:#17130F; --fill:#2B241D; --opt:#221C16; --optb:#4A3E31; --sel:#F1E8DA; --selt:#17130F; --red:#FF7A6B; --sk:#2B241D; --off:#3A3027; --offt:#4A3E31; }
+.ph.hall { --t1:#FFFFFF; --t2:#C9CCE6; --t3:#9AA0C8; --ti:#FFFFFF; --card:rgba(255,255,255,.08); --hl:rgba(255,255,255,.14); --g:#1F2347; --fill:rgba(255,255,255,.1); }
+.h0 { font-family:Eczar,serif; font-size:34px; font-weight:600; line-height:1.15; color:var(--ti); }
+.h1 { font-family:Eczar,serif; font-size:28px; font-weight:600; line-height:1.2; color:var(--ti); }
+.h2 { font-family:Eczar,serif; font-size:22px; font-weight:600; line-height:1.25; color:var(--ti); }
+.quote { font-family:Eczar,serif; font-size:22px; font-weight:500; line-height:1.4; color:var(--ti); }
+.lead { font-size:18px; line-height:1.55; }
+.body { font-size:16px; line-height:1.55; }
+.read { font-family:Eczar,serif; font-size:18px; line-height:1.72; }
+.it { font-size:16px; font-weight:600; line-height:1.35; }
+.sub { font-size:14px; line-height:1.45; color:var(--t2); }
+.cap { font-size:12.5px; line-height:1.4; color:var(--t2); }
+.eb { font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; color:#9C3D22; font-weight:600; }
+.ph.night .eb { color:#E39A7E; }
+.dv { font-family:Eczar,serif; color:#9C3D22; line-height:1; }
+.ph.night .dv { color:#E39A7E; }
+.card { background:var(--card); border:1px solid var(--hl); border-radius:20px; }
+.pad { padding:16px; }
+.p, .s, .ss, .t { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; font-weight:600; }
+.p { min-height:52px; background:#C20000; color:#fff; font-size:16px; }
+.p.off { background:var(--off); color:var(--t3); }
+.p.light { background:#fff; color:#C20000; }
+.s { min-height:52px; border:1.5px solid var(--t1); color:var(--t1); font-size:16px; background:transparent; }
+.ss { display:inline-flex; min-height:44px; padding:0 16px; border:1.5px solid var(--t1); color:var(--t1); font-size:15px; white-space:nowrap; }
+.t { min-height:44px; font-size:15px; color:var(--t1); }
+.t.dim { color:var(--t2); }
+.t.red { color:var(--red); }
+.more { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:600; color:var(--t1); text-decoration:underline; text-underline-offset:4px; }
+.opt { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:52px; padding:0 16px; border-radius:12px; border:1.5px solid var(--optb); background:var(--opt); font-size:16px; font-weight:600; }
+.opt.on { background:var(--sel); color:var(--selt); border-color:var(--sel); }
+.chip { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:22px; border:1.5px solid var(--optb); background:var(--opt); font-weight:600; font-size:15px; }
+.chip.on { background:var(--sel); color:var(--selt); border-color:var(--sel); }
+.lbl { font-size:14px; font-weight:600; margin-bottom:6px; display:block; }
+.in { min-height:52px; border-radius:12px; border:1.5px solid var(--optb); background:var(--opt); display:flex; align-items:center; padding:0 14px; font-size:16px; }
+.in.focus { border:2px solid var(--t1); }
+.in.lock { background:var(--fill); color:var(--t2); justify-content:space-between; }
+.ph.hall .wm { filter:brightness(0) invert(.92); }
+.sk { background:var(--sk); border-radius:8px; }
+</style></head><body><div class="ph night" style="background:radial-gradient(ellipse 560px 430px at 50% -90px, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.0) 45%, rgba(0,0,0,0) 75%), #17130F;"><div style="height:54px;flex-shrink:0;"></div><div style="padding:0 16px 0 16px;display:flex;align-items:center;justify-content:space-between;"><a style="display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 8px;border-radius:22px;background:var(--fill);color:var(--t1);font-weight:600;font-size:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a><span style="display:flex;align-items:center;height:44px;"><img src="../../assets/emblem.png" alt="Mahagathe" style="height:34px;width:auto;"></span></div>
+<div style="padding:20px 24px 0;display:flex;align-items:center;gap:14px;"><img src="../../assets/emblem.png" alt="Mahagathe" style="height:64px;width:auto;"><div class="h1">About Mahagathe</div></div>
+<p class="lead" style="padding:14px 24px 0;">Mahagathe is made by the Mahagathe Foundation and the sangha of Mahagathe Ashram, under the guidance of the Most Venerable Mahamuni.</p>
+<div class="card" style="margin:20px 20px 0;overflow:hidden;"><div style="display:flex;gap:12px;padding:12px 16px;"><span style="color:var(--t2);width:34px;display:flex;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><div style="flex:1;min-width:0;"><div class="it">Who runs it</div><div class="sub" style="font-size:15px;">The Mahagathe Foundation, a charitable trust <span class="slot">registration</span>. The teachings come from the Mahamuni and the teachers of the ashram.</div></div></div><div style="display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--hl);"><span style="color:var(--t2);width:34px;display:flex;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><div style="flex:1;min-width:0;"><div class="it">Where the ashram is</div><div class="sub" style="font-size:15px;">Mahagathe Ashram, <span class="slot">city, state</span>. Visitors are welcome at gatherings.</div></div></div><div style="display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--hl);"><span style="color:var(--t2);width:34px;display:flex;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M4 13h16M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z"/></svg></span><div style="flex:1;min-width:0;"><div class="it">What is free</div><div class="sub" style="font-size:15px;">Everything in the app: daily practice, the stories, Mahamuni’s words, the riddle and the Gunometer. Giving is welcome and never required.</div></div></div><div style="display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--hl);"><span style="color:var(--t2);width:34px;display:flex;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div style="flex:1;min-width:0;"><div class="it">Nothing is required</div><div class="sub" style="font-size:15px;">No fee, no membership and no daily target. Come when you can.</div></div></div></div>
+<p class="sub" style="padding:16px 24px 34px;font-size:15px;">Questions? Write to <b style="color:var(--t1);">contact@mahagathe.org</b></p></div></body></html>
