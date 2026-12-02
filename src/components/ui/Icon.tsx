@@ -67,7 +67,7 @@ export function Icon({ name, size = 24, color = colors.ink, strokeWidth = 2 }: P
     strokeLinejoin: 'round' as const,
   };
   return (
-    <Svg width={size} height={size} viewBox={name === 'waves' ? '0 0 30 16' : '0 0 24 24'} accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={size} height={size} viewBox={name === 'waves' ? '0 0 30 16' : '0 0 24 24'} accessibilityElementsHidden importantForAccessibility="no" aria-hidden={true} focusable={false}>
       {render(name, p, color)}
     </Svg>
   );

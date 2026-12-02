@@ -1,0 +1,38 @@
+import { StatusBar } from 'expo-status-bar';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
+
+import { setAppearance, useAppearanceStore } from './appearanceStore';
+import { v17Colors, v17Hall, v17Places, type Appearance, type Place, type ThemeMode, type V17Palette } from './tokens';
+
+type Theme = {
+  mode: ThemeMode;
+  appearance: Appearance;
+  colors: V17Palette;
+  place: (place: Place) => { accent: string; soft: string; rgb: string; a: number; a2: number };
+  setAppearance: (appearance: Appearance) => void;
+};
+const ThemeContext = createContext<Theme | null>(null);
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const system = useColorScheme();
+  const appearance = useAppearanceStore();
+  const mode = appearance === 'system' ? system === 'dark' ? 'dark' : 'light' : appearance;
+  const theme = useMemo<Theme>(() => ({ mode, appearance, colors: v17Colors[mode], setAppearance,
+    place: (place: Place) => { const p = v17Places[place]; return { rgb: p.rgb, a: p.a, a2: p.a2, accent: p.accent[mode], soft: p.soft[mode] }; },
+  }), [mode, appearance]);
+  return <ThemeContext.Provider value={theme}><StatusBar style={mode === 'dark' ? 'light' : 'dark'} />{children}</ThemeContext.Provider>;
+}
+export function useTheme() {
+  const theme = useContext(ThemeContext);
+  if (!theme) throw new Error('useTheme requires ThemeProvider.');
+  return theme;
+}
+/** Text and surfaces inherit the Player/feature palette without changing appearance. */
+export function ThemeSurface({ tone, children }: { tone: 'hall' | 'feature'; children: ReactNode }) {
+  const theme = useTheme();
+  const value = useMemo(() => ({ ...theme, colors: tone === 'hall' ? { ...theme.colors, ...v17Hall } : {
+    ...theme.colors, title: theme.colors.onFeature, text: theme.colors.onFeature,
+    meta: theme.colors.onFeatureMeta, faint: theme.colors.onFeatureMeta,
+  } }), [theme, tone]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

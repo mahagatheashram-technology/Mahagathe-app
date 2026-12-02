@@ -1,0 +1,72 @@
+import { StatusBar } from 'expo-status-bar';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+
+import { useScreenInsets } from '../useStatusBarInset';
+import { HallBackground, PlaceHalo } from './backgrounds';
+import { MoreLink } from './controls';
+import { TabBar } from './TabBar';
+import { T } from './Text';
+import { ThemeSurface, useTheme } from '@/theme/ThemeProvider';
+import { fonts, v17Hall, v17Radii as R, v17Size as Z, v17Space as S, type Place } from '@/theme/tokens';
+
+export type ScreenProps = {
+  children: ReactNode; place?: Place; mode?: 'default' | 'hall'; scroll?: boolean;
+  footer?: ReactNode; tabBar?: boolean; contentStyle?: StyleProp<ViewStyle>; scrollProps?: ScrollViewProps;
+  /** Hero photos already contain their own status-area spacing. */
+  edgeToEdgeTop?: boolean;
+};
+export function Screen({ mode = 'default', ...props }: ScreenProps) {
+  return mode === 'hall' ? <ThemeSurface tone="hall"><ScreenBody {...props} hall /></ThemeSurface> : <ScreenBody {...props} />;
+}
+function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = false, contentStyle, scrollProps, edgeToEdgeTop, hall = false }: Omit<ScreenProps, 'mode'> & { hall?: boolean }) {
+  const { colors, mode } = useTheme(); const insets = useScreenInsets();
+  const inner = <>{!hall ? <PlaceHalo place={place} /> : null}<View style={[{ paddingTop: edgeToEdgeTop ? 0 : insets.top, flexGrow: 1 }, contentStyle]}>{children}</View></>;
+  return <View style={[styles.screen, { backgroundColor: hall ? v17Hall.ground : colors.ground }]}>
+    <StatusBar style={hall || mode === 'dark' ? 'light' : 'dark'} />
+    {hall ? <HallBackground /> : null}
+    {scroll ? <ScrollView {...scrollProps} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: !footer && !tabBar ? insets.bottom : 0 }}>{inner}</ScrollView>
+      : <View style={styles.screen}>{inner}</View>}
+    {footer ? <View style={{ paddingBottom: Math.max(0, insets.bottom - S.actionBottom) }}>{footer}</View> : null}
+    {tabBar ? <TabBar /> : null}
+  </View>;
+}
+export function SectionTitle({ children, link, onPress, style }: { children: string; link?: string; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.section, style]}><T variant="section" style={{ flexShrink: 1 }}>{children}</T>{link ? <MoreLink onPress={onPress}>{link}</MoreLink> : null}</View>;
+}
+export function BottomActions({ children, note, style }: { children: ReactNode; note?: string; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.actions, style]}>{children}{note ? <T variant="meta" style={{ textAlign: 'center' }}>{note}</T> : null}</View>;
+}
+export function Slot({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
+  const { colors } = useTheme();
+  return <View accessibilityLabel={`Content placeholder: ${label}`} style={[styles.slot, { borderColor: colors.meta }, style]}><T variant="caption" style={{ fontFamily: fonts.uiSemibold, fontSize: Z.slotText, lineHeight: Z.slotLineHeight }}>{label}</T></View>;
+}
+/** The exact v17 sheet surface, also exported for embedded previews. */
+export function SheetContent({ children, title, style }: { children: ReactNode; title?: string; style?: StyleProp<ViewStyle> }) {
+  const { colors } = useTheme(); const insets = useScreenInsets();
+  return <View style={[styles.sheet, { backgroundColor: colors.ground, paddingBottom: Math.max(S.actionBottom, insets.bottom) }, style]}>
+    <View style={[styles.grabber, { backgroundColor: colors.hairline }]} />
+    <View style={{ gap: S.cardGap }}>{title ? <T variant="section">{title}</T> : null}{children}</View>
+  </View>;
+}
+export function Sheet({ visible, onClose, title, children, accessibilityLabel, scrollable = true }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; accessibilityLabel?: string; scrollable?: boolean }) {
+  const { colors } = useTheme();
+  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modal}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close sheet" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
+      <View accessibilityViewIsModal onAccessibilityEscape={onClose} accessibilityLabel={accessibilityLabel ?? title} style={styles.sheetLimit}>
+        {scrollable ? <ScrollView bounces={false} keyboardShouldPersistTaps="handled"><SheetContent title={title}>{children}</SheetContent></ScrollView> : <SheetContent title={title}>{children}</SheetContent>}
+      </View>
+    </KeyboardAvoidingView>
+  </Modal>;
+}
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  section: { marginTop: S.sectionTop, marginHorizontal: S.gutter, marginBottom: S.actionGap, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: S.cardGap },
+  actions: { paddingTop: S.actionTop, paddingHorizontal: S.gutter, paddingBottom: S.actionBottom, gap: S.actionGap },
+  slot: { borderWidth: Z.controlBorder, borderStyle: 'dashed', borderRadius: R.slot, paddingHorizontal: S.slot, alignSelf: 'flex-start', opacity: Z.pressedOpacity },
+  modal: { flex: 1, justifyContent: 'flex-end' }, sheetLimit: { maxHeight: Z.sheetMaxHeight },
+  sheet: { borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: S.sheetTop, paddingHorizontal: S.gutter },
+  grabber: { width: Z.grabberWidth, height: Z.grabberHeight, borderRadius: R.grabber, alignSelf: 'center', marginBottom: S.grabberBottom },
+});
