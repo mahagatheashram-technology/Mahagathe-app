@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { Button, Card, CardRows, DateTile, DetailHeader, HeroHeader, Screen, Slot, T } from '@/components/ui/v17';
+import { Button, Card, CardRows, DateTile, DetailHeader, HeroHeader, ImageSlot, Screen, Slot, T } from '@/components/ui/v17';
 import { photos, useCalendarItems, useClassGoing, useEnrolment, useProgramme, type Programme } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
-import { v17Space as S } from '@/theme/tokens';
+import { v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate } from '../format';
 import { Fact, Foot, GoingMark, Line, Note, TitleBlock, ClassGoingSheet } from './parts';
 import { useAccountGate } from './useAccountGate';
@@ -37,6 +37,7 @@ function MemberProgramme({ programme, back }: { programme: Programme; back: () =
     </> : <Button label={busy ? 'Joining…' : `Join ${programme.name}`} disabled={busy} onPress={() => change(true)} />}
   </Foot>}>
     <DetailHeader backLabel="Sangha" onBack={back} />
+    <ImageSlot place="sangha" icon="group" ratio={Z.imageWide} caption={`Photo · ${programme.name} class`} style={styles.cover} />
     <TitleBlock wide mark={programme.titleDev} title={programme.name} sub={<View style={styles.intro}>
       <T variant="body" color={colors.meta}>{programme.ageRange ? `For ages ${programme.ageRange}` : programme.tagline}</T>
       <Slot label={`two or three sentences on what ${programme.name} is, approved by the team`} />
@@ -71,7 +72,7 @@ function EnrolProgramme({ programme, back }: { programme: Programme; back: () =>
       ? <Button label={`See ${enrolment.childName}’s enrolment`} onPress={() => router.push({ pathname: '/enrol/[programme]/done', params: { programme: programme.id } })} />
       : <Button label="Enrol your child" onPress={() => router.push({ pathname: '/enrol/[programme]', params: { programme: programme.id } })} />}
   </Foot>}>
-    <HeroHeader source={photos[programme.heroPhoto ?? 'adhyaya']} backLabel="Sangha" onBack={back} accessibilityLabel={programme.name} />
+    <HeroHeader source={programme.heroPhoto ? photos[programme.heroPhoto] : undefined} slot={{ caption: `Photo · ${programme.name}`, icon: 'group' }} backLabel="Sangha" onBack={back} accessibilityLabel={programme.name} />
     <TitleBlock mark={programme.titleDev} hero wide title={programme.name} sub={<Slot label={`what children do in ${programme.name}, approved by the team`} style={styles.slot} />} />
     <View style={styles.facts}><CardRows>
       <Fact icon="child" title="Ages" parts={[{ slot: 'age range' }]} />
@@ -87,7 +88,7 @@ function EnrolProgramme({ programme, back }: { programme: Programme; back: () =>
 function Pressable2(props: PressableProps) { return <Pressable accessibilityRole="button" accessibilityLabel="You’re going. Open details" {...props} />; }
 
 const styles = StyleSheet.create({
-  intro: { gap: S.row, marginTop: S.sm }, slot: { marginTop: S.md },
+  cover: { marginHorizontal: S.gutter, marginTop: S.header }, intro: { gap: S.row, marginTop: S.sm }, slot: { marginTop: S.md },
   facts: { marginHorizontal: S.gutter, marginTop: S.header + S.xs }, end: { height: S.sectionTop },
   next: { marginHorizontal: S.gutter, marginTop: S.cardGap, marginBottom: S.sectionTop }, nextRow: { flexDirection: 'row', alignItems: 'center', gap: S.input },
   flex: { flex: 1, minWidth: 0 }, coming: { marginTop: S.sm },

@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Icon } from '../Icon';
 import { Button } from './controls';
 import { T } from './Text';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -11,7 +12,9 @@ export function IdentityHeader({ initial, name, sub, onEdit }: { initial: string
   const { colors } = useTheme();
   return <View style={styles.row}>
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.avatar, { backgroundColor: colors.text }]}>
-      <T variant="section" color={colors.ground} style={{ fontFamily: fonts.serifSemibold, fontSize: AVATAR_TEXT, lineHeight: AVATAR_TEXT }}>{initial.slice(0, 1)}</T>
+      {initial.trim()
+        ? <T variant="section" color={colors.ground} style={{ fontFamily: fonts.serifSemibold, fontSize: AVATAR_TEXT, lineHeight: AVATAR_TEXT }}>{initial.trim().slice(0, 1)}</T>
+        : <Icon name="person" size={AVATAR_TEXT} color={colors.ground} strokeWidth={2} />}
     </View>
     <View style={styles.copy}><T variant="title" numberOfLines={1}>{name}</T><T variant="meta">{sub}</T></View>
     {onEdit ? <Button label="Edit" kind="secondary" size="small" accessibilityLabel="Edit your name" onPress={onEdit} /> : null}

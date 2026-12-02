@@ -249,7 +249,7 @@ export const v17Radii = { control: 12, card: 20, sheet: 22, pill: 999, skeleton:
 export const v17Size = {
   emblemAspect: 136 / 200, wordmarkAspect: 400 / 71,
   touch: 44, large: 52, row: 60, lead: 34, icon: 22, smallIcon: 18, buttonIcon: 18, headerIcon: 20,
-  tabIcon: 23, tabBar: 80, tabBottom: 18, tabTop: 10, emblem: 34, tabEmblem: 40, heroEmblem: 30, wordmark: 17,
+  tabIcon: 23, tabBar: 80, tabBottom: 18, tabTop: 10, statusScrollAt: 4, statusFade: 160, imageRatio: 16 / 9, imageWide: 2.2, imageIcon: 40, imageEdgeAlpha: '73', markMinScale: .7, markBleed: 6, tabContent: 49, tabInsetTrim: 8, tabPadMin: 12, emblem: 34, tabEmblem: 40, heroEmblem: 30, wordmark: 17,
   avatar: 36, toggleWidth: 52, toggleHeight: 32, toggleThumb: 26, toggleInset: 3, dateWidth: 56,
   dateNumber: 24, stepperText: 24, stepperLineHeight: 24 * 1.55, tick: 28, badge: 64, hero: 220, grabberWidth: 40, grabberHeight: 5,
   multiline: 80, border: 1, controlBorder: 1.5, focusBorder: 2, lampRing: 192,
@@ -288,7 +288,7 @@ export const v17Wisdom = {
 } as const;
 /** Area A (first open, sign-in, Home, share, About, Lineage): sizes that belong to one screen family. */
 export const v17Area = {
-  dimOpacity: .5, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
+  dimOpacity: .5, riddleTimeout: 6000, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
   codeBox: 56, codeText: 24, mergeRadio: 26, homeRing: 84, loadingFeature: 180, loadingMeta: 12, loadingQuote: 22, loadingTitle: 24,
   avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
   share: { width: 330, height: 587, padTop: 28, padX: 26, padBottom: 22, answer: 48, option: 44, qr: 56, qrCells: 21, linkIcon: 16,

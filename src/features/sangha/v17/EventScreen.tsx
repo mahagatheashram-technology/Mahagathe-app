@@ -26,7 +26,7 @@ export function EventScreen({ id }: { id: string }) {
       ? <Button label="You’re going · see your place" icon="check" onPress={() => router.push({ pathname: '/event/[id]/registered', params: { id } })} />
       : <Button label={`Register for ${short}`} onPress={() => router.push({ pathname: '/event/[id]/register', params: { id } })} />}
   </Foot>}>
-    <HeroHeader source={photos[event.imageKey ?? 'abhyudaya']} backLabel="Sangha" onBack={back} accessibilityLabel={event.title} />
+    <HeroHeader source={event.imageKey ? photos[event.imageKey] : undefined} slot={{ caption: `Photo · ${event.title}`, icon: 'landscape' }} backLabel="Sangha" onBack={back} accessibilityLabel={event.title} />
     <TitleBlock title={event.title} eyebrow={longDate(event.startsAt)} sub={<Slot label={`one or two lines on what ${short} is, from the team`} style={styles.slot} />} />
     <View style={styles.facts}>
       <CardRows>

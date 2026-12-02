@@ -15,7 +15,7 @@ export function RiddleCard({ riddle, onAnswer, loading = false }: { riddle: Ridd
     <Skeleton width="55%" height={v17Area.loadingMeta} /><Skeleton width="80%" height={v17Area.loadingTitle} style={{ marginTop: S.row }} />
     <View style={styles.skeletons}>{[0, 1, 2, 3].map(i => <Skeleton key={i} width="48%" height={Z.large} style={{ flexGrow: 1 }} />)}</View>
   </Card>;
-  if (riddle === null) return <Card style={styles.card}><T variant="eyebrow">Today’s riddle from the Mahabharata</T><T variant="meta" style={{ marginTop: S.sm }}>Today’s riddle will appear here when it is ready.</T></Card>;
+  if (riddle === null) return null; // No approved riddle today: the row simply isn't there.
   const choices = riddle.choices.map(c => ({ value: c, label: c }));
   return <Card style={styles.card}>
     <T variant="eyebrow">Today’s riddle from the Mahabharata</T>

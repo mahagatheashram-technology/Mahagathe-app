@@ -155,6 +155,15 @@ export const run = internalMutation({
         }),
       );
       const event = await bySlug(ctx, "events", item.id);
+      // Old demo rows (seeded before the "Mahagathe Ashram" rename) are refreshed from the fixture. Editorial rows are never touched.
+      if (event && event.demo === true) {
+        const patch: { title?: string; place?: string; timeLabel?: string; eligibility?: string } = {};
+        if (event.title !== item.title) patch.title = item.title;
+        if (event.place !== item.place) patch.place = item.place;
+        if (event.timeLabel !== item.timeLabel) patch.timeLabel = item.timeLabel;
+        if (event.eligibility !== item.eligibility) patch.eligibility = item.eligibility;
+        if (Object.keys(patch).length) await ctx.db.patch(event._id, patch);
+      }
       if (event && event.startsAt > Date.now()) await ctx.scheduler.runAt(event.startsAt, internal.cms.refreshEvent, { slug: event.slug, boundary: event.startsAt });
     }
     for (const item of fixtures.pathways) {

@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
-import { Button, Card, CardRows, DateTile, ListRow, Screen, SectionTitle, Sheet, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
+import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
 import {
-  photos, useClassGoing, useComingUp, useNextGathering, useProfile, useProgrammes, useVibhagas, type ComingUpItem, type Vibhaga,
+  photos, useClassGoing, useComingUp, useNextGathering, useProgrammes, useVibhagas, type ComingUpItem, type Vibhaga,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
+import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate, plainTime } from '../format';
 import { audience } from './format';
 import { CalRow, ClassGoingSheet } from './parts';
@@ -18,7 +18,6 @@ import { useAccountGate } from './useAccountGate';
 export function SanghaScreen() {
   const router = useRouter();
   const { colors, place } = useTheme();
-  const profile = useProfile();
   const next = useNextGathering();
   const comingUp = useComingUp();
   const programmes = useProgrammes();
@@ -35,9 +34,19 @@ export function SanghaScreen() {
   const cancel = async (item: ComingUpItem) => { setSheet(null); await going.set(item.id, false); };
 
   return <Screen place="sangha">
-    <TabHeader title="Sangha" initial={profile?.displayName?.trim().slice(0, 1) || 'A'} />
-    {next === undefined ? <Card style={styles.card}><Skeleton width="40%" /><Skeleton height={Z.large} /></Card> : next && nextDate ? (
+    <TabHeader title="Sangha" />
+    {next === undefined ? <Card style={styles.card}>
+      <View style={styles.next}>
+        <Skeleton width={Z.dateWidth} height={Z.badge} />
+        <View style={styles.flex}>
+          <Skeleton width="45%" height={v17Area.loadingMeta} /><Skeleton width="85%" height={v17Area.loadingTitle} style={styles.skeletonGap} /><Skeleton width="70%" height={v17Area.loadingMeta} style={styles.skeletonGap} />
+        </View>
+      </View>
+      <Skeleton height={Z.large} style={styles.cta} />
+    </Card> : next && nextDate ? (
       <Card style={styles.card}>
+        {next.imageKey ? <Image source={photos[next.imageKey]} accessibilityLabel={next.title} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.nextPhoto} />
+          : <ImageSlot place="sangha" icon="calEvent" radius="control" height={G.cardPhoto} caption={`Photo · ${next.title}`} style={styles.nextPhotoSlot} />}
         <View style={styles.next}>
           <DateTile month={nextDate.month} day={nextDate.day} weekday={nextDate.weekdayShort} />
           <View style={styles.flex}>
@@ -100,7 +109,8 @@ export function SanghaScreen() {
 const styles = StyleSheet.create({
   card: { marginHorizontal: S.gutter, marginTop: S.header },
   next: { flexDirection: 'row', alignItems: 'flex-start', gap: S.input }, flex: { flex: 1, minWidth: 0 },
-  cta: { marginTop: S.input },
+  nextPhoto: { height: G.cardPhoto, width: '100%', borderRadius: R.control, marginBottom: S.input }, nextPhotoSlot: { marginBottom: S.input },
+  cta: { marginTop: S.input }, skeletonGap: { marginTop: S.md },
   gutter: { marginHorizontal: S.gutter },
   sevaIntro: { marginHorizontal: S.gutter, marginTop: -S.xs, marginBottom: S.row },
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },

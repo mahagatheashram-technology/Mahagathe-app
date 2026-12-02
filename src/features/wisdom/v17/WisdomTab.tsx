@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
-import { Emblem, ListRow, CardRows, Card, Button, SearchBar, SectionTitle, Screen, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
+import { Emblem, ImageSlot, ListRow, CardRows, Card, Button, SearchBar, SectionTitle, Screen, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
-import { formatDay, totalVakyams, useContinueReading, useExternalLinks, useGunaSummary, useProfile, useRecentVakyams, useSaved, useSeries, useTodayVakyam, useVakyamThemes } from '@/data';
+import { formatDay, totalVakyams, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useTodayVakyam, useVakyamThemes } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -13,13 +13,13 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function WisdomTab() {
   const router = useRouter(); const theme = useTheme(); const wisdom = theme.place('wisdom');
-  const profile = useProfile(); const today = useTodayVakyam(); const resume = useContinueReading();
+  const today = useTodayVakyam(); const resume = useContinueReading();
   const recent = useRecentVakyams(today?.id ?? undefined); const series = useSeries(); const guna = useGunaSummary();
   const saved = useSaved('all'); const links = useExternalLinks(); const saptagita = useOpenSaptagita(links);
   const themes = useVakyamThemes(); const total = themes ? totalVakyams() : undefined;
   const reading = resume?.episode;
   return <Screen place="wisdom">
-    <TabHeader title="Wisdom" initial={profile?.displayName || undefined} />
+    <TabHeader title="Wisdom" />
     <Gutter top={S.input}><SearchBar onPress={() => router.push('/search')} /></Gutter>
     <Gutter top={S.cardPad}>
       {today === undefined ? <Card><Skeleton width="45%" /><Skeleton height={Z.large} style={{ marginTop: S.md }} /></Card> : today === null ? null : <Card>
@@ -54,6 +54,7 @@ export function WisdomTab() {
           : s.id === 'ramayana' ? `${s.parts.length} kāṇḍas, from ${s.parts[0]?.when ?? 'soon'}` : s.status === 'free-first' ? 'First session free' : 'Coming';
         return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${s.title}, ${state}`} onPress={() => router.push(`/series/${s.id}`)} style={styles.flex}>
           <Card>
+            <ImageSlot compact place="wisdom" icon="bookText" radius="control" caption={`Cover · ${s.title}`} style={styles.cover} />
             <T variant="devanagari" style={styles.devanagari}>{s.titleDev}</T>
             <T variant="item" style={styles.seriesTitle}>{s.title}</T>
             <T variant="meta" color={active ? wisdom.accent : undefined} style={active ? semibold : undefined}>{state}</T>
@@ -75,5 +76,6 @@ export function WisdomTab() {
 const styles = StyleSheet.create({
   flex: { flex: 1 }, todayQuote: { marginTop: S.sm, marginBottom: S.row + S.xs }, buttons: { flexDirection: 'row', alignItems: 'center', gap: S.lg },
   tiles: { paddingHorizontal: S.gutter, gap: S.cardGap }, tile: { minWidth: W.topicTileWidth, height: W.topicTileHeight, padding: S.row, justifyContent: 'flex-end' },
+  cover: { marginBottom: S.input },
   devanagari: { fontSize: W.devanagariSeries, lineHeight: W.devanagariSeries * 1.1 }, grid: { flexDirection: 'row', gap: S.cardGap, paddingHorizontal: S.gutter }, seriesTitle: { marginTop: S.md }, message: { marginTop: S.lg },
 });

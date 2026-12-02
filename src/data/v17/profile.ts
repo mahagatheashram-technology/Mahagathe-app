@@ -8,6 +8,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
+import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
 
 // ───────────────────────────── Small formatting helpers ─────────────────────────────
 
@@ -42,30 +43,34 @@ export type ProfileIdentity = {
   setName: (name: string) => Promise<void>;
 };
 
-let guestName = '';
-const guestListeners = new Set<() => void>();
-const subscribeGuest = (l: () => void) => { guestListeners.add(l); return () => { guestListeners.delete(l); }; };
-const getGuestName = () => guestName;
-
-/** undefined while the session is loading. */
+/**
+ * One source of truth for "who is this?" in every header and on Profile: the signed-in profile first,
+ * then what the person told us in onboarding on this phone (device-local, shared with Home's greeting).
+ * undefined while the session or the device store is loading.
+ */
 export function useProfileIdentity(): ProfileIdentity | undefined {
   const session = useSession();
   const profile = useProfile();
-  const local = useSyncExternalStore(subscribeGuest, getGuestName, getGuestName);
+  const onboarding = useOnboarding();
   const update = useUpdateProfile();
   const signedIn = session.status === 'signedIn' && !!profile;
+  const setOnboardingName = onboarding?.setName;
   const setName = useCallback(async (name: string) => {
     const clean = name.trim().slice(0, 80);
     if (signedIn) await update({ displayName: clean });
-    else { guestName = clean; guestListeners.forEach(l => l()); }
-  }, [signedIn, update]);
+    else setOnboardingName?.(clean);
+  }, [signedIn, update, setOnboardingName]);
   return useMemo(() => {
-    if (session.status === 'loading' || (session.status === 'signedIn' && profile === undefined)) return undefined;
-    const name = ((signedIn ? profile?.displayName : local) ?? '').trim() || 'Friend';
-    const ageBand = signedIn ? profile?.ageBand ?? null : null;
-    return { name, phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: ageBandLabel(ageBand), signedIn, setName };
-  }, [session.status, signedIn, profile, local, setName]);
+    if (session.status === 'loading' || (session.status === 'signedIn' && profile === undefined) || !onboarding) return undefined;
+    const name = (signedIn ? profile?.displayName?.trim() : '') || onboarding.name?.trim() || '';
+    const ageBand: AgeBand | null = (signedIn ? profile?.ageBand : null) ?? (onboarding.ageBand ? profileAgeBand(onboarding.ageBand) : null);
+    // A guest sees their own onboarding wording ("40–59"), not the account band it maps to.
+    const label = (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label ?? ageBandLabel(ageBand);
+    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
+  }, [session.status, signedIn, profile, onboarding, setName]);
 }
+/** Just the avatar letter for tab headers: '' when nobody has given a name yet (the header then draws a person glyph). */
+export function useAvatarInitial(): string { return useProfileIdentity()?.initial ?? ''; }
 
 // ───────────────────────────── Your part in Mahagathe ─────────────────────────────
 
