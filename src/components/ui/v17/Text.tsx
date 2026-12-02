@@ -9,7 +9,7 @@ export type TProps = TextProps & { variant?: TVariant; color?: string; /** Muted
 /** Reuse AppText so native font/baseline handling stays shared with existing routes. */
 export function T({ variant = 'body', color, tone, style, ...props }: TProps) {
   const { colors } = useTheme();
-  const ink = ['display', 'title', 'section', 'quote'].includes(variant) ? colors.title
+  const ink = ['display', 'title', 'section', 'quote', 'quoteSmall'].includes(variant) ? colors.title
     : tone === 'meta' || ['meta', 'caption'].includes(variant) ? colors.meta
     : ['eyebrow', 'devanagari'].includes(variant) ? colors.terracotta : colors.text;
   return <AppText {...props} accessibilityRole={props.accessibilityRole ?? (['display', 'title', 'section'].includes(variant) ? 'header' : undefined)}

@@ -3,7 +3,7 @@ export { Button, MoreLink, Option, OptionGrid, Chip, Input, Toggle, TimePill, Da
 export { Card, CardRows, ListRow, FactRow, type ListRowProps } from './rows';
 export { LampRing, type LampRingProps } from './LampRing';
 export { PlaceHalo, HallBackground, FeatureBlock } from './backgrounds';
-export { Screen, SectionTitle, BottomActions, Sheet, SheetContent, Slot, type ScreenProps } from './layout';
+export { Screen, SectionTitle, BottomActions, Sheet, SheetContent, Slot, FlowText, type ScreenProps } from './layout';
 export { TabHeader, DetailHeader, FocusHeader, HeroHeader, BackPill } from './headers';
 export { Emblem, Wordmark } from './brand';
 export { TabBar, type TabName } from './TabBar';

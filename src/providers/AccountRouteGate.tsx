@@ -2,15 +2,21 @@ import { Redirect, useSegments } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { useProfile, useSession } from '@/data';
-import { colors } from '@/theme/tokens';
+import { useOnboarding, useProfile, useSession } from '@/data';
+import { useTheme } from '@/theme/ThemeProvider';
 
-/** Restored sessions and deep links obey the same setup/consent gate as OTP. */
+/** Routes a first-time visitor may open before onboarding has been seen. */
+const OPEN = ['welcome', 'onboarding', 'sign-in', 'riddle', 'about', 'lineage', 'setup', 'dev'];
+/**
+ * v17 rules. Guests can use Home, Practice, Wisdom and the riddle, so the only gates are:
+ * first launch goes to Welcome, and a signed-in account with no age band goes to the Age step.
+ */
 export function AccountRouteGate({ children }: { children: ReactNode }) {
-  const { status, canUsePersonalFeatures } = useSession();
-  const profile = useProfile();
-  const segments = useSegments();
-  if (status === 'loading') return <View style={{ flex: 1, backgroundColor: colors.cream, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel="Loading your account" color={colors.actionRed} /></View>;
-  if (status === 'signedIn' && (!canUsePersonalFeatures || !profile?.displayName.trim()) && segments[0] !== 'setup' && segments[0] !== 'welcome') return <Redirect href="/setup" />;
+  const { status } = useSession(); const profile = useProfile(); const onboarding = useOnboarding();
+  const segments = useSegments(); const { colors } = useTheme();
+  if (status === 'loading' || !onboarding) return <View style={{ flex: 1, backgroundColor: colors.ground, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel="Loading" color={colors.actionRed} /></View>;
+  const top = (segments[0] as string | undefined) ?? '';
+  if (!onboarding.seen && status === 'signedOut' && top && !OPEN.includes(top)) return <Redirect href="/welcome" />;
+  if (status === 'signedIn' && profile && !profile.ageBand && top && top !== 'onboarding' && top !== 'sign-in' && top !== 'dev') return <Redirect href="/onboarding/age" />;
   return <>{children}</>;
 }

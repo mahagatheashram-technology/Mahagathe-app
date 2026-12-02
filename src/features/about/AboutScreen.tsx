@@ -1,0 +1,28 @@
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+
+import { CardRows, DetailHeader, Emblem, FactRow, FlowText, Screen, T } from '@/components/ui/v17';
+import { v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
+
+/** About Mahagathe: who runs it, where, what is free. Reached from Welcome and Profile. */
+export default function AboutScreen() {
+  return <Screen place="none" contentStyle={{ paddingBottom: S.actionBottom }}>
+    <DetailHeader />
+    <View style={styles.title}><Emblem size={v17Area.aboutEmblem} /><T variant="title" style={{ flex: 1 }}>About Mahagathe</T></View>
+    <T variant="lead" style={styles.lead}>Mahagathe is made by the Mahagathe Foundation and the sangha of Mahagathe Ashram, under the guidance of the Most Venerable Mahamuni.</T>
+    <CardRows style={styles.rows}>
+      <FactRow icon="person" title="Who runs it" body={<FlowText parts={['The Mahagathe Foundation, a charitable trust', { slot: 'registration' }, '. The teachings come from the Mahamuni and the teachers of the ashram.']} />} />
+      <FactRow icon="pin" title="Where the ashram is" body={<FlowText parts={['Mahagathe Ashram,', { slot: 'city, state' }, '. Visitors are welcome at gatherings.']} />} />
+      <FactRow icon="gift" title="What is free" body="Everything in the app: daily practice, the stories, Mahamuni’s words, the riddle and the Gunometer. Giving is welcome and never required." />
+      <FactRow icon="check" title="Nothing is required" body="No fee, no membership and no daily target. Come when you can." />
+    </CardRows>
+    <Pressable accessibilityRole="link" accessibilityLabel="Questions? Write to contact@mahagathe.org" onPress={() => { void Linking.openURL('mailto:contact@mahagathe.org'); }} style={styles.contact}>
+      <FlowText parts={['Questions? Write to', { strong: 'contact@mahagathe.org' }]} />
+    </Pressable>
+  </Screen>;
+}
+const styles = StyleSheet.create({
+  title: { paddingTop: S.gutter, paddingHorizontal: S.gutter + S.xs, flexDirection: 'row', alignItems: 'center', gap: S.input },
+  lead: { paddingTop: S.input, paddingHorizontal: S.gutter + S.xs },
+  rows: { marginHorizontal: S.gutter, marginTop: S.gutter },
+  contact: { minHeight: Z.touch, justifyContent: 'center', paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },
+});

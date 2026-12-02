@@ -186,7 +186,7 @@ export type VolunteerSignup = { vibhagaId: Id; name: string; phone: string; cons
 export type ContactInfo = { legalName: string; address: string; phone: string; email: string };
 
 /** v14 daily riddle, keyed to the IST calendar day. */
-export type YakshaQuestion = { id: Id; dayKey: string; question: string; answer: string; distractors: [string, string]; reference: string; meaning: string; approved: boolean };
+export type YakshaQuestion = { id: Id; dayKey: string; question: string; answer: string; distractors: string[]; reference: string; meaning: string; approved: boolean };
 export type YakshaState = { questionId: Id; choice: string | null; revealed: boolean; correct: boolean | null };
 export type TodayYaksha = { question: YakshaQuestion; state: YakshaState };
 export type Guna = 'sattva' | 'rajas' | 'tamas';

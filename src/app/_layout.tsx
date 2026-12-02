@@ -7,9 +7,25 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccountRouteGate } from '@/providers/AccountRouteGate';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAppFonts } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
+
+function RootStack() {
+  const { colors } = useTheme();
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+      <Stack.Screen name="sign-in/index" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+      <Stack.Screen name="sign-in/code" />
+      <Stack.Screen name="sign-in/merge" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="player/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="practice/checklist" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="practice/done" options={{ animation: 'fade', gestureEnabled: false }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const fontsReady = useAppFonts();
@@ -25,15 +41,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AppProviders>
           <AccountRouteGate>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
-            <Stack.Screen name="sign-in" />
-            <Stack.Screen name="setup" />
-            <Stack.Screen name="player/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="practice/checklist" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="practice/done" options={{ animation: 'fade', gestureEnabled: false }} />
-          </Stack>
+            <RootStack />
           </AccountRouteGate>
         </AppProviders>
       </SafeAreaProvider>

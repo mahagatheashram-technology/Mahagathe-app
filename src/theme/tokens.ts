@@ -239,6 +239,7 @@ export const v17Type = {
   meta: { fontFamily: fonts.ui, fontSize: 14, lineHeight: 14 * 1.45 },
   caption: { fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 12.5 * 1.4 },
   eyebrow: { fontFamily: fonts.uiSemibold, fontSize: 12.5, lineHeight: 12.5 * 1.4, letterSpacing: .5, textTransform: 'uppercase' as const },
+  quoteSmall: { fontFamily: fonts.serifMedium, fontSize: 18, lineHeight: 18 * 1.4 },
   reading: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 18 * 1.72 },
   devanagari: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 20 },
 } as const;
@@ -284,4 +285,12 @@ export const v17Wisdom = {
   progressGap: 3, progressHeight: 4, progressRadius: 2,
   readingSizes: { small: 16, default: 18, large: 21 },
   textPad: 24, readingLine: 1.72, quoteRow: 18, bullet: 20, shareMinHeight: 44,
+} as const;
+/** Area A (first open, sign-in, Home, share, About, Lineage): sizes that belong to one screen family. */
+export const v17Area = {
+  dimOpacity: .5, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
+  codeBox: 56, codeText: 24, mergeRadio: 26, homeRing: 84, loadingFeature: 180, loadingMeta: 12, loadingQuote: 22, loadingTitle: 24,
+  avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
+  share: { width: 330, height: 587, padTop: 28, padX: 26, padBottom: 22, answer: 48, option: 44, qr: 56, qrCells: 21, linkIcon: 16,
+    ask: 18, eyebrowTop: 22, haloRx: 420, haloRy: 300, haloTop: -60, haloAlpha: .14, haloEnd: .7, backdrop: '#2B2622', capture: { width: 1080, height: 1920 } },
 } as const;

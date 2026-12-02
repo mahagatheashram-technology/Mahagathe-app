@@ -40,9 +40,17 @@ export function SectionTitle({ children, link, onPress, style }: { children: str
 export function BottomActions({ children, note, style }: { children: ReactNode; note?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.actions, style]}>{children}{note ? typeof note === 'string' ? <T variant="meta" style={{ textAlign: 'center' }}>{note}</T> : note : null}</View>;
 }
-export function Slot({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
+/** A paragraph that can hold inline Slots: strings flow word by word, `{ slot }` renders a dashed placeholder. */
+export function FlowText({ parts, variant = 'meta', color, style }: { parts: (string | { slot: string } | { strong: string })[]; variant?: 'meta' | 'body'; color?: string; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
-  return <View accessibilityLabel={`Content placeholder: ${label}`} style={[styles.slot, { borderColor: colors.meta }, style]}><T variant="caption" style={{ fontFamily: fonts.uiSemibold, fontSize: Z.slotText, lineHeight: Z.slotLineHeight }}>{label}</T></View>;
+  return <View style={[styles.flow, style]}>{parts.flatMap((part, i) => typeof part === 'string'
+    ? part.split(' ').filter(Boolean).map((word, j) => <T key={`${i}-${j}`} variant={variant} color={color} style={[variant === 'meta' ? { fontSize: Z.smallText } : undefined, j === 0 && i > 0 && /^[.,;:!?]/.test(word) ? { marginLeft: -S.xs } : undefined]}>{word}</T>)
+    : 'slot' in part ? [<Slot key={i} label={part.slot} />]
+    : [<T key={i} variant={variant} color={colors.text} style={{ fontFamily: fonts.uiSemibold, fontSize: variant === 'meta' ? Z.smallText : undefined }}>{part.strong}</T>])}</View>;
+}
+export function Slot({ label, style, color }: { label: string; style?: StyleProp<ViewStyle>; color?: string }) {
+  const { colors } = useTheme();
+  return <View accessibilityLabel={`Content placeholder: ${label}`} style={[styles.slot, { borderColor: color ?? colors.meta }, style]}><T variant="caption" color={color} style={{ fontFamily: fonts.uiSemibold, fontSize: Z.slotText, lineHeight: Z.slotLineHeight }}>{label}</T></View>;
 }
 /** The exact v17 sheet surface, also exported for embedded previews. */
 export function SheetContent({ children, title, style }: { children: ReactNode; title?: string; style?: StyleProp<ViewStyle> }) {
@@ -67,6 +75,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   section: { marginTop: S.sectionTop, marginHorizontal: S.gutter, marginBottom: S.actionGap, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: S.cardGap },
   actions: { paddingTop: S.actionTop, paddingHorizontal: S.gutter, paddingBottom: S.actionBottom, gap: S.actionGap },
+  flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: S.xs },
   slot: { borderWidth: Z.controlBorder, borderStyle: 'dashed', borderRadius: R.slot, paddingHorizontal: S.slot, alignSelf: 'flex-start', opacity: Z.pressedOpacity },
   modal: { flex: 1, justifyContent: 'flex-end' }, sheetLimit: { maxHeight: Z.sheetMaxHeight },
   sheet: { borderTopLeftRadius: R.sheet, borderTopRightRadius: R.sheet, paddingTop: S.sheetTop, paddingHorizontal: S.gutter },

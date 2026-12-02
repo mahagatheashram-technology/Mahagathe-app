@@ -54,7 +54,8 @@ export type IconName =
   | 'gift' | 'receipt' | 'moon' | 'users' | 'cal'
   | 'alert'
   | 'repeat'
-  | 'rupee' | 'child';
+  | 'rupee' | 'child'
+  | 'person' | 'link' | 'warning' | 'infoDot' | 'shieldSafe';
 
 type Props = {
   name: IconName;
@@ -258,6 +259,11 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
       return <Path {...p} d="M5 21V4M5 4h11l-2 4 2 4H5" />;
     case 'share':
       return <><Path {...p} d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 14v5h14v-5" /></>;
+    case 'person': return <><Circle {...p} cx={12} cy={8} r={3.5} /><Path {...p} d="M5 20a7 7 0 0 1 14 0" /></>;
+    case 'gift': return <><Rect {...p} x={4} y={9} width={16} height={11} rx={1.5} /><Path {...p} d="M4 13h16M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z" /></>;
+    case 'warning': return <><Path {...p} d="M12 4l9 16H3z" /><Path {...p} d="M12 10v4.5M12 17.2v.2" /></>;
+    case 'infoDot': return <><Circle {...p} cx={12} cy={12} r={8.5} /><Path {...p} d="M12 11v5.5M12 7.8v.2" /></>;
+    case 'shieldSafe': return <><Path {...p} d="M12 3.5l7 3v5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5v-5z" /><Path {...p} d="M9 12l2.2 2.2L15.5 10" /></>;
     case 'scales':
       return <Path {...p} d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z" />;
     case 'alert': return <><Path {...p} d="M12 4l9 16H3z" /><Path {...p} d="M12 10v4.5M12 17.2v.2" /></>;
@@ -274,7 +280,6 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
           </SvgText>
         </>
       );
-    case 'gift': return <><Rect {...p} x="4" y="9" width="16" height="11" rx="1.5" /><Path {...p} d="M4 13h16M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z" /></>;
     case 'receipt': return <><Path {...p} d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" /><Path {...p} d="M9 8h6M9 11.5h6M9 15h4" /></>;
     case 'moon': return <Path {...p} d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />;
     case 'users': return <><Circle {...p} cx="12" cy="8" r="3.5" /><Path {...p} d="M5 20a7 7 0 0 1 14 0" /></>;
