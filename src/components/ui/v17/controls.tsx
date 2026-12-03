@@ -30,10 +30,10 @@ export function Button({ children, label, kind = 'primary', size = 'large', onFe
     {content ?? <T variant="item" color={ink} style={size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : undefined}>{label ?? children}</T>}
   </Pressable>;
 }
-export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style }: Action & Styled & { children?: string }) {
+export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style, color }: Action & Styled & { children?: string; color?: string }) {
   const { colors } = useTheme();
   return <Pressable accessibilityRole="link" accessibilityLabel={accessibilityLabel ?? children} aria-disabled={!!disabled} disabled={disabled} onPress={onPress} style={[styles.link, style]}>
-    <T variant="item" color={colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
+    <T variant="item" color={color ?? colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
   </Pressable>;
 }
 export type OptionProps = Action & Styled & { label: string; selected?: boolean; wrong?: boolean; dimmed?: boolean;
@@ -150,7 +150,8 @@ export function CircleButton({ icon, label, accessibilityLabel, onPress, selecte
   </Pressable>;
 }
 /** The 52 pt search field. Static (a button that opens search) when `onPress` is given, otherwise a real input with a Clear button. */
-export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onClear, placeholder = 'Search teachings and stories', autoFocus, style }: Styled & {
+export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onClear, placeholder = 'Search teachings and stories', autoFocus, style, tint }: Styled & {
+  /** Place accent for the search icon. */ tint?: string;
   value?: string; onChangeText?: (text: string) => void; onSubmitEditing?: () => void; onPress?: () => void; onClear?: () => void; placeholder?: string; autoFocus?: boolean;
 }) {
   const { colors } = useTheme();
@@ -159,7 +160,7 @@ export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onCle
     : <TextInput accessibilityLabel="Search" value={value} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.faint} autoFocus={autoFocus}
         returnKeyType="search" selectionColor={colors.redText} style={[styles.searchText, { color: colors.text }]} />;
   const field = <View accessibilityRole="search" style={[styles.search, { backgroundColor: colors.card, borderColor: colors.optionBorder }, style]}>
-    <Icon name="search" size={Z.icon - 2} color={colors.faint} />
+    <Icon name="search" size={Z.icon - 2} color={tint ?? colors.faint} />
     {body}
     {!onPress && value ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={onClear} hitSlop={S.md} style={styles.searchClear}><Icon name="close" size={Z.smallIcon} color={colors.meta} /></Pressable> : null}
   </View>;

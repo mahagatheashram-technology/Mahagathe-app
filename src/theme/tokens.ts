@@ -216,31 +216,32 @@ export const v17Light = {
 };
 export type V17Palette = typeof v17Light;
 export const v17Dark: V17Palette = {
-  ...v17Light, ground: '#1C1713', card: '#28211A', hairline: '#3D3229',
-  title: '#F4E6D3', text: '#EFE5D6', meta: '#C2B39F', faint: '#988A79',
-  fill: '#322920', optionBorder: '#54463A',
-  selFill: 'rgba(255,122,107,.12)', selText: '#EFE5D6', selBorder: '#FF7A6B', selBorderWidth: 2,
-  actionRed: '#D21A12', redText: '#FF7A6B', terracotta: '#E39A7E', mark: '#E2C08C', disabled: '#3D3229',
-  toggleOff: '#54463A', toggleOn: '#E0352B', skeleton: '#322920', onAccent: '#1C1713',
+  // v18 direction 6: true black, neutral grey cards, white text; place colour lives only in small accents.
+  ...v17Light, ground: '#000000', card: '#1C1C1E', hairline: '#2C2C2E',
+  title: '#FFFFFF', text: '#F2F2F2', meta: '#A1A1A6', faint: '#6C6C70',
+  fill: '#2C2C2E', optionBorder: '#3A3A3C',
+  selFill: 'rgba(255,122,107,.12)', selText: '#F2F2F2', selBorder: '#FF7A6B', selBorderWidth: 2,
+  actionRed: '#D21A12', redText: '#FF7A6B', terracotta: '#E39A7E', mark: '#E2C08C', disabled: '#2C2C2E',
+  toggleOff: '#3A3A3C', toggleOn: '#E0352B', skeleton: '#1C1C1E', onAccent: '#000000',
   avatarBg: '#4A2A24', avatarFg: '#FFD9CF',
   featureTop: '#4C1515', featureBottom: '#3A1010', featureButton: '#F1E8DA', featureButtonInk: '#C20000',
 };
 export const v17Colors = { light: v17Light, dark: v17Dark };
 /**
  * "Each place tints its room, strongest at the top, and the frame never changes."
- * `room` is the surface a place paints: light = ground under the halo (cards stay white), dark = ground / card / hairline
- * (hairline also serves as `fill`). `none` pages (detail, Profile, onboarding) keep the base palette.
+ * `room` is the ground a place paints under its halo in light (cards stay white). Dark mode is true black everywhere;
+ * there a place shows only through its accent (lamps, step dot, icons, Devanagari marks, links). `none` pages keep the base palette.
  */
 export const v17Places = {
   home: { rgb: '232,40,40', a: .13, a2: .05, accent: { light: '#C20000', dark: '#FF8A7A' }, soft: { light: '#F6DCD8', dark: '#3A1F1B' },
-    room: { light: { ground: '#FBF7F5' }, dark: { ground: '#1F1312', card: '#2D1D1B', hairline: '#43312D' } } },
+    room: { light: { ground: '#FBF7F5' } } },
   practice: { rgb: '52,82,226', a: .30, a2: .12, accent: { light: '#28348A', dark: '#A3AEF7' }, soft: { light: '#DFE3F5', dark: '#232946' },
-    room: { light: { ground: '#F7F7FB' }, dark: { ground: '#12131E', card: '#1B1D2C', hairline: '#2D2F43' } } },
-  wisdom: { rgb: '232,158,36', a: .32, a2: .12, accent: { light: '#8A5410', dark: '#E6B566' }, soft: { light: '#F5E6CB', dark: '#382B17' },
-    room: { light: { ground: '#FBF8F1' }, dark: { ground: '#201910', card: '#2E2519', hairline: '#473B29' } } },
+    room: { light: { ground: '#F7F7FB' } } },
+  wisdom: { rgb: '232,158,36', a: .32, a2: .12, accent: { light: '#A4500C', dark: '#F59E42' }, soft: { light: '#F7E4CC', dark: '#3A2410' },
+    room: { light: { ground: '#FBF8F1' } } },
   sangha: { rgb: '64,140,64', a: .24, a2: .09, accent: { light: '#2F6A33', dark: '#93CC92' }, soft: { light: '#DEEBDA', dark: '#1E3020' },
-    room: { light: { ground: '#F6F8F4' }, dark: { ground: '#141D16', card: '#1E2A20', hairline: '#304132' } } },
-  none: { rgb: '0,0,0', a: 0, a2: 0, accent: { light: '#2A1E14', dark: '#F1E8DA' }, soft: { light: '#EFEAE2', dark: '#2B241D' }, room: null },
+    room: { light: { ground: '#F6F8F4' } } },
+  none: { rgb: '0,0,0', a: 0, a2: 0, accent: { light: '#2A1E14', dark: '#F1E8DA' }, soft: { light: '#EFEAE2', dark: '#2C2C2E' }, room: null },
 } as const;
 export const v17Hall = {
   gradient: ['#34408C', '#2B3160', '#1F2347'] as const,

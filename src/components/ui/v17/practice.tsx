@@ -77,9 +77,9 @@ export function CheckRow({ label, slot, checked, onPress }: { label?: string | n
 }
 
 /** Locked step marker on the path of practice. */
-export function LockDot({ style }: Styled) {
+export function LockDot({ style, tint }: Styled & { tint?: string }) {
   const { colors } = useTheme();
-  return <View accessibilityLabel="Locked" style={[styles.ring, styles.centred, { borderColor: colors.faint }, style]}><Icon name="lock" size={Z.player.lockIcon} color={colors.meta} /></View>;
+  return <View accessibilityLabel="Locked" style={[styles.ring, styles.centred, { borderColor: tint ?? colors.faint }, style]}><Icon name="lock" size={Z.player.lockIcon} color={tint ?? colors.meta} /></View>;
 }
 
 const styles = StyleSheet.create({
