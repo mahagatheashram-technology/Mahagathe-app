@@ -7,23 +7,26 @@ Auth: Clerk (phone OTP). DB/backend: Convex. Same stack as the sibling Saptagita
 
 ## Goal of the current milestone
 
+_Design v1 is locked (2 Dec 2026). Next: wire Convex and Clerk end to end, add real content and images, screen by screen._
+
 Build **v17**: an Expo Go–viewable app that matches `docs/design/v17/` closely, in **light and dark mode**, with the whole flow working: first-open onboarding, Home, Practice and Player, Wisdom, Gunometer, Sangha, events, programmes, Give and Profile. It must run with **zero keys** (mock mode). Convex and Clerk switch on only when env keys exist. Content arrives later, screen by screen. Until then, unknowns render as dashed `Slot` placeholders.
 
 ## Design source of truth
 
-**Current target: v17 (locked 1 Dec 2026).** Read **`docs/PRD-v0.6-v17.md`** first.
+**Current target: Design v1 (locked 2 Dec 2026).** Read **`docs/design/v1/README.md`** first. The owner approved it on an iPhone in both light and dark mode.
 
-- Screens: `docs/design/v17/light/screens/*.jpg` and `docs/design/v17/dark/screens/*.jpg` (2×, 390 pt wide).
-- Exact inline styles: `docs/design/v17/{light,dark}/mocks/*.html`.
-- Every size and colour: `docs/design/v17/generator/fb.py` (the source of truth) and the system sheets `docs/design/v17/system-{light,dark}.png`.
+- The running app is the source of truth: `src/theme/tokens.ts` and `src/components/ui/v17`. Reference screenshots are in `docs/design/v1/screens/{light,dark}_*.jpg`.
+- For screen layout and copy, `docs/PRD-v0.6-v17.md` and `docs/design/v17/` still apply. Where they differ from v1 on colour, dark mode, eyebrows or the Home date line, v1 wins.
 
 Rules:
-- One frame on every screen: emblem + wordmark, maroon titles, red buttons, red lamps.
-- Places differ only by a soft top halo (Home red, Practice indigo, Wisdom gold, Sangha green) and quiet accents. Never recolour buttons per place.
+- One frame on every screen: emblem + wordmark, maroon (light) or white (dark) titles, red buttons, red lamps, maroon avatar.
+- Light: a soft place halo, with the ground faintly tinted toward the place. Dark: true black with neutral grey cards. **Never tint dark surfaces per place.**
+- A place shows through its accent only: Home red, Practice indigo, Wisdom saffron, Sangha green. Never recolour buttons per place.
+- Home's main button looks the same in both modes. No all-caps eyebrows. No date line on Home.
 - Use only the shared parts in `src/components/ui`. No one-off sizes, radii or colours in screens.
 - Naming is binding: never "Gurudev" (use "Mahamuni"; "Most Venerable Mahamuni" on first introduction), never "Mahagate" (use "Mahagathe Ashram").
 
-v14 (`docs/design/v14/`, PRD v0.5), v12 and the v3 notes are kept for history only.
+v17 (`docs/design/v17/`), v14, v12 and the v3 notes are kept for history and layout reference.
 
 ## Code layout & rules
 
