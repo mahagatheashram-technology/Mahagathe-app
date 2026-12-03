@@ -270,7 +270,9 @@ export const v17Space = { gutter: 20, cardGap: 12, sectionTop: 28, cardPad: 16, 
   xxs: 2, xs: 4, sm: 6, md: 8, lg: 10, row: 12, input: 14, header: 16, sheetTop: 10, grabberBottom: 18, slot: 7, stepper: 16 } as const;
 export const v17Radii = { control: 12, card: 20, sheet: 22, pill: 999, skeleton: 8, time: 10, grabber: 3, slot: 6 } as const;
 export const v17Size = {
-  emblemAspect: 136 / 200, wordmarkAspect: 400 / 71,
+  emblemAspect: 136 / 200, wordmarkAspect: 800 / 165,
+  /** The wordmark image includes the "g" tail; it is this much taller than the layout box (cap top to the old crop line), and hangs below it. */
+  wordmarkTail: 127 / 108,
   touch: 44, large: 52, row: 60, lead: 34, icon: 22, smallIcon: 18, buttonIcon: 18, headerIcon: 20,
   tabIcon: 23, tabBar: 80, tabBottom: 18, tabTop: 10, statusScrollAt: 4, statusFade: 160, imageRatio: 16 / 9, imageWide: 2.2, imageIcon: 40, imageEdgeAlpha: '73', markMinScale: .7, markBleed: 6, tabContent: 49, tabInsetTrim: 8, tabPadMin: 12, emblem: 34, tabEmblem: 40, heroEmblem: 30, wordmark: 17,
   avatar: 36, toggleWidth: 52, toggleHeight: 32, toggleThumb: 26, toggleInset: 3, dateWidth: 56,
