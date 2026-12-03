@@ -4,10 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Gutter, QuoteCard, asHref, useWisdomBack } from './parts';
 import { Icon } from '@/components/ui/Icon';
-import { Chip, DetailHeader, Screen, T } from '@/components/ui/v17';
+import { Chip, DetailHeader, ImageSlot, Screen, T } from '@/components/ui/v17';
 import { SAVED_FILTERS, toggleSaved, useSaved, type SavedFilter } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
-import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+import { v17Sangha as G, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 /** `/saved`: bookmarked words and episodes, with All / Vākyams / Episodes filters. */
 export function SavedScreen() {
@@ -26,6 +26,7 @@ export function SavedScreen() {
     <Gutter top={S.header}>
       {entries.length ? <QuoteCard>
         {entries.map((entry, i) => <View key={`${entry.kind}-${entry.id}`} style={[styles.row, i ? { borderTopWidth: Z.border, borderTopColor: colors.hairline } : null]}>
+          {entry.kind === 'episode' ? <ImageSlot compact place="wisdom" icon="bookText" radius="control" width={G.thumbWidth} height={G.thumb} caption="Episode cover" /> : null}
           <Pressable accessibilityRole="link" accessibilityLabel={`${entry.title}. ${entry.meta}`} onPress={() => router.push(asHref(entry.href))} style={styles.copy}>
             <T variant={entry.kind === 'vakyam' ? 'quote' : 'item'} style={entry.kind === 'vakyam' ? styles.quote : undefined}>{entry.title}</T>
             <T variant="meta" style={styles.meta}>{entry.meta}</T>

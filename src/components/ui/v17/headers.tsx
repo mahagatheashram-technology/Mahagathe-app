@@ -2,9 +2,11 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ImageBackground, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
-import { Icon } from '../Icon';
+import { Icon, type IconName } from '../Icon';
+import { ImageSlot } from './ImageSlot';
 import { Emblem, Wordmark } from './brand';
 import { T } from './Text';
+import { useAvatarInitial } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
@@ -20,13 +22,16 @@ export function BackPill({ label = 'Back', onBack, onPhoto = false }: { label?: 
     <Icon name="back" size={Z.headerIcon} color={ink} strokeWidth={2.2} /><T variant="item" color={ink}>{label}</T>
   </Pressable>;
 }
-export function TabHeader({ title, meta, initial = 'A', onProfile }: { title: string; meta?: string; initial?: string; onProfile?: () => void }) {
-  const { colors } = useTheme(); const router = useRouter();
+/** The avatar letter comes from `useProfileIdentity` (profile name, else the onboarding name); `initial` only overrides it. */
+export function TabHeader({ title, meta, initial, onProfile }: { title: string; meta?: string; initial?: string; onProfile?: () => void }) {
+  const { colors } = useTheme(); const router = useRouter(); const own = useAvatarInitial(); const letter = (initial ?? own).trim().slice(0, 1);
   return <View>
     <View style={styles.brandRow}>
       <View style={styles.brand}><Emblem size={Z.tabEmblem} /><View style={{ marginTop: S.xxs }}><Wordmark /></View></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={onProfile ?? (() => router.push('/profile'))} style={[styles.you, { backgroundColor: colors.fill }]}>
-        <View style={[styles.avatar, { backgroundColor: colors.text }]}><T variant="item" color={colors.ground} style={{ fontFamily: fonts.serifSemibold }}>{initial.slice(0, 1)}</T></View>
+        <View style={[styles.avatar, { backgroundColor: colors.text }]}>{letter
+          ? <T variant="item" color={colors.ground} style={{ fontFamily: fonts.serifSemibold }}>{letter}</T>
+          : <Icon name="person" size={Z.smallIcon} color={colors.ground} strokeWidth={2} />}</View>
         <T variant="meta" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>You</T>
       </Pressable>
     </View>
@@ -47,11 +52,15 @@ export function FocusHeader({ left = 'close', onBack, right, subLabel }: { left?
     <View style={styles.focusSide}><View style={{ alignSelf: 'flex-end' }}>{right}</View></View>
   </View>{subLabel ? <T variant="meta" style={styles.subLabel}>{subLabel}</T> : null}</View>;
 }
-export function HeroHeader({ source, backLabel = 'Back', onBack, accessibilityLabel = 'Mahagathe Ashram' }: { source: ImageSourcePropType; backLabel?: string; onBack?: () => void; accessibilityLabel?: string }) {
+/** The 220 pt hero. Pass a real `source`, or `slot` (an ImageSlot caption) until the photo exists. */
+export function HeroHeader({ source, slot, backLabel = 'Back', onBack, accessibilityLabel = 'Mahagathe Ashram' }: { source?: ImageSourcePropType; slot?: { caption: string; icon?: IconName }; backLabel?: string; onBack?: () => void; accessibilityLabel?: string }) {
   const { colors } = useTheme();
-  return <ImageBackground source={source} accessibilityLabel={accessibilityLabel} resizeMode="cover" style={styles.hero}>
-    <View style={styles.heroControls}><BackPill label={backLabel} onBack={onBack} onPhoto /><View style={[styles.circle, { backgroundColor: colors.photoPill }]}><Emblem size={Z.heroEmblem} /></View></View>
-  </ImageBackground>;
+  const controls = <View style={styles.heroControls}><BackPill label={backLabel} onBack={onBack} onPhoto /><View style={[styles.circle, { backgroundColor: colors.photoPill }]}><Emblem size={Z.heroEmblem} /></View></View>;
+  if (!source) return <View style={styles.hero}>
+    <ImageSlot caption={slot?.caption ?? accessibilityLabel} icon={slot?.icon ?? 'landscape'} place="sangha" radius="none" height={Z.hero} />
+    <View style={StyleSheet.absoluteFill}>{controls}</View>
+  </View>;
+  return <ImageBackground source={source} accessibilityLabel={accessibilityLabel} resizeMode="cover" style={styles.hero}>{controls}</ImageBackground>;
 }
 const styles = StyleSheet.create({
   brandRow: { paddingHorizontal: S.gutter, minHeight: Z.touch + S.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.md },

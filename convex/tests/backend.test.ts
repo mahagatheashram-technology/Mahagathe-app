@@ -97,6 +97,22 @@ async function approvedSource(t: Backend) {
   };
 }
 
+void test("seed refreshes stale demo event text from the fixture but never touches editorial rows", async () => {
+  const t = await setup();
+  const [demoSlug, editorialSlug] = ["ev-abhyudaya", "ev-yuva-class"];
+  await t.run(async ctx => {
+    for (const slug of [demoSlug, editorialSlug]) {
+      const row = await ctx.db.query("events").withIndex("by_slug", q => q.eq("slug", slug)).unique();
+      assert.ok(row);
+      await ctx.db.patch(row._id, { place: "Mahagate Ashram", ...(slug === editorialSlug ? { demo: false } : {}) });
+    }
+  });
+  await t.mutation(internal.seed.run, {});
+  await t.mutation(internal.seed.run, {});
+  const places = await t.run(async ctx => Promise.all([demoSlug, editorialSlug].map(async slug => (await ctx.db.query("events").withIndex("by_slug", q => q.eq("slug", slug)).unique())?.place)));
+  assert.deepEqual(places, ["Mahagathe Ashram", "Mahagate Ashram"]);
+});
+
 void test("seed is idempotent, retains placeholders, and public APIs cover all fixture content", async () => {
   const t = await setup();
   const before = await t.run(async (ctx) =>

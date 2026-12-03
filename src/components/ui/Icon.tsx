@@ -55,7 +55,9 @@ export type IconName =
   | 'alert'
   | 'repeat'
   | 'rupee' | 'child'
-  | 'person' | 'link' | 'warning' | 'infoDot' | 'shieldSafe';
+  | 'person' | 'link' | 'warning' | 'infoDot' | 'shieldSafe'
+  /** Image-slot icons: plain line drawings on the same 24 grid. */
+  | 'image' | 'landscape' | 'group' | 'bookText' | 'diya' | 'calEvent';
 
 type Props = {
   name: IconName;
@@ -284,6 +286,12 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
     case 'moon': return <Path {...p} d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />;
     case 'users': return <><Circle {...p} cx="12" cy="8" r="3.5" /><Path {...p} d="M5 20a7 7 0 0 1 14 0" /></>;
     case 'cal': return <><Rect {...p} x="4" y="5.5" width="16" height="14.5" rx="2" /><Path {...p} d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></>;
+    case 'image': return <><Rect {...p} x={3.5} y={4.5} width={17} height={15} rx={2.5} /><Circle {...p} cx={9} cy={9.5} r={1.8} /><Path {...p} d="M3.5 16.5l5-4.5 4 3.5 3-2.5 5 4" /></>;
+    case 'landscape': return <><Circle {...p} cx={17} cy={7} r={2.5} /><Path {...p} d="M2.5 19.5l6.5-10.5 4.5 7.5 2.5-3.5 5.5 6.5z" /></>;
+    case 'group': return <><Circle {...p} cx={12} cy={8} r={3} /><Path {...p} d="M6.5 19.5a5.5 5.5 0 0 1 11 0" /><Circle {...p} cx={4.8} cy={10.5} r={2} /><Circle {...p} cx={19.2} cy={10.5} r={2} /><Path {...p} d="M1.8 18a3.4 3.4 0 0 1 3-3.2M22.2 18a3.4 3.4 0 0 0-3-3.2" /></>;
+    case 'bookText': return <><Path {...p} d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" /><Path {...p} d="M12 6.5v13M6 9c1.3-.2 2.7-.1 4 .4M6 12.5c1.3-.2 2.7-.1 4 .4M14 9.4c1.3-.5 2.7-.6 4-.4M14 12.9c1.3-.5 2.7-.6 4-.4" /></>;
+    case 'diya': return <><Path {...p} d="M12 3.5c2.3 2.3 3.2 3.9 3.2 5.3a3.2 3.2 0 0 1-6.4 0c0-1.4.9-3 3.2-5.3z" /><Path {...p} d="M3 13h18c0 4-4 6.8-9 6.8S3 17 3 13z" /><Path {...p} d="M8.5 21.5h7" /></>;
+    case 'calEvent': return <><Rect {...p} x={4} y={5.5} width={16} height={14.5} rx={2.5} /><Path {...p} d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><Path {...p} d="M12 12.3l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.4l2-.3z" /></>;
     case 'forward15':
       return (
         <>

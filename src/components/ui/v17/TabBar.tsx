@@ -18,8 +18,9 @@ export type TabName = typeof tabs[number]['label'];
 /** Pass directly to Expo Router's Tabs tabBar prop, or use standalone in a Screen. */
 export function TabBar(props: Partial<BottomTabBarProps> & { active?: TabName; onSelect?: (tab: TabName) => void }) {
   const { colors } = useTheme(); const router = useRouter(); const pathname = usePathname(); const insets = useSafeAreaInsets();
-  const bottom = Math.max(Z.tabBottom, insets.bottom);
-  return <View accessibilityRole="tablist" style={[styles.bar, { height: Z.tabBar + bottom - Z.tabBottom, paddingBottom: bottom, backgroundColor: colors.ground, borderTopColor: colors.hairline }]}>
+  // The mock's 18 pt bottom pad already stands in for the home indicator, so trim the inset instead of adding it on top.
+  const bottom = Math.max(insets.bottom - Z.tabInsetTrim, Z.tabPadMin);
+  return <View accessibilityRole="tablist" style={[styles.bar, { height: Z.tabTop + Z.tabContent + bottom, paddingBottom: bottom, backgroundColor: colors.ground, borderTopColor: colors.hairline }]}>
     {tabs.map(tab => {
       const route = props.state?.routes.find(route => route.name === tab.name);
       const selected = props.active ? props.active === tab.label : props.state ? props.state.routes[props.state.index]?.name === tab.name : pathname === tab.path;

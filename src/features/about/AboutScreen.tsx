@@ -1,12 +1,13 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { CardRows, DetailHeader, Emblem, FactRow, FlowText, Screen, T } from '@/components/ui/v17';
+import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ImageSlot, Screen, T } from '@/components/ui/v17';
 import { v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /** About Mahagathe: who runs it, where, what is free. Reached from Welcome and Profile. */
 export default function AboutScreen() {
   return <Screen place="none" contentStyle={{ paddingBottom: S.actionBottom }}>
     <DetailHeader />
+    <ImageSlot place="home" icon="landscape" ratio={Z.imageWide} caption="Photo · Mahagathe Ashram" style={styles.cover} />
     <View style={styles.title}><Emblem size={v17Area.aboutEmblem} /><T variant="title" style={{ flex: 1 }}>About Mahagathe</T></View>
     <T variant="lead" style={styles.lead}>Mahagathe is made by the Mahagathe Foundation and the sangha of Mahagathe Ashram, under the guidance of the Most Venerable Mahamuni.</T>
     <CardRows style={styles.rows}>
@@ -21,6 +22,7 @@ export default function AboutScreen() {
   </Screen>;
 }
 const styles = StyleSheet.create({
+  cover: { marginHorizontal: S.gutter, marginTop: S.header },
   title: { paddingTop: S.gutter, paddingHorizontal: S.gutter + S.xs, flexDirection: 'row', alignItems: 'center', gap: S.input },
   lead: { paddingTop: S.input, paddingHorizontal: S.gutter + S.xs },
   rows: { marginHorizontal: S.gutter, marginTop: S.gutter },

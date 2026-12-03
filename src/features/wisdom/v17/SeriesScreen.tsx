@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Gutter, semibold, useWisdomBack } from './parts';
-import { Button, CardRows, DetailHeader, ListRow, NumDot, Screen, SectionTitle, T } from '@/components/ui/v17';
+import { Button, CardRows, DetailHeader, ImageSlot, ListRow, NumDot, Screen, SectionTitle, T } from '@/components/ui/v17';
 import { useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, type Series } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -25,6 +25,7 @@ function Mahabharata({ series }: { series: Series }) {
   const coming = (seasons ?? []).filter(s => s.status === 'coming').slice(0, 2).map(s => `${s.roman} ${s.title}, ${series.parts.find(p => p.seasonId === s.id)?.when ?? 'to come'}`);
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />
+    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${series.title}`} style={styles.cover} />
     <View style={styles.hero}>
       <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
       <T variant="title" style={styles.heroTitle}>{series.title}</T>
@@ -52,6 +53,7 @@ function OtherSeries({ series }: { series: Series }) {
   const back = useWisdomBack(); const { colors } = useTheme();
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />
+    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${series.title}`} style={styles.cover} />
     <View style={styles.hero}>
       <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
       <T variant="title" style={styles.heroTitle}>{series.title}</T>
@@ -67,7 +69,7 @@ function OtherSeries({ series }: { series: Series }) {
   </Screen>;
 }
 const styles = StyleSheet.create({
-  pad: { padding: S.gutter }, hero: { paddingHorizontal: W.textPad, paddingTop: S.header },
+  pad: { padding: S.gutter }, cover: { marginHorizontal: S.gutter, marginTop: S.header }, hero: { paddingHorizontal: W.textPad, paddingTop: S.header },
   dev: { fontSize: W.devanagariHero, lineHeight: W.devanagariHero * 1.1 }, heroTitle: { marginTop: S.md },
   lede: { marginTop: S.sm }, start: { marginTop: S.header }, blurb: { marginHorizontal: S.gutter, marginTop: -S.xs, marginBottom: S.lg },
   here: { fontSize: Z.smallText - 2 }, coming: { marginHorizontal: S.gutter, marginBottom: S.actionBottom, fontSize: Z.smallText },

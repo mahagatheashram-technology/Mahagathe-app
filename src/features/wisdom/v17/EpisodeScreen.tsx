@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Gutter, useWisdomBack } from './parts';
-import { BottomActions, Button, Card, CircleButton, DetailHeader, Option, Screen, Sheet, T } from '@/components/ui/v17';
+import { BottomActions, Button, Card, CircleButton, DetailHeader, ImageSlot, Option, Screen, Sheet, T } from '@/components/ui/v17';
 import { READING_SIZES, setReadingSize, toggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition } from '@/data';
-import { v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 const SAVE_EVERY_MS = 800;
 /** A position this close to the end counts as finished, so the episode reopens at the top. */
@@ -43,6 +43,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   const fontSize = W.readingSizes[size];
   return <Screen place="wisdom" scrollRef={scroll} scrollProps={{ onScroll, scrollEventThrottle: 100, onContentSizeChange: (_w, h) => { dims.current.content = h; tryRestore(); }, onLayout: e => { dims.current.viewport = e.nativeEvent.layout.height; tryRestore(); } }}>
     {header}
+    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${episode.title}`} style={styles.cover} />
     <View style={styles.head}>
       <T variant="meta">Episode {episode.number} of {episode.totalInSeason}, about {episode.readMinutes} minutes</T>
       <T variant="title" style={styles.title}>{episode.title}</T>
@@ -64,7 +65,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   </Screen>;
 }
 const styles = StyleSheet.create({
-  tools: { flexDirection: 'row', gap: S.xs }, pad: { padding: S.gutter },
+  cover: { marginHorizontal: S.gutter, marginTop: S.header }, tools: { flexDirection: 'row', gap: S.xs }, pad: { padding: S.gutter },
   head: { paddingHorizontal: W.textPad, paddingTop: S.row + S.xxs * 3 }, title: { marginTop: S.xs },
   paragraphs: { marginTop: S.header, gap: S.header }, source: { marginTop: S.header },
   reflect: { marginTop: S.sm, fontSize: W.quoteRow, lineHeight: W.quoteRow * 1.4 },

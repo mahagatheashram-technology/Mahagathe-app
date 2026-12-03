@@ -21,13 +21,15 @@ export function HomeView({ loading = false, name, greeting, dateLabel, lamps, wo
   const title = name ? `${greeting}, ${name}` : greeting;
   const wordBlock = (top: number) => <View style={[styles.word, { marginTop: top }]}>
     <T variant="eyebrow">Mahamuni’s word for today</T>
-    {word ? <>
+    {word === undefined ? <>
+      <Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
+    </> : word ? <>
       <T variant="quote" style={{ marginTop: S.sm }}>“{word.text}”</T>
       <MoreLink onPress={() => router.push(`/vakyam/${word.id}`)}>What it means</MoreLink>
     </> : <T variant="meta" style={{ marginTop: S.sm }}>Mahamuni’s word for today will appear here when it is ready.</T>}
   </View>;
   if (loading) return <Screen place="home">
-    <TabHeader title={title} meta={dateLabel} initial={name?.[0]?.toUpperCase() ?? 'Y'} />
+    <TabHeader title={title} meta={dateLabel} />
     <FeatureCard lamps={lamps} loading />
     <View style={[styles.word, { marginTop: S.sectionTop }]}>
       <Skeleton width="40%" height={v17Area.loadingMeta} /><Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
@@ -35,7 +37,7 @@ export function HomeView({ loading = false, name, greeting, dateLabel, lamps, wo
     <RiddleCard riddle={undefined} onAnswer={onAnswer} loading />
   </Screen>;
   return <Screen place="home" contentStyle={{ paddingBottom: S.gutter }}>
-    <TabHeader title={title} meta={dateLabel} initial={name?.[0]?.toUpperCase() ?? 'Y'} />
+    <TabHeader title={title} meta={dateLabel} />
     <FeatureCard lamps={lamps} />
     {lamps.firstDay ? <>
       <CardRows style={styles.rows}>
@@ -46,7 +48,7 @@ export function HomeView({ loading = false, name, greeting, dateLabel, lamps, wo
         <Icon name="check" size={Z.smallIcon} color={colors.meta} strokeWidth={2.2} /><T variant="meta" style={{ flex: 1 }}>You answered today’s riddle. A new one comes tomorrow.</T>
       </View> : null}
       {wordBlock(S.gutter)}
-      {riddle && !riddle.revealed ? <RiddleCard riddle={riddle} onAnswer={onAnswer} /> : null}
+      {riddle === undefined || (riddle && !riddle.revealed) ? <RiddleCard riddle={riddle} onAnswer={onAnswer} /> : null}
     </> : <>
       {wordBlock(S.sectionTop)}
       <RiddleCard riddle={riddle} onAnswer={onAnswer} />

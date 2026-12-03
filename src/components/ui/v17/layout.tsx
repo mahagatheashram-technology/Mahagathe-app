@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import type { ComponentRef, ReactNode, Ref } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { useCallback, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useScreenInsets } from '../useStatusBarInset';
 import { HallBackground, PlaceHalo } from './backgrounds';
@@ -21,15 +21,30 @@ export type ScreenProps = {
 export function Screen({ mode = 'default', ...props }: ScreenProps) {
   return mode === 'hall' ? <ThemeSurface tone="hall"><ScreenBody {...props} hall /></ThemeSurface> : <ScreenBody {...props} />;
 }
+/** A ground-coloured strip over the status area, faded in once content scrolls so it never slides under the clock. */
+function StatusBackdrop({ height, visible }: { height: number; visible: boolean }) {
+  const { colors } = useTheme();
+  const [opacity] = useState(() => new Animated.Value(0));
+  useEffect(() => { Animated.timing(opacity, { toValue: visible ? 1 : 0, duration: Z.statusFade, useNativeDriver: Platform.OS !== 'web' }).start(); }, [visible, opacity]);
+  if (height <= 0) return null;
+  return <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.statusBackdrop, { height, opacity, backgroundColor: colors.ground }]} />;
+}
 function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = false, contentStyle, scrollProps, edgeToEdgeTop, scrollRef, hall = false }: Omit<ScreenProps, 'mode'> & { hall?: boolean }) {
   const { colors, mode } = useTheme(); const insets = useScreenInsets();
+  const [scrolled, setScrolled] = useState(false);
+  const userOnScroll = scrollProps?.onScroll;
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setScrolled(event.nativeEvent.contentOffset.y > Z.statusScrollAt);
+    userOnScroll?.(event);
+  }, [userOnScroll]);
   const inner = <>{!hall ? <PlaceHalo place={place} /> : null}<View style={[{ paddingTop: edgeToEdgeTop ? 0 : insets.top, flexGrow: 1 }, contentStyle]}>{children}</View></>;
   return <View style={[styles.screen, { backgroundColor: hall ? v17Hall.ground : colors.ground }]}>
     <StatusBar style={hall || mode === 'dark' ? 'light' : 'dark'} />
     {hall ? <HallBackground /> : null}
-    {scroll ? <ScrollView ref={scrollRef} {...scrollProps} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
+    {scroll ? <ScrollView ref={scrollRef} {...scrollProps} onScroll={onScroll} scrollEventThrottle={scrollProps?.scrollEventThrottle ?? 16} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: !footer && !tabBar ? insets.bottom : 0 }}>{inner}</ScrollView>
       : <View style={styles.screen}>{inner}</View>}
+    {scroll && !hall ? <StatusBackdrop height={insets.top} visible={scrolled} /> : null}
     {footer ? <View style={{ paddingBottom: Math.max(0, insets.bottom - S.actionBottom) }}>{footer}</View> : null}
     {tabBar ? <TabBar /> : null}
   </View>;
@@ -73,6 +88,7 @@ export function Sheet({ visible, onClose, title, children, accessibilityLabel, s
 }
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 },
   section: { marginTop: S.sectionTop, marginHorizontal: S.gutter, marginBottom: S.actionGap, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: S.cardGap },
   actions: { paddingTop: S.actionTop, paddingHorizontal: S.gutter, paddingBottom: S.actionBottom, gap: S.actionGap },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: S.xs },
