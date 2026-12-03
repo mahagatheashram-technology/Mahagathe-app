@@ -18,12 +18,13 @@ export function PracticeScreen() {
   const count = usePracticeCount();
   const reminder = useDailyReminder();
   const first = count?.lit === 0;
+  const accent = place('practice').accent;
   return <Screen place="practice">
     <TabHeader title="Practice" />
     <View style={styles.hero}>
       {count === undefined ? <Skeleton width={Z.lampRing} height={Z.lampRing} />
         : <LampRing lit={count.lit} size={200} place="practice" />}
-      {count && !first ? <MoreLink onPress={() => router.push('/mandala')} style={styles.centre}>See your Mandala</MoreLink> : null}
+      {count && !first ? <MoreLink color={accent} onPress={() => router.push('/mandala')} style={styles.centre}>See your Mandala</MoreLink> : null}
       {count ? <T variant="body" tone="meta" style={[styles.copy, { marginTop: first ? S.row : 0 }]}>{lampsLeftCopy(count.lit, count.total)}</T> : null}
       <Button icon="play" label={count ? beginLabel(count.lit, count.total) : 'Begin today’s practice'} disabled={count === undefined} onPress={() => router.push('/practice/checklist')} />
     </View>
@@ -34,11 +35,11 @@ export function PracticeScreen() {
         <View style={styles.stepCopy}>
           <T variant="item">Samatha meditation</T>
           <SlotText variant="meta" parts={['Calm-abiding meditation with the breath, about', { slot: 'N' }, 'min. Open to everyone.']} />
-          {first ? null : <T variant="caption" color={place('practice').accent} style={styles.practising}>You’re practising this</T>}
+          {first ? null : <T variant="caption" color={accent} style={styles.practising}>You’re practising this</T>}
         </View>
       </View>
       <View style={styles.step}>
-        <LockDot />
+        <LockDot tint={accent} />
         <View style={styles.stepCopy}>
           <T variant="item">Dhyanbhaari</T>
           <T variant="meta">Taught in person at Dhyanodaya. Opens here after your first class.</T>
@@ -47,7 +48,7 @@ export function PracticeScreen() {
       </View>
     </CardRows>
     <CardRows style={styles.reminder}>
-      <ListRow icon="bell" title="Daily reminder" meta={reminder === undefined ? undefined : reminder.time ? `${formatReminder(reminder.time)} · change in Profile` : 'Off · set it in Profile'}
+      <ListRow icon="bell" tint={accent} title="Daily reminder" meta={reminder === undefined ? undefined : reminder.time ? `${formatReminder(reminder.time)} · change in Profile` : 'Off · set it in Profile'}
         accessibilityLabel={reminder?.time ? `Daily reminder, ${formatReminder(reminder.time)}. Change in Profile` : 'Daily reminder, off. Set it in Profile'} onPress={() => router.push('/profile')} />
     </CardRows>
   </Screen>;

@@ -21,21 +21,23 @@ export function CardRows({ children, style }: Container) {
  * A Devanagari word in the 34 pt lead slot. It never wraps: one line, shrunk to fit, and drawn a little wider than the slot
  * (equal negative margins) so a three-letter word like आदि keeps its size without moving the title.
  */
-export function LeadMark({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
-  return <T variant="devanagari" numberOfLines={1} ellipsizeMode="clip" adjustsFontSizeToFit minimumFontScale={Z.markMinScale}
+export function LeadMark({ children, style, color }: { children: string; style?: StyleProp<TextStyle>; color?: string }) {
+  return <T variant="devanagari" color={color} numberOfLines={1} ellipsizeMode="clip" adjustsFontSizeToFit minimumFontScale={Z.markMinScale}
     style={[styles.leadMark, style]}>{children}</T>;
 }
 export type ListRowProps = {
   title: string; meta?: ReactNode; icon?: IconName; mark?: string; lead?: ReactNode;
   right?: ReactNode | 'chevron' | 'none'; onPress?: () => void; accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>; titleColor?: string;
+  /** Place accent for the lead icon or Devanagari mark. */
+  tint?: string;
   /** Inline node after the title text, e.g. a Slot. */
   titleAfter?: ReactNode;
 };
-export function ListRow({ title, meta, icon, mark, lead, right = 'chevron', onPress, accessibilityLabel, style, titleColor, titleAfter }: ListRowProps) {
+export function ListRow({ title, meta, icon, mark, lead, right = 'chevron', onPress, accessibilityLabel, style, titleColor, titleAfter, tint }: ListRowProps) {
   const { colors } = useTheme();
   const content = <>
-    {lead != null || icon || mark ? <View style={styles.lead}>{lead ?? (mark ? <LeadMark>{mark}</LeadMark> : icon ? <Icon name={icon} size={Z.icon} color={colors.meta} strokeWidth={1.7} /> : null)}</View> : null}
+    {lead != null || icon || mark ? <View style={styles.lead}>{lead ?? (mark ? <LeadMark color={tint}>{mark}</LeadMark> : icon ? <Icon name={icon} size={Z.icon} color={tint ?? colors.meta} strokeWidth={1.7} /> : null)}</View> : null}
     <View style={styles.copy}>{titleAfter ? <View style={styles.titleLine}><T variant="item" color={titleColor}>{title}</T>{titleAfter}</View> : <T variant="item" color={titleColor}>{title}</T>}{typeof meta === 'string' ? <T variant="meta">{meta}</T> : meta}</View>
     {right === 'chevron' ? <Icon name="chevronRight" size={Z.smallIcon} color={colors.faint} /> : right === 'none' ? null : right}
   </>;

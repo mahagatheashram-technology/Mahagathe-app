@@ -20,10 +20,10 @@ export function WisdomTab() {
   const reading = resume?.episode;
   return <Screen place="wisdom">
     <TabHeader title="Wisdom" />
-    <Gutter top={S.input}><SearchBar onPress={() => router.push('/search')} /></Gutter>
+    <Gutter top={S.input}><SearchBar tint={wisdom.accent} onPress={() => router.push('/search')} /></Gutter>
     <Gutter top={S.cardPad}>
       {today === undefined ? <Card><Skeleton width="45%" /><Skeleton height={Z.large} style={{ marginTop: S.md }} /></Card> : today === null ? null : <Card>
-        <T variant="eyebrow">Mahamuni’s word for today</T>
+        <T variant="eyebrow" color={wisdom.accent}>Mahamuni’s word for today</T>
         <T variant="quote" style={styles.todayQuote}>“{today.text}”</T>
         <View style={styles.buttons}>
           <Button size="small" label="Practise with this" onPress={() => router.push(asHref('/practice/checklist'))} style={styles.flex} />
@@ -32,13 +32,13 @@ export function WisdomTab() {
       </Card>}
     </Gutter>
     <Gutter top={S.row}><CardRows>
-      <ListRow mark={reading ? reading.seasonDevanagari : 'आदि'} title={reading ? reading.title : 'Start episode 1'}
+      <ListRow tint={wisdom.accent} mark={reading ? reading.seasonDevanagari : 'आदि'} title={reading ? reading.title : 'Start episode 1'}
         meta={reading ? <T variant="meta"><T variant="meta" color={wisdom.accent} style={semibold}>Continue reading</T> · episode {reading.number} of {series?.[0]?.parts[0]?.episodeIds?.length ?? 10}</T> : 'The Mahabharata, a short episode a day'}
         accessibilityLabel={reading ? `Continue reading, ${reading.title}, episode ${reading.number}` : 'Start episode 1, The Mahabharata'}
         onPress={() => router.push(`/episode/${reading ? reading.id : 'adi-e1'}`)} />
-      <ListRow icon="save" title="Saved" meta={saved.counts.all ? `${saved.counts.all} ${saved.counts.all === 1 ? 'word or episode' : 'words and episodes'}` : 'Nothing saved yet'} onPress={() => router.push('/saved')} />
+      <ListRow icon="save" tint={wisdom.accent} title="Saved" meta={saved.counts.all ? `${saved.counts.all} ${saved.counts.all === 1 ? 'word or episode' : 'words and episodes'}` : 'Nothing saved yet'} onPress={() => router.push('/saved')} />
     </CardRows></Gutter>
-    <SectionTitle>Looking for help with…</SectionTitle>
+    <SectionTitle>Looking for help with</SectionTitle>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
       {[1, 2, 3, 4].map(n => <Card key={n} padded={false} style={styles.tile}><Slot label={`topic ${n}`} /></Card>)}
     </ScrollView>
@@ -55,7 +55,7 @@ export function WisdomTab() {
         return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${s.title}, ${state}`} onPress={() => router.push(`/series/${s.id}`)} style={styles.flex}>
           <Card>
             <ImageSlot compact place="wisdom" icon="bookText" radius="control" caption={`Cover · ${s.title}`} style={styles.cover} />
-            <T variant="devanagari" style={styles.devanagari}>{s.titleDev}</T>
+            <T variant="devanagari" color={wisdom.accent} style={styles.devanagari}>{s.titleDev}</T>
             <T variant="item" style={styles.seriesTitle}>{s.title}</T>
             <T variant="meta" color={active ? wisdom.accent : undefined} style={active ? semibold : undefined}>{state}</T>
           </Card>
@@ -63,9 +63,9 @@ export function WisdomTab() {
       })}
     </View>
     <Gutter top={S.sectionTop}><CardRows>
-      <ListRow mark="गुण" title={guna ? `Your guna: ${cap(guna.strand)}` : 'Find your guna'} meta={guna ? `From the Gunometer · ${formatDay(guna.date)}` : '24 short questions, about five minutes'}
+      <ListRow tint={wisdom.accent} mark="गुण" title={guna ? `Your guna: ${cap(guna.strand)}` : 'Find your guna'} meta={guna ? `From the Gunometer · ${formatDay(guna.date)}` : '24 short questions, about five minutes'}
         onPress={() => router.push(guna ? '/gunometer/result?from=wisdom' : '/gunometer/intro')} />
-      <ListRow mark="७" title="Saptagita" meta="Seven verses of the Gita a day. Opens the Saptagita app." onPress={saptagita.open} />
+      <ListRow tint={wisdom.accent} mark="७" title="Saptagita" meta="Seven verses of the Gita a day. Opens the Saptagita app." onPress={saptagita.open} />
       <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to the Most Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
       <ListRow lead={<Emblem size={Z.tick} />} title="About Mahagathe" meta="Who runs it, and what is free" onPress={() => router.push(asHref('/about'))} />
     </CardRows>

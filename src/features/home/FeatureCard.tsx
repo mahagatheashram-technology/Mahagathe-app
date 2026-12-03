@@ -17,7 +17,7 @@ export function FeatureCard({ lamps, loading = false }: { lamps: HomeLamps; load
     <View style={styles.row}>
       <LampRing lit={lamps.lit} size={v17Area.homeRing} onFeature caption="" place="home" />
       <View style={styles.copy}>
-        <View style={styles.done}><Icon name="check" size={Z.smallIcon} color={colors.text} strokeWidth={2.4} /><T variant="meta" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>Today’s practice done</T></View>
+        <View style={styles.done}><Icon name="check" size={Z.smallIcon} color={colors.onFeature} strokeWidth={2.4} /><T variant="meta" color={colors.onFeature} style={{ fontFamily: fonts.uiSemibold }}>Today’s practice done</T></View>
         <T variant="section">{lamps.lit} of {Z.lamp.total} lamps lit</T>
         <T variant="meta">Practise again if you like. Lamp {lamps.lit + 1} lights tomorrow.</T>
       </View>

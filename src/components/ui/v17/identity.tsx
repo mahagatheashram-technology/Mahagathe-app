@@ -11,10 +11,10 @@ const AVATAR = 56; const AVATAR_TEXT = 24;
 export function IdentityHeader({ initial, name, sub, onEdit }: { initial: string; name: string; sub: string; onEdit?: () => void }) {
   const { colors } = useTheme();
   return <View style={styles.row}>
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.avatar, { backgroundColor: colors.text }]}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.avatar, { backgroundColor: colors.avatarBg }]}>
       {initial.trim()
-        ? <T variant="section" color={colors.ground} style={{ fontFamily: fonts.serifSemibold, fontSize: AVATAR_TEXT, lineHeight: AVATAR_TEXT }}>{initial.trim().slice(0, 1)}</T>
-        : <Icon name="person" size={AVATAR_TEXT} color={colors.ground} strokeWidth={2} />}
+        ? <T variant="section" color={colors.avatarFg} style={{ fontFamily: fonts.serifSemibold, fontSize: AVATAR_TEXT, lineHeight: AVATAR_TEXT }}>{initial.trim().slice(0, 1)}</T>
+        : <Icon name="person" size={AVATAR_TEXT} color={colors.avatarFg} strokeWidth={2} />}
     </View>
     <View style={styles.copy}><T variant="title" numberOfLines={1}>{name}</T><T variant="meta">{sub}</T></View>
     {onEdit ? <Button label="Edit" kind="secondary" size="small" accessibilityLabel="Edit your name" onPress={onEdit} /> : null}

@@ -7,7 +7,7 @@ import { HallBackground, PlaceHalo } from './backgrounds';
 import { MoreLink } from './controls';
 import { TabBar } from './TabBar';
 import { T } from './Text';
-import { ThemeSurface, useTheme } from '@/theme/ThemeProvider';
+import { PlaceSurface, ThemeSurface, useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Hall, v17Radii as R, v17Size as Z, v17Space as S, type Place } from '@/theme/tokens';
 
 export type ScreenProps = {
@@ -19,7 +19,8 @@ export type ScreenProps = {
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 };
 export function Screen({ mode = 'default', ...props }: ScreenProps) {
-  return mode === 'hall' ? <ThemeSurface tone="hall"><ScreenBody {...props} hall /></ThemeSurface> : <ScreenBody {...props} />;
+  return mode === 'hall' ? <ThemeSurface tone="hall"><ScreenBody {...props} hall /></ThemeSurface>
+    : <PlaceSurface place={props.place ?? 'none'}><ScreenBody {...props} /></PlaceSurface>;
 }
 /** A ground-coloured strip over the status area, faded in once content scrolls so it never slides under the clock. */
 function StatusBackdrop({ height, visible }: { height: number; visible: boolean }) {

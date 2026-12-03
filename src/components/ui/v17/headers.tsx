@@ -29,9 +29,9 @@ export function TabHeader({ title, meta, initial, onProfile }: { title: string; 
     <View style={styles.brandRow}>
       <View style={styles.brand}><Emblem size={Z.tabEmblem} /><View style={{ marginTop: S.xxs }}><Wordmark /></View></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={onProfile ?? (() => router.push('/profile'))} style={[styles.you, { backgroundColor: colors.fill }]}>
-        <View style={[styles.avatar, { backgroundColor: colors.text }]}>{letter
-          ? <T variant="item" color={colors.ground} style={{ fontFamily: fonts.serifSemibold }}>{letter}</T>
-          : <Icon name="person" size={Z.smallIcon} color={colors.ground} strokeWidth={2} />}</View>
+        <View style={[styles.avatar, { backgroundColor: colors.avatarBg }]}>{letter
+          ? <T variant="item" color={colors.avatarFg} style={{ fontFamily: fonts.serifSemibold }}>{letter}</T>
+          : <Icon name="person" size={Z.smallIcon} color={colors.avatarFg} strokeWidth={2} />}</View>
         <T variant="meta" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>You</T>
       </Pressable>
     </View>

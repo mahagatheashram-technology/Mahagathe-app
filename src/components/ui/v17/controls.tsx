@@ -18,22 +18,22 @@ export type ButtonProps = Action & Styled & {
 export function Button({ children, label, kind = 'primary', size = 'large', onFeature = false, disabled, icon, content, tone = 'default', onPress, accessibilityLabel, style }: ButtonProps) {
   const { colors } = useTheme();
   const primary = kind === 'primary';
-  const ink = disabled ? colors.faint : primary ? onFeature ? colors.actionRed : colors.white : tone === 'dim' ? colors.meta : tone === 'red' ? colors.redText : colors.text;
+  const ink = disabled ? colors.faint : primary ? onFeature ? colors.featureButtonInk : colors.white : tone === 'dim' ? colors.meta : tone === 'red' ? colors.redText : colors.text;
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label ?? (typeof children === 'string' ? children : undefined)}
     accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.button, { minHeight: size === 'large' && kind !== 'tertiary' ? Z.large : Z.touch,
       alignSelf: size === 'large' ? 'stretch' : 'flex-start',
-      backgroundColor: disabled ? colors.disabled : primary ? onFeature ? colors.white : colors.actionRed : colors.transparent,
+      backgroundColor: disabled ? colors.disabled : primary ? onFeature ? colors.featureButton : colors.actionRed : colors.transparent,
       borderColor: kind === 'secondary' ? disabled ? colors.faint : colors.text : colors.transparent,
       borderWidth: kind === 'secondary' ? Z.controlBorder : 0, opacity: pressed ? Z.pressedOpacity : 1 }, style]}>
     {icon ? <Icon name={icon} size={Z.buttonIcon} color={ink} /> : null}
     {content ?? <T variant="item" color={ink} style={size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : undefined}>{label ?? children}</T>}
   </Pressable>;
 }
-export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style }: Action & Styled & { children?: string }) {
+export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style, color }: Action & Styled & { children?: string; color?: string }) {
   const { colors } = useTheme();
   return <Pressable accessibilityRole="link" accessibilityLabel={accessibilityLabel ?? children} aria-disabled={!!disabled} disabled={disabled} onPress={onPress} style={[styles.link, style]}>
-    <T variant="item" color={colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
+    <T variant="item" color={color ?? colors.text} style={{ fontSize: Z.smallText, textDecorationLine: 'underline' }}>{children}</T>
   </Pressable>;
 }
 export type OptionProps = Action & Styled & { label: string; selected?: boolean; wrong?: boolean; dimmed?: boolean;
@@ -44,7 +44,7 @@ export function Option({ label, selected = false, wrong = false, dimmed = false,
   const ink = wrong ? colors.redText : selected ? colors.selText : colors.text;
   const mark = wrong ? <Icon name="close" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : selected ? <Icon name="check" size={Z.smallIcon} color={ink} strokeWidth={2.6} /> : null;
   return <Pressable accessibilityRole="radio" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, checked: selected || wrong, disabled: !!disabled }} aria-checked={selected || wrong} aria-disabled={!!disabled}
-    onPress={onPress} disabled={disabled} style={[styles.option, mid && styles.optionCentred, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: wrong ? colors.redText : selected ? colors.selFill : colors.optionBorder,
+    onPress={onPress} disabled={disabled} style={[styles.option, mid && styles.optionCentred, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: wrong ? colors.redText : selected ? colors.selBorder : colors.optionBorder, borderWidth: selected ? colors.selBorderWidth : Z.controlBorder,
       opacity: disabled ? Z.mutedOpacity : dimmed ? v17Area.dimOpacity : 1, justifyContent: mid ? 'center' : 'space-between' }, style]}>
     {mid ? mark : null}
     <T variant="item" color={ink} style={{ flexShrink: 1 }}>{label}</T>
@@ -65,7 +65,7 @@ export function Chip({ label, selected, disabled, onPress, accessibilityLabel, s
   const { colors } = useTheme();
   const ink = selected ? colors.selText : colors.text;
   return <Pressable accessibilityRole="checkbox" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ checked: !!selected, disabled: !!disabled }} aria-checked={!!selected} aria-disabled={!!disabled} disabled={disabled} onPress={onPress}
-    style={[styles.chip, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: selected ? colors.selFill : colors.optionBorder, opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
+    style={[styles.chip, { backgroundColor: selected ? colors.selFill : colors.card, borderColor: selected ? colors.selBorder : colors.optionBorder, borderWidth: selected ? colors.selBorderWidth : Z.controlBorder, opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
     {selected ? <Icon name="check" size={Z.smallIcon} color={ink} /> : null}
     <T variant="item" color={ink} style={{ fontSize: Z.smallText }}>{label}</T>
   </Pressable>;
@@ -93,7 +93,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel, disabled = fa
   const { colors } = useTheme();
   return <Pressable accessibilityRole="switch" accessibilityLabel={accessibilityLabel} accessibilityState={{ checked: value, disabled }} aria-checked={value} aria-disabled={disabled} onPress={() => onValueChange(!value)} disabled={disabled}
     style={[styles.toggleTarget, { opacity: disabled ? Z.mutedOpacity : 1 }, style]}>
-    <View style={[styles.toggle, { backgroundColor: value ? colors.text : colors.toggleOff }]}>
+    <View style={[styles.toggle, { backgroundColor: value ? colors.toggleOn : colors.toggleOff }]}>
       <View style={[styles.thumb, { backgroundColor: colors.white, shadowColor: colors.shadow, left: value ? Z.toggleWidth - Z.toggleInset - Z.toggleThumb : Z.toggleInset }]} />
     </View>
   </Pressable>;
@@ -150,7 +150,8 @@ export function CircleButton({ icon, label, accessibilityLabel, onPress, selecte
   </Pressable>;
 }
 /** The 52 pt search field. Static (a button that opens search) when `onPress` is given, otherwise a real input with a Clear button. */
-export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onClear, placeholder = 'Search teachings and stories', autoFocus, style }: Styled & {
+export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onClear, placeholder = 'Search teachings and stories', autoFocus, style, tint }: Styled & {
+  /** Place accent for the search icon. */ tint?: string;
   value?: string; onChangeText?: (text: string) => void; onSubmitEditing?: () => void; onPress?: () => void; onClear?: () => void; placeholder?: string; autoFocus?: boolean;
 }) {
   const { colors } = useTheme();
@@ -159,7 +160,7 @@ export function SearchBar({ value, onChangeText, onSubmitEditing, onPress, onCle
     : <TextInput accessibilityLabel="Search" value={value} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.faint} autoFocus={autoFocus}
         returnKeyType="search" selectionColor={colors.redText} style={[styles.searchText, { color: colors.text }]} />;
   const field = <View accessibilityRole="search" style={[styles.search, { backgroundColor: colors.card, borderColor: colors.optionBorder }, style]}>
-    <Icon name="search" size={Z.icon - 2} color={colors.faint} />
+    <Icon name="search" size={Z.icon - 2} color={tint ?? colors.faint} />
     {body}
     {!onPress && value ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={onClear} hitSlop={S.md} style={styles.searchClear}><Icon name="close" size={Z.smallIcon} color={colors.meta} /></Pressable> : null}
   </View>;

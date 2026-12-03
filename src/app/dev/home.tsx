@@ -12,7 +12,7 @@ export default function HomeStates() {
     : state === 'done' || state === 'right' ? { lit: 11, todayDone: true, firstDay: false, practiceTitle: 'Samatha meditation' } : { lit: 10, todayDone: false, firstDay: false, practiceTitle: 'Samatha meditation' };
   const riddle: Riddle = state === 'wrong' ? { ...base, choice: 'Time', revealed: true, correct: false } : state === 'done' || state === 'right' ? { ...base, choice: 'The mind', revealed: true, correct: true }
     : state === 'first-answered' ? { ...base, choice: 'The mind', revealed: true, correct: true } : base;
-  return <HomeView loading={state === 'loading'} name="Arjun" greeting="Good evening" dateLabel="Wednesday, 18 November" lamps={lamps}
+  return <HomeView loading={state === 'loading'} name="Arjun" greeting="Good evening" lamps={lamps}
     word={{ id: 'vk-001', text: 'Steadiness in practice gives clarity in life.' }} riddle={riddle} onAnswer={() => {}}
     reading={{ id: 'adi-e3', title: 'The Churning of the Ocean', mark: 'आदि', number: 3, total: 10 }} />;
 }
