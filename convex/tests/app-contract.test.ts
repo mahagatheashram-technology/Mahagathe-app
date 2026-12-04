@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canUsePersonalFeatures } from '../../src/data/session';
 import { phoneWithCountryCode } from '../../src/data/phone';
+import { looksLikeEmail, maskEmail, normaliseEmail } from '../../src/data/email';
 import { clearMockUserData, getState, setState } from '../../src/data/mockStore';
 import { isMinor, type Profile } from '../../src/data/types';
 
@@ -13,12 +14,12 @@ void test('authentication never bypasses setup or guardian consent', () => {
   assert.equal(canUsePersonalFeatures('guest', { ...profile, guardianConsent: 'granted' }), false);
 });
 void test('sign-out clears account activity before another mock account signs in', () => {
-  setState(() => ({ profile, session: 'signedIn', pendingPhone: '+919876543210', savedVakyamIds: ['v1'], registeredEventIds: ['event'], readingPositions: { e: 0.8 }, lastEpisodeId: 'e', donations: [{ id: 'd', amount: 101, purposeName: 'Seva', status: 'pending' }] }));
+  setState(() => ({ profile, session: 'signedIn', pendingIdentifier: '+919876543210', savedVakyamIds: ['v1'], registeredEventIds: ['event'], readingPositions: { e: 0.8 }, lastEpisodeId: 'e', donations: [{ id: 'd', amount: 101, purposeName: 'Seva', status: 'pending' }] }));
   const count = getState().groupTodayCount;
   clearMockUserData();
   const state = getState();
   assert.equal(state.profile, null);
-  assert.equal(state.pendingPhone, null);
+  assert.equal(state.pendingIdentifier, null);
   assert.equal(state.mandala, null);
   assert.deepEqual(state.readingPositions, {});
   assert.deepEqual(state.registeredEventIds, []);
@@ -36,4 +37,13 @@ void test('an unspecified age completes setup without being treated as a minor',
   assert.equal(isMinor('unspecified'), false);
   assert.equal(canUsePersonalFeatures('signedIn', { ...profile, ageBand: 'unspecified', guardianConsent: 'notRequired' }), true);
   assert.equal(canUsePersonalFeatures('guest', { ...profile, ageBand: 'unspecified', guardianConsent: 'notRequired' }), false);
+});
+void test('email sign-in: normalises case and spaces, rejects malformed, masks the name part', () => {
+  assert.equal(normaliseEmail('  Rama@Example.COM '), 'rama@example.com');
+  assert.throws(() => normaliseEmail('rama@example'));
+  assert.throws(() => normaliseEmail('rama example.com'));
+  assert.equal(looksLikeEmail('a@b.co'), true);
+  assert.equal(looksLikeEmail('a@b'), false);
+  assert.equal(maskEmail('ramakrishna@gmail.com'), 'ra••••@gmail.com');
+  assert.equal(maskEmail('ab@x.in'), 'ab••@x.in');
 });

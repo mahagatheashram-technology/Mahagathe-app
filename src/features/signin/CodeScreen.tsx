@@ -12,10 +12,11 @@ import { CodeInput } from './CodeInput';
 import { formatPhone, useFinishSignIn } from './useSignInNav';
 
 const RESEND_SECONDS = 30;
-/** Otp and OtpWrong. Mock mode: any 6 digits work, except 000000. */
+/** Otp and OtpWrong, for a code sent by email (or SMS, kept for later). Mock mode: any 6 digits work, except 000000. */
 export default function CodeScreen() {
-  const router = useRouter(); const { colors } = useTheme(); const { sendCode, verifyCode } = useSignInFlow();
-  const { phone = '', then } = useLocalSearchParams<{ phone?: string; then?: string }>();
+  const router = useRouter(); const { colors } = useTheme(); const { sendCode, sendEmailCode, verifyCode } = useSignInFlow();
+  const { phone = '', email = '', then } = useLocalSearchParams<{ phone?: string; email?: string; then?: string }>();
+  const byEmail = !!email; const identifier = byEmail ? email : phone;
   const finish = useFinishSignIn(then);
   const [code, setCode] = useState(''); const [wrong, setWrong] = useState(false); const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null); const [seconds, setSeconds] = useState(RESEND_SECONDS);
@@ -24,23 +25,23 @@ export default function CodeScreen() {
     if (busy) return;
     setBusy(true); setError(null);
     try {
-      const result = await verifyCode(value, phone);
+      const result = await verifyCode(value, identifier);
       if (result === 'wrong') setWrong(true);
       else if (result === 'merge') router.replace({ pathname: '/sign-in/merge', params: { ...(then ? { then } : {}) } });
       else finish();
     } catch { setError('We could not check the code. Please try again.'); } finally { setBusy(false); }
   };
   const change = (value: string) => { setCode(value); setWrong(false); setError(null); if (value.length === 6) void submit(value); };
-  const resend = async () => { setCode(''); setWrong(false); setError(null); try { await sendCode(phone); setSeconds(RESEND_SECONDS); } catch { setError('We could not send a new code. Please try again.'); } };
-  return <FlowFrame><Screen place="none" scroll={false} footer={!wrong ? <T variant="meta" style={styles.note}>The code fills in by itself on most phones. You go on as soon as it is right.</T> : null}>
+  const resend = async () => { setCode(''); setWrong(false); setError(null); try { await (byEmail ? sendEmailCode(email) : sendCode(phone)); setSeconds(RESEND_SECONDS); } catch { setError('We could not send a new code. Please try again.'); } };
+  return <FlowFrame><Screen place="none" scroll={false} footer={!wrong ? <T variant="meta" style={styles.note}>{byEmail ? 'You go on as soon as the code is right.' : 'The code fills in by itself on most phones. You go on as soon as it is right.'}</T> : null}>
     <FocusHeader left="back" />
-    <FlowTitle title="Enter the code" body={`We sent a 6-digit code to +91 ${formatPhone(phone)}.`} />
+    <FlowTitle title="Enter the code" body={byEmail ? `We sent a 6-digit code to ${email}. It can take a minute; check spam too.` : `We sent a 6-digit code to +91 ${formatPhone(phone)}.`} />
     <View style={styles.body}>
-      <MoreLink onPress={() => router.back()}>Change number</MoreLink>
-      <View style={{ marginTop: S.gutter + S.xxs }}><CodeInput value={code} onChange={change} error={wrong} editable={!busy} /></View>
+      <MoreLink onPress={() => router.back()}>{byEmail ? 'Change email' : 'Change number'}</MoreLink>
+      <View style={{ marginTop: S.gutter + S.xxs }}><CodeInput value={code} onChange={change} error={wrong} editable={!busy} hint={byEmail ? 'Enter the code from the email' : undefined} /></View>
       {wrong ? <>
         <View accessibilityRole="alert" accessible style={styles.alert}><Icon name="warning" size={Z.smallIcon} color={colors.redText} strokeWidth={1.8} />
-          <T variant="meta" color={colors.redText} style={styles.alertText}>That code isn’t right. Check the SMS and try again.</T></View>
+          <T variant="meta" color={colors.redText} style={styles.alertText}>{`That code isn’t right. Check the ${byEmail ? 'email' : 'SMS'} and try again.`}</T></View>
         <View style={{ marginTop: S.header }}><Button label="Send a new code" kind="secondary" size="small" onPress={resend} /></View>
       </> : <>
         {error ? <T variant="meta" color={colors.redText} accessibilityRole="alert" style={{ marginTop: S.input }}>{error}</T> : null}

@@ -13,6 +13,7 @@ import { boundedText, canStorePersonalData, isMinor } from "./lib/logic";
 import { erasePersonalActivity } from "./lib/privacy";
 import { userRows } from "./lib/content";
 import * as V from "./lib/validators";
+import { maskEmail } from "../src/data/email";
 
 const defaultPrefs = {
   practiceReminder: false,
@@ -35,6 +36,7 @@ export const me = query({
       id: user._id,
       displayName: profile.displayName ?? "",
       phoneMasked: user.phoneMasked ?? "",
+      ...(user.emailMasked ? { emailMasked: user.emailMasked } : {}),
       ageBand: profile.ageBand ?? null,
       roles: profile.roles ?? [],
       language: profile.language ?? "en",
@@ -106,7 +108,7 @@ export const updateProfile = mutation({
         language: undefined,
         reminderTime: undefined,
       });
-      await ctx.db.patch(user._id, { phoneMasked: undefined, staffRoles: [] });
+      await ctx.db.patch(user._id, { phoneMasked: undefined, emailMasked: undefined, staffRoles: [] });
       await erasePersonalActivity(ctx, user._id);
       return null;
     }
@@ -131,6 +133,10 @@ export const updateProfile = mutation({
       await ctx.db.patch(user._id, {
         phoneMasked: `${phone.startsWith("+91") ? "+91 " : "+ "}••••• ••${phone.slice(-3)}`,
       });
+    // Email, Google and Apple accounts: keep a masked email only, as with phones.
+    const email = identity?.email;
+    if (typeof email === "string" && email.includes("@"))
+      await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
     return null;
   },
 });
@@ -301,7 +307,7 @@ export const requestGuardianConsent = mutation({
     if (isMinor(profile.ageBand) && profile.ageBand !== ageBand) throw new ConvexError("Contact support to correct a minor age band.");
     if (profile.guardianConsent === "granted") throw new ConvexError("Guardian consent has already been verified.");
     await ctx.db.patch(profile._id, { ageBand, guardianConsent: "pending", displayName: undefined, roles: undefined, language: undefined, reminderTime: undefined });
-    await ctx.db.patch(user._id, { phoneMasked: undefined, staffRoles: [] });
+    await ctx.db.patch(user._id, { phoneMasked: undefined, emailMasked: undefined, staffRoles: [] });
     await erasePersonalActivity(ctx, user._id);
     await ctx.db.insert("guardianConsentRequests", { userId: user._id, ageBand, guardianPhone: phone, status: "pending" });
     return null;

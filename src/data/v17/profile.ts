@@ -66,7 +66,7 @@ export function useProfileIdentity(): ProfileIdentity | undefined {
     const ageBand: AgeBand | null = (signedIn ? profile?.ageBand : null) ?? (onboarding.ageBand ? profileAgeBand(onboarding.ageBand) : null);
     // A guest sees their own onboarding wording ("40–59"), not the account band it maps to.
     const label = (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label ?? ageBandLabel(ageBand);
-    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
+    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked || profile?.emailMasked || null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
   }, [session.status, signedIn, profile, onboarding, setName]);
 }
 /** Just the avatar letter for tab headers: '' when nobody has given a name yet (the header then draws a person glyph). */

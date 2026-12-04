@@ -15,7 +15,8 @@ import * as SecureStore from 'expo-secure-store';
 import { isLiveBackend } from '../backend';
 import { useClock } from '../clock';
 import { useAnswerYaksha, useMandala, useProfile, useSession, useTodayPractice, useTodayYaksha, useUpdateProfile } from '../hooks';
-import type { AgeBand, YakshaQuestion } from '../types';
+import type { AgeBand, AuthProvider, YakshaQuestion } from '../types';
+import { normaliseEmail } from '../email';
 
 // ───────────────────────────── Onboarding (device-local) ─────────────────────────────
 
@@ -95,23 +96,37 @@ export const MOCK_WRONG_CODE = '000000';
 export type VerifyResult = 'ok' | 'wrong' | 'merge';
 export type MergeChoice = 'account' | 'guest';
 export type SignInFlow = {
+  /** Phone OTP, kept for later (SMS needs a paid Clerk plan). */
   sendCode: (phone: string) => Promise<void>;
-  verifyCode: (code: string, phone: string) => Promise<VerifyResult>;
+  sendEmailCode: (email: string) => Promise<void>;
+  /** `identifier` is the phone or email the code went to. */
+  verifyCode: (code: string, identifier: string) => Promise<VerifyResult>;
+  withProvider: (provider: AuthProvider) => Promise<VerifyResult | 'cancelled'>;
 };
 export function useSignInFlow(): SignInFlow {
-  const { sendOtp, verifyOtp } = useSession();
+  const { sendOtp, sendEmailCode: sendEmail, verifyOtp, signInWithProvider } = useSession();
   const updateProfile = useUpdateProfile();
-  const sendCode = useCallback(async (phone: string) => { await sendOtp(`+91${tenDigits(phone)}`); }, [sendOtp]);
-  const verifyCode = useCallback(async (code: string, phone: string): Promise<VerifyResult> => {
-    if (!isLiveBackend && code === MOCK_WRONG_CODE) { await delay(); return 'wrong'; }
-    if (!(await verifyOtp(code))) return 'wrong';
+  /** After any successful sign-in: carry the onboarding name and age over, once. */
+  const afterSignIn = useCallback(async (identifier: string): Promise<VerifyResult> => {
     if (snapshot?.name || snapshot?.ageBand) {
       try { await updateProfile({ ...(snapshot.name ? { displayName: snapshot.name } : {}), ...(snapshot.ageBand ? { ageBand: profileAgeBand(snapshot.ageBand) } : {}) }); } catch { /* Profile sync is best effort. */ }
     }
     setters.setSeen(true);
-    return !isLiveBackend && phone.replace(/\D/g, '').endsWith('0') ? 'merge' : 'ok';
-  }, [verifyOtp, updateProfile]);
-  return useMemo(() => ({ sendCode, verifyCode }), [sendCode, verifyCode]);
+    // Mock: a phone ending in 0, or an email whose name ends in 0, already has lamps.
+    return !isLiveBackend && /0(@|$)/.test(identifier.replace(/\s/g, '')) ? 'merge' : 'ok';
+  }, [updateProfile]);
+  const sendCode = useCallback(async (phone: string) => { await sendOtp(`+91${tenDigits(phone)}`); }, [sendOtp]);
+  const sendEmailCode = useCallback(async (email: string) => { await sendEmail(normaliseEmail(email)); }, [sendEmail]);
+  const verifyCode = useCallback(async (code: string, identifier: string): Promise<VerifyResult> => {
+    if (!isLiveBackend && code === MOCK_WRONG_CODE) { await delay(); return 'wrong'; }
+    if (!(await verifyOtp(code))) return 'wrong';
+    return afterSignIn(identifier);
+  }, [verifyOtp, afterSignIn]);
+  const withProvider = useCallback(async (provider: AuthProvider) => {
+    if ((await signInWithProvider(provider)) === 'cancelled') return 'cancelled' as const;
+    return afterSignIn(provider);
+  }, [signInWithProvider, afterSignIn]);
+  return useMemo(() => ({ sendCode, sendEmailCode, verifyCode, withProvider }), [sendCode, sendEmailCode, verifyCode, withProvider]);
 }
 /** Both sides of the Merge screen. Mock values; the backend returns the real counts. */
 export type MergeOffer = { name?: string; account: { lamps: number; lastPractised: string }; guest: { lamps: number } };

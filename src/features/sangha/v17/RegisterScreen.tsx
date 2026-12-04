@@ -64,7 +64,7 @@ export function RegisterScreen({ id }: { id: string }) {
     <TitleBlock wide title={`Register for ${short}`} eyebrow={event ? `${mediumDate(event.startsAt)} · ${event.place}` : undefined} />
     <View style={styles.form}>
       <Field label="Your name"><Input value={name} onChangeText={setName} placeholder="Your name" autoComplete="name" textContentType="name" autoCapitalize="words" accessibilityLabel="Your name" /></Field>
-      <Field label="Mobile"><Input state="locked" value={profile?.phoneMasked ?? '[Verified number]'} accessibilityLabel="Mobile, verified"
+      <Field label="Mobile"><Input state="locked" value={profile?.phoneMasked || '[Verified number]'} accessibilityLabel="Mobile, verified"
         right={<View style={styles.verified}><Icon name="check" size={Z.smallIcon} color={accent} strokeWidth={2.6} /><T variant="meta" color={accent} style={{ fontFamily: fonts.uiSemibold }}>Verified</T></View>} /></Field>
       <Field label="How many people, including you and any children?"><Stepper value={party} onChange={changeParty} min={Math.max(1, ages.length + 1)} max={MAX_PEOPLE} /></Field>
       <Field label="Any children under 12 coming?">

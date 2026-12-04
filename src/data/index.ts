@@ -3,6 +3,7 @@ export * from './types';
 export { photos, brand } from './assets';
 
 export { isLiveBackend } from './backend';
+export { looksLikeEmail, maskEmail } from './email';
 
 export { gunaResultFromAnswers } from './v14';
 
