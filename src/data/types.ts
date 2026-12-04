@@ -21,6 +21,7 @@ export const isMinor = (b: AgeBand) => b === 'under13' || b === '13-17';
 export type Role = 'sadhaka' | 'student' | 'parent' | 'volunteer' | 'donor';
 export type Language = 'en' | 'te' | 'hi';
 
+export type AuthProvider = 'google' | 'apple';
 export type SessionStatus = 'loading' | 'signedOut' | 'guest' | 'signedIn';
 
 /** Authentication and consent are separate permissions in both backends. */
@@ -28,8 +29,14 @@ export type Session = {
   status: SessionStatus;
   isSignedIn: boolean;
   canUsePersonalFeatures: boolean;
+  /** Phone OTP. Kept for later: SMS needs a paid Clerk plan, so the sheet does not offer it yet. */
   sendOtp: (phone: string) => Promise<void>;
+  /** Sends a 6-digit code by email; `verifyOtp` checks it. */
+  sendEmailCode: (email: string) => Promise<void>;
+  /** Checks the code from whichever of `sendOtp` / `sendEmailCode` ran last. */
   verifyOtp: (code: string) => Promise<boolean>;
+  /** Google or Apple in a browser sheet. `cancelled` when the person closes it. */
+  signInWithProvider: (provider: AuthProvider) => Promise<'complete' | 'cancelled'>;
   continueAsGuest: () => void;
   signOut: () => Promise<void>;
 };
@@ -37,7 +44,9 @@ export type Session = {
 export type Profile = {
   id: Id;
   displayName: string;
-  phoneMasked: string; // "+91 ••••• ••210"
+  phoneMasked: string; // "+91 ••••• ••210"; empty for email, Google and Apple accounts
+  /** "ra••••@gmail.com" when the account signed in with email, Google or Apple. */
+  emailMasked?: string;
   ageBand: AgeBand | null;
   roles: Role[];
   language: Language;

@@ -93,6 +93,7 @@ export const profileResult = v.object({
   id: v.string(),
   displayName: v.string(),
   phoneMasked: v.string(),
+  emailMasked: v.optional(v.string()),
   ageBand: v.union(ageBand, v.null()),
   roles: v.array(role),
   language,

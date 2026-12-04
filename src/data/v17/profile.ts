@@ -69,7 +69,7 @@ export function useProfileIdentity(): ProfileIdentity | undefined {
     // PRO-02: the band chosen on this phone (onboarding or Edit Profile) keeps its own wording when it matches the account.
     const chosen = onboarding.ageBand && (!signedIn || !profile?.ageBand || profileAgeBand(onboarding.ageBand) === profile.ageBand) ? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label : undefined;
     const label = chosen ?? (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ageBandLabel(ageBand);
-    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
+    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked || profile?.emailMasked || null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
   }, [session.status, signedIn, profile, onboarding, setName]);
 }
 /** Just the avatar letter for tab headers: '' when nobody has given a name yet (the header then draws a person glyph). */

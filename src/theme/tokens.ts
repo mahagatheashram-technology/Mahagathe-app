@@ -313,6 +313,8 @@ export const v17Wisdom = {
   textPad: 24, readingLine: 1.72, quoteRow: 18, bullet: 20, shareMinHeight: 44,
 } as const;
 /** Area A (first open, sign-in, Home, share, About, Lineage): sizes that belong to one screen family. */
+/** Third-party marks keep their owners' colours (Google brand guidelines); never use these elsewhere. */
+export const v17ThirdParty = { googleBlue: '#4285F4', googleGreen: '#34A853', googleYellow: '#FBBC05', googleRed: '#EA4335', markSize: 20 } as const;
 export const v17Area = {
   dimOpacity: .5, riddleTimeout: 6000, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
   codeBox: 56, codeText: 24, mergeRadio: 26, homeRing: 84, loadingFeature: 180, loadingMeta: 12, loadingQuote: 22, loadingTitle: 24,
