@@ -17,6 +17,7 @@ export default defineSchema({
     clerkId: v.string(),
     tokenIdentifier: v.string(),
     phoneMasked: v.optional(v.string()),
+    emailMasked: v.optional(v.string()),
     staffRoles: v.array(V.staffRole),
     createdAt: v.number(),
   })

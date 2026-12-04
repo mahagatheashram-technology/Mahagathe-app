@@ -21,6 +21,7 @@ import { groupVakyams, gunaResultFromAnswers } from './v14';
 import { useGuestYakshaAnswers, saveGuestYakshaAnswer } from './yakshaDeviceStore';
 import { clearMockUserData, getMockSessionGeneration, delay, getState, setState, useMockState } from './mockStore';
 import type {
+  AuthProvider,
   AgeBand,
   DonationResult,
   Episode,
@@ -43,6 +44,7 @@ import { isMinor, THEME_LABELS } from './types';
 import { semanticScore } from './search';
 import { canUsePersonalFeatures } from './session';
 import { phoneWithCountryCode } from './phone';
+import { maskEmail, normaliseEmail } from './email';
 import { istDay, useClock } from './clock';
 import { Linking } from 'react-native';
 export { useLocalSeriesNotification as useSeriesNotification } from './seriesNotification';
@@ -68,39 +70,51 @@ export function useSession(): Session {
   const profile = useMockState(s => s.profile);
   const sendOtp = useCallback(async (phone: string) => {
     await delay();
-    setState(() => ({ pendingPhone: phoneWithCountryCode(phone) }));
+    setState(() => ({ pendingIdentifier: phoneWithCountryCode(phone) }));
+  }, []);
+  const sendEmailCode = useCallback(async (email: string) => {
+    await delay();
+    setState(() => ({ pendingIdentifier: normaliseEmail(email) }));
   }, []);
   const verifyOtp = useCallback(async (code: string) => {
-    const generation = getMockSessionGeneration();
-    await delay();
     if (!/^\d{6}$/.test(code)) return false;
-    const phone = getState().pendingPhone ?? '+910000000210';
-    const last3 = phone.slice(-3);
-    const savedV14 = await readMockV14(phone);
-    if (generation !== getMockSessionGeneration()) return false;
-    setState((s) => ({
-      ...savedV14, accountStorageKey: mockAccountKey(phone),
-      session: 'signedIn',
-      profile: s.profile ?? {
-        id: 'me',
-        displayName: '',
-        phoneMasked: `+91 ••••• ••${last3}`,
-        ageBand: null,
-        roles: [],
-        language: 'en',
-        reminderTime: '06:00',
-        guardianConsent: 'notRequired',
-        enrolled: false,
-      },
-    }));
-    return true;
+    return signInMock(getState().pendingIdentifier ?? '+910000000210');
+  }, []);
+  const signInWithProvider = useCallback(async (provider: AuthProvider) => {
+    // Mock: the browser sheet always succeeds as a fixed account per provider.
+    return (await signInMock(`${provider}.guest@example.com`)) ? 'complete' as const : 'cancelled' as const;
   }, []);
   const continueAsGuest = useCallback(() => setState(() => ({ session: 'guest' })), []);
   const signOut = useCallback(async () => {
     await delay(150);
     clearMockUserData();
   }, []);
-  return { status, isSignedIn: status === 'signedIn', canUsePersonalFeatures: canUsePersonalFeatures(status, profile), sendOtp, verifyOtp, continueAsGuest, signOut };
+  return { status, isSignedIn: status === 'signedIn', canUsePersonalFeatures: canUsePersonalFeatures(status, profile), sendOtp, sendEmailCode, verifyOtp, signInWithProvider, continueAsGuest, signOut };
+}
+/** One mock account per phone number or email; its lamps and answers persist on this device. */
+async function signInMock(identifier: string): Promise<boolean> {
+  const generation = getMockSessionGeneration();
+  await delay();
+  const savedV14 = await readMockV14(identifier);
+  if (generation !== getMockSessionGeneration()) return false;
+  const email = identifier.includes('@');
+  setState((s) => ({
+    ...savedV14, accountStorageKey: mockAccountKey(identifier),
+    session: 'signedIn',
+    profile: s.profile ?? {
+      id: 'me',
+      displayName: '',
+      phoneMasked: email ? '' : `+91 ••••• ••${identifier.slice(-3)}`,
+      ...(email ? { emailMasked: maskEmail(identifier) } : {}),
+      ageBand: null,
+      roles: [],
+      language: 'en',
+      reminderTime: '06:00',
+      guardianConsent: 'notRequired',
+      enrolled: false,
+    },
+  }));
+  return true;
 }
 
 // ───────────────────────────── Profile ─────────────────────────────

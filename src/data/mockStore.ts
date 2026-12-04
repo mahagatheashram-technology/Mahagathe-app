@@ -17,7 +17,7 @@ export type MockState = {
   seriesAccess: string[];
   yakshaAnswers: Record<string, YakshaState>;
   session: SessionStatus;
-  pendingPhone: string | null;
+  pendingIdentifier: string | null;
   profile: Profile | null;
   prefs: NotificationPrefs;
   registeredEventIds: string[];
@@ -54,7 +54,7 @@ const initialMandala: Mandala = {
 let state: MockState = {
   accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {},
   session: 'signedOut',
-  pendingPhone: null,
+  pendingIdentifier: null,
   profile: null,
   prefs: { practiceReminder: true, dailyVakyam: false, registeredEvents: true },
   registeredEventIds: fx.events.filter((e) => e.registered).map((e) => e.id),
@@ -98,7 +98,7 @@ export const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 /** Clear account-scoped state; anonymous group totals are deliberately retained. */
 export function clearMockUserData() {
   sessionGeneration++;
-  setState(() => ({ accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {}, session: 'signedOut', pendingPhone: null, profile: null,
+  setState(() => ({ accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {}, session: 'signedOut', pendingIdentifier: null, profile: null,
     prefs: { practiceReminder: false, dailyVakyam: false, registeredEvents: true },
     registeredEventIds: [], mandala: null, mandalaCompletionDays: [], lastCountedSittingDay: null, savedVakyamIds: [], savedItems: [], gunaProgress: {}, readingPositions: {},
     lastEpisodeId: null, donations: [],

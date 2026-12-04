@@ -64,7 +64,7 @@ export function EnrolScreen({ programmeId }: { programmeId: string }) {
     </> : <>
       <TitleBlock wide title={`Enrol ${child}`} sub="Step 2 of 2 · how we reach you" />
       <View style={styles.form}>
-        <Field label="Your mobile"><Input state="locked" value={profile?.phoneMasked ?? '[Verified number]'} accessibilityLabel="Your mobile, verified"
+        <Field label="Your mobile"><Input state="locked" value={profile?.phoneMasked || '[Verified number]'} accessibilityLabel="Your mobile, verified"
           right={<View style={styles.verified}><Icon name="check" size={Z.smallIcon} color={accent} strokeWidth={2.6} /><T variant="meta" color={accent} style={{ fontFamily: fonts.uiSemibold }}>Verified</T></View>} /></Field>
         <Field label="Email" optional="Optional, for term letters"><Input value={draft.email} onChangeText={t => setDraft({ email: t })} placeholder="Email address" keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel="Email, optional" /></Field>
         <Field label={`Anything the teachers should know about ${child}?`} optional="Optional"><Input multiline value={draft.notes} onChangeText={t => setDraft({ notes: t })} placeholder="Allergies, health, anything that helps" accessibilityLabel="Anything the teachers should know, optional" /></Field>
