@@ -37,8 +37,8 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Gunometer | Share image line per guṇa | ✅ (same as our drafts, now approved) | S16.01–03 | share card |
 | Gunometer | Suggestions after the result | ❌ pending (G-MAP) | S10.09 | our drafts removed; dashed Slot |
 | Gunometer | Offer screen | ✅ title + intro | S08.01–02 | Gunometer intro, Wisdom/Profile rows |
-| Sangha | Upcoming events | ❌ none delivered; decision: show only real events, no registration | S42.04, S-EVENT, S-REG | ⏸ sample events + registration still in app |
-| Sangha | Weekly classes | ⏸ removed by decision (S-EVENT) | S11.13, S49.07 | "Saturdays at 4 PM" text removed; class rows/flows still there |
+| Sangha | Upcoming events | ❌ none delivered; decision: show only real events, no registration | S42.04, S-EVENT, S-REG | ✅ samples hidden, section hidden when empty, info-only event page with Share |
+| Sangha | Weekly classes | ✅ removed by decision (S-EVENT) | S11.13, S49.07 | class rows, RSVP and reminder removed |
 | Sangha | Ashram city | ❌ | — | slot stays |
 | Sangha | Event photos | ❌ | — | — |
 | Sangha | Yuva Chetana | ✅ what it is + what we do; photo pending | S49.03–05 | programme page |
@@ -48,7 +48,7 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Sangha | Sangha intro | ✅ | S42.02 | Sangha tab |
 | Seva | Adhyaya / Āyuri / Bhaṇḍāra / Samṛddhi | 🟡 names, taglines, introduction, "our contribution", Donate CTA. Team names, verified impact, original photos pending | NEW-04…07 | `fixtures.vibhagas` (`about`, `contribution`), seva sheet |
 | Give | UPI ID and payee name | ❌ | S56.02 pending | — |
-| Give | 80G receipts | ❌ | S54.09, S60.04 pending | — |
+| Give | 80G receipts | ❌ | S54.09, S60.04 pending | all 80G display hidden until confirmed |
 | Give | Causes | ✅ confirmed (same five) | S54.04 | unchanged |
 | Give | Suggested amounts | ✅ **removed** (S54.07, GIVE) | — | `donationPresets: []`, amount field only |
 | Give | Monthly giving at launch | 🟡 "One-time / Monthly donation" approved; mandate/provider pending (GIVE-AUTO) | S54.03 | Give screen labels |
@@ -73,7 +73,7 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Store | Listing text / icon / screenshots | ❌ | — | — |
 | Decisions | D-23 Mandala rules | ✅ decided: 40 consecutive days, repeats add nothing, miss a day → restart Day 1 (cutoff/early end still open) | 06 | ✅ built: `mandalaRule` in `convex/lib/logic.ts`, tests for restart and completion |
 | Decisions | D7 Vākyam lights a lamp? | ✅ decided: **no** | 06, S37.04–07 | separate silent Mananam timer `/mananam/[id]` of the Vākyam's minutes; records no lamp |
-| Decisions | D8 guests practise / Gunometer | 🟡 guest practice still pending; **Gunometer needs sign-in** (D8-G) | 06 | ⏸ gate not built |
+| Decisions | D8 guests practise / Gunometer | 🟡 guest practice still pending; **Gunometer needs sign-in** (D8-G) | 06, S08.03–05 | ✅ gate built |
 | Decisions | 24 or 25 questions | ❌ still open | G-COUNT | — |
 
 ## Alpha (owner, 12 Dec 2026)
@@ -93,3 +93,7 @@ name, 80G status, receipt method; Mahamuni's introduction, title line, portrait 
 details, official links, share-link domain; privacy policy, terms, guardian consent wording, account-deletion wording; store
 listing; descriptions for Rāmāyaṇa, Pāśupata Śaivism, Indian Knowledge Systems; reviewer name and date for every Vākyam;
 Sanskrit/verse check for all riddles and episodes; file 05.
+
+## Round three (12 Dec): flows as delivered
+Programme pages = intro, what we do, Register → common form (NEW-03, PRG); enrolment/fee/schedule screens removed (S51–53).
+"Apply to Join the Community" → NEW-01 form (S-COM, confirmed). Event registration and RSVP removed (S-REG).
