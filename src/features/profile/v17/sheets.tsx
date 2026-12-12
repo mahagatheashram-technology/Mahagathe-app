@@ -90,7 +90,7 @@ function DeleteBody({ gift, onConfirm, onClose }: { gift: number | null; onConfi
   return <>
     <T variant="body" color={colors.meta}>This can’t be undone.</T>
     {group('Deleted', DELETED)}
-    {gift != null ? group('Stopped', [`Your monthly gift of ${formatRupees(gift)}`]) : null}
+    {gift != null ? group('Stopped', [`Your monthly donation of ${formatRupees(gift)}`]) : null}
     {group('Kept', ['Gift receipts, for as long as tax law requires'])}
     {failed ? <T variant="meta" color={colors.redText} accessibilityLiveRegion="polite">We could not delete your account. Please try again.</T> : null}
     <BottomActions style={styles.noSide}>

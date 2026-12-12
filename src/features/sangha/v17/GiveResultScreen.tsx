@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { dayMonth, formatRupees, fullDate, ordinal, timeOfDay } from './format';
 import { CloseCircle, DoneHead, Foot, Note } from './parts';
+import { saveReceipts } from './receiptFile';
 
 /** After UPI: "Thank you" with the receipt, or "The payment didn't go through". */
 export function GiveResultScreen() {
@@ -45,14 +46,14 @@ function Thanks({ outcome }: { outcome: GiveOutcome }) {
     <T variant="body" style={styles.centre}>Swastham Shantam Sampoornam.</T>
   </View>;
   return <Screen place="sangha" footer={<Foot>
-    <Button icon="receipt" kind="secondary" label="Download receipt (PDF)" onPress={async () => { const r = await download(outcome.id); setMessage(r.ok ? '' : 'Receipt download isn’t connected yet.'); }} />
+    <Button icon="receipt" kind="secondary" label="Download receipt" onPress={async () => { const r = await download(outcome.id); setMessage(r.ok && await saveReceipts(r.receipts) ? '' : 'We could not download the receipt. Please try again.'); }} />
     {message ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.centre}>{message}</T> : null}
     <Button kind="tertiary" label="Done" onPress={leave} />
   </Foot>}>
     <FocusHeader left="none" right={<CloseCircle onPress={leave} />} />
     <DoneHead title="Thank you, Bandhu, for your participation in Seva." sub={sub} />
     <Card style={styles.receipt}>
-      <View style={styles.receiptHead}><T variant="section">Receipt</T><T variant="meta">Also sent by SMS</T></View>
+      <View style={styles.receiptHead}><T variant="section">Receipt</T></View>
       {rows.map(([k, v]) => <View key={k} style={[styles.kv, { borderTopColor: colors.hairline }]}>
         <T variant="meta" style={{ fontSize: Z.smallText }}>{k}</T>
         {v === null ? <Slot label="UPI reference" /> : <T variant="item" style={{ fontSize: Z.smallText, textAlign: 'right', flexShrink: 1 }}>{v}</T>}

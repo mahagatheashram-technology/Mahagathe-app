@@ -99,7 +99,7 @@ export default function ProfileScreen() {
 
       <Group style={styles.next}>
         <ListRow icon="save" title="Saved" meta={savedMeta} onPress={() => go('/saved')} />
-        {guest ? <ListRow icon="gift" title="Give dāna" onPress={() => go('/give')} /> : <ListRow icon="receipt" title="Receipts" onPress={() => go('/receipts')} />}
+        {guest ? <ListRow icon="gift" title="Give dāna" onPress={() => go('/give')} /> : <ListRow icon="receipt" title="Donation receipts" onPress={() => go('/receipts')} />}
         <ListRow icon="info" title="About Mahagathe" onPress={() => go('/about')} />
         {guest ? <ListRow icon="moon" title="Appearance" right={<T variant="meta">{appearanceLabel(appearance)}</T>} onPress={() => setSheet('appearance')} accessibilityLabel={`Appearance, ${appearanceLabel(appearance)}`} /> : null}
         {guest ? <ListRow icon="users" title="Your age band" right={<T variant="meta">{identity.ageBandLabel ?? 'Not set'}</T>} /> : null}

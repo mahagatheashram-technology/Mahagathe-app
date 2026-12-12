@@ -300,7 +300,16 @@ export function useReceipts() {
     }
     return [...map].map(([label, items]) => ({ label, items, total: items.reduce((n, r) => n + r.amount, 0) }));
   }, [s.receipts]);
-  /** Mock has no PDF service yet: resolves `{ ok: false }` so the screen can say so. Real: a signed download URL. */
-  const download = useCallback(async (_id?: string): Promise<{ ok: boolean }> => { await pause(250); return { ok: false }; }, []);
+  /**
+   * Mock: returns the receipt rows so the screen can save a sample receipt file (one receipt, or a whole
+   * financial year when no id is given). Real: a verified receipt from the payment provider (S57.04: only after
+   * verified payment and receipt creation).
+   */
+  const download = useCallback(async (id?: string): Promise<{ ok: boolean; receipts: Receipt[] }> => {
+    await pause(250);
+    const all = [...getState().receipts].sort((a, b) => b.date.localeCompare(a.date));
+    const picked = id ? all.filter(r => r.id === id) : all;
+    return { ok: picked.length > 0, receipts: picked };
+  }, []);
   return { receipts: s.receipts, groups, download };
 }

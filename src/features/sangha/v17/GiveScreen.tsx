@@ -58,7 +58,7 @@ export function GiveScreen() {
   };
   const start = () => { if (!ready) return; if (repeat && !gate()) return; setSheet(true); };
 
-  return <Screen place="sangha" footer={<Foot note="Paid securely through your UPI app. Receipt by SMS.">
+  return <Screen place="sangha" footer={<Foot note="Paid securely through your UPI app.">
     <Button label={label} disabled={!ready} onPress={start} />
     <Button kind="tertiary" tone="dim" icon="globe" label="Giving from outside India" onPress={() => setAbroad(true)} />
   </Foot>}>
