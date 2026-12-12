@@ -141,6 +141,7 @@ export const vibhagas = query({
       photo: V.photo,
       vibhaga: v.string(),
       about: v.string(),
+      contribution: v.optional(v.string()),
     }),
   ),
   handler: async (ctx) => {
@@ -158,6 +159,7 @@ export const vibhagas = query({
         photo: row.photo,
         vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]",
         about: row.about,
+        ...(row.contribution === undefined ? {} : { contribution: row.contribution }),
       }));
   },
 });
@@ -173,7 +175,7 @@ export const pathways = query({
     return rows
       .filter((row) => isPublished(row))
       .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
-      .map((row) => ({ id: row.slug, name: row.name, about: row.about, titleDev: row.titleDev ?? "[Title, as approved]", tagline: row.tagline ?? "[Tagline, as approved]", featured: row.featured ?? false, ageRange: row.ageRange }));
+      .map((row) => ({ id: row.slug, name: row.name, about: row.about, titleDev: row.titleDev ?? "[Title, as approved]", tagline: row.tagline ?? "[Tagline, as approved]", featured: row.featured ?? false, ageRange: row.ageRange, ...(row.whatWeDo === undefined ? {} : { whatWeDo: row.whatWeDo }), ...(row.parentNote === undefined ? {} : { parentNote: row.parentNote }) }));
   },
 });
 export const parampara = query({
@@ -298,17 +300,17 @@ export const eventRegistrations = query({
 
 export const vibhaga = query({
   args: { id: v.string() },
-  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: V.photo, about: v.string(), vibhaga: v.string() }), v.null()),
+  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: V.photo, about: v.string(), vibhaga: v.string(), contribution: v.optional(v.string()) }), v.null()),
   handler: async (ctx, { id }) => {
     const row = await publishedBySlug(ctx, "vibhagas", id);
-    return row ? { id: row.slug, name: row.name, tagline: row.tagline, photo: row.photo, about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]" } : null;
+    return row ? { id: row.slug, name: row.name, tagline: row.tagline, photo: row.photo, about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]", ...(row.contribution === undefined ? {} : { contribution: row.contribution }) } : null;
   },
 });
 export const pathway = query({
   args: { id: v.string() }, returns: v.union(V.programResult, v.null()),
   handler: async (ctx, { id }) => {
     const row = await publishedBySlug(ctx, "pathways", id);
-    return row ? { id: row.slug, name: row.name, about: row.about, titleDev: row.titleDev ?? "[Title, as approved]", tagline: row.tagline ?? "[Tagline, as approved]", featured: row.featured ?? false, ageRange: row.ageRange } : null;
+    return row ? { id: row.slug, name: row.name, about: row.about, titleDev: row.titleDev ?? "[Title, as approved]", tagline: row.tagline ?? "[Tagline, as approved]", featured: row.featured ?? false, ageRange: row.ageRange, ...(row.whatWeDo === undefined ? {} : { whatWeDo: row.whatWeDo }), ...(row.parentNote === undefined ? {} : { parentNote: row.parentNote }) } : null;
   },
 });
 export const contactInfo = query({

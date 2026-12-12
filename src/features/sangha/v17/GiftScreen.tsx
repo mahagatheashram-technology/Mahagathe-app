@@ -32,7 +32,8 @@ export function GiftScreen() {
   const next = dayMonth(gift.nextDate);
   const cause = options?.purposes.find(c => c.id === gift.causeId);
   const causeLine = cause ? `${cause.name}, ${cause.tagline.charAt(0).toLowerCase()}${cause.tagline.slice(1)}` : gift.causeName;
-  const picked = choice === 'other' ? Number(other) || 0 : Number(choice) || 0;
+  const noPresets = (options?.presets ?? []).length === 0;
+  const picked = choice === 'other' || noPresets ? Number(other) || 0 : Number(choice) || 0;
   const amounts = [...(options?.presets ?? []).slice(0, 3).map(n => ({ value: String(n), label: formatRupees(n) })), { value: 'other', label: 'Other' }];
   return <Screen place="none" footer={<Foot note="Stops future gifts and cancels the AutoPay. Past receipts stay here.">
     <Button kind="tertiary" tone="red" label="Stop the monthly gift" onPress={() => setSheet('stop')} />
@@ -61,10 +62,10 @@ export function GiftScreen() {
     </> : null}
     <View style={styles.end} />
 
-    <Sheet visible={sheet === 'amount'} onClose={() => setSheet(null)} title="Change the amount">
-      <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />
-      {choice === 'other' ? <Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /> : null}
-      <Button label={picked >= 1 ? `Save ${formatRupees(picked)} a month` : 'Choose an amount'} disabled={picked < 1 || busy} onPress={() => run(() => change({ amount: picked }))} />
+    <Sheet visible={sheet === 'amount'} onClose={() => setSheet(null)} title="Enter your contribution amount">
+      {noPresets ? null : <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />}
+      {choice === 'other' || noPresets ? <Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /> : null}
+      <Button label={picked >= 1 ? `Save ${formatRupees(picked)} a month` : 'Enter your contribution amount'} disabled={picked < 1 || busy} onPress={() => run(() => change({ amount: picked }))} />
     </Sheet>
     <Sheet visible={sheet === 'cause'} onClose={() => setSheet(null)} title="Where should it go?">
       {(options?.purposes ?? []).map(c => { const on = c.id === gift.causeId; return <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${c.name}, ${c.tagline}`}

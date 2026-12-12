@@ -5,22 +5,21 @@ import { getUser, requireConsentedUser } from './lib/auth';
 import { observeClock } from './lib/time';
 import { dayKey } from './lib/logic';
 import * as V from './lib/v14Validators';
-import { gunaResultFromAnswers } from '../src/data/v14';
+import { gunaResultFromAnswers, riddleForDay } from '../src/data/v14';
+import { CONTENT_DAY_ONE } from '../src/data/fixtures';
 
 async function questionOfDay(ctx: Pick<QueryCtx, 'db'>) {
   const day = dayKey(await observeClock(ctx));
   const rows = await ctx.db.query('yakshaQuestions').withIndex('by_approved', q => q.eq('approved', true)).collect();
-  rows.sort((a, b) => a.slug.localeCompare(b.slug));
-  // Explicit seed demo only; other unapproved questions never enter the daily set.
-  const demo = rows.length ? null : await ctx.db.query('yakshaQuestions').withIndex('by_slug', q => q.eq('slug', 'yaksha-wind')).unique();
-  return { day, item: rows[Number(day.replaceAll('-', '')) % rows.length] ?? (demo?.demo ? demo : null) };
+  // The delivered Day 1…N cycle (same rule as the mock). Unapproved questions never enter the daily set.
+  return { day, item: riddleForDay(rows.map(row => ({ ...row, id: row.slug })), CONTENT_DAY_ONE, day) ?? null };
 }
 export const todayYaksha = query({ args: {}, returns: v.union(v.object({ question: V.yakshaQuestion, state: V.yakshaState }), v.null()), handler: async ctx => {
   const { day, item } = await questionOfDay(ctx); if (!item) return null;
   const user = await getUser(ctx);
   const saved = user ? await ctx.db.query('yakshaAnswers').withIndex('by_user_day', q => q.eq('userId', user._id).eq('dayKey', day)).unique() : null;
   const state = saved?.questionId === item.slug ? { questionId: saved.questionId, choice: saved.choice, revealed: saved.revealed, correct: saved.correct } : { questionId: item.slug, choice: null, revealed: false, correct: null };
-  return { question: { id: item.slug, dayKey: day, question: item.question, answer: item.answer, distractors: item.distractors, reference: item.reference, meaning: item.meaning, approved: item.approved }, state };
+  return { question: { id: item.slug, dayKey: day, question: item.question, answer: item.answer, distractors: item.distractors, reference: item.reference, meaning: item.meaning, approved: item.approved, options: item.options, dayNumber: item.dayNumber, sanskrit: item.sanskrit, reflection: item.reflection, reviewStatus: item.reviewStatus }, state };
 } });
 export const answerYaksha = mutation({ args: { choice: v.union(v.string(), v.null()) }, returns: v.null(), handler: async (ctx, { choice }) => {
   const user = await requireConsentedUser(ctx); const { day, item } = await questionOfDay(ctx);

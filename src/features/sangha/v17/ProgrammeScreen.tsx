@@ -27,24 +27,22 @@ function MemberProgramme({ programme, back }: { programme: Programme; back: () =
   const next = useCalendarItems(1).find(i => i.programmeId === programme.id) ?? null;
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
-  const isYuva = programme.id === 'yuva';
-  const change = async (join: boolean) => { if (join && !gate()) return; setBusy(true); try { await (join ? membership.join() : membership.leave()); } finally { setBusy(false); } };
+    const change = async (join: boolean) => { if (join && !gate()) return; setBusy(true); try { await (join ? membership.join() : membership.leave()); } finally { setBusy(false); } };
   const d = next ? istDate(next.startsAt) : null;
   return <Screen place="sangha" footer={<Foot>
     {membership.member ? <>
       <Note icon="check" centered>{`You’re a member. We tell you about every class.`}</Note>
       <Button kind="tertiary" tone="dim" label={`Leave ${programme.name}`} disabled={busy} onPress={() => change(false)} />
-    </> : <Button label={busy ? 'Joining…' : `Join ${programme.name}`} disabled={busy} onPress={() => change(true)} />}
+    </> : <Button label={busy ? 'Joining…' : 'Register'} disabled={busy} onPress={() => change(true)} />}
   </Foot>}>
     <DetailHeader backLabel="Sangha" onBack={back} />
     <ImageSlot place="sangha" icon="group" ratio={Z.imageWide} caption={`Photo · ${programme.name} class`} style={styles.cover} />
     <TitleBlock wide mark={programme.titleDev} title={programme.name} sub={<View style={styles.intro}>
       <T variant="body" color={colors.meta}>{programme.ageRange ? `For ages ${programme.ageRange}` : programme.tagline}</T>
-      <Slot label={`two or three sentences on what ${programme.name} is, approved by the team`} />
+      <About programme={programme} />
     </View>} />
     <View style={styles.facts}><CardRows>
-      <Fact icon="pin" title="Where" parts={isYuva ? ['Mahagathe Ashram, ', { slot: 'city' }, '. Every Saturday at 4 PM.'] : [{ slot: 'where and when' }]} />
-      <Fact icon="info" title="What to expect" parts={[{ slot: 'what happens in a class' }]} />
+      <Fact icon="pin" title="Where" parts={['Mahagathe Ashram, ', { slot: 'city' }]} />
       <Fact icon="rupee" title="Cost" parts={[{ slot: 'free or fee' }]} />
       <Fact icon="users" title="Who leads it" parts={[{ slot: 'names or roles of the guides' }]} />
     </CardRows></View>
@@ -67,13 +65,13 @@ function MemberProgramme({ programme, back }: { programme: Programme; back: () =
 function EnrolProgramme({ programme, back }: { programme: Programme; back: () => void }) {
   const router = useRouter();
   const { enrolment } = useEnrolment(programme.id);
-  return <Screen place="sangha" edgeToEdgeTop footer={<Foot note="For parents and guardians.">
+  return <Screen place="sangha" edgeToEdgeTop footer={<Foot note={programme.parentNote ?? 'For parents and guardians.'}>
     {enrolment
       ? <Button label={`See ${enrolment.childName}’s enrolment`} onPress={() => router.push({ pathname: '/enrol/[programme]/done', params: { programme: programme.id } })} />
-      : <Button label="Enrol your child" onPress={() => router.push({ pathname: '/enrol/[programme]', params: { programme: programme.id } })} />}
+      : <Button label="Register" onPress={() => router.push({ pathname: '/enrol/[programme]', params: { programme: programme.id } })} />}
   </Foot>}>
     <HeroHeader source={programme.heroPhoto ? photos[programme.heroPhoto] : undefined} slot={{ caption: `Photo · ${programme.name}`, icon: 'group' }} backLabel="Sangha" onBack={back} accessibilityLabel={programme.name} />
-    <TitleBlock mark={programme.titleDev} hero wide title={programme.name} sub={<Slot label={`what children do in ${programme.name}, approved by the team`} style={styles.slot} />} />
+    <TitleBlock mark={programme.titleDev} hero wide title={programme.name} sub={<View style={styles.intro}><About programme={programme} /></View>} />
     <View style={styles.facts}><CardRows>
       <Fact icon="child" title="Ages" parts={[{ slot: 'age range' }]} />
       <Fact icon="calendar" title="When" parts={[{ slot: 'day and time, term dates' }]} />
@@ -83,6 +81,17 @@ function EnrolProgramme({ programme, back }: { programme: Programme; back: () =>
     </CardRows></View>
     <View style={styles.end} />
   </Screen>;
+}
+
+/** "What is it?" and "What we do" (approved), or a placeholder until the programme page is delivered. */
+function About({ programme }: { programme: Programme }) {
+  const { colors } = useTheme();
+  const ready = programme.about && !programme.about.startsWith('[');
+  if (!ready) return <Slot label={`what ${programme.name} is, approved by the team`} />;
+  return <>
+    <T variant="item">What is it?</T><T variant="body" color={colors.meta}>{programme.about}</T>
+    {programme.whatWeDo ? <><T variant="item">What we do</T><T variant="body" color={colors.meta}>{programme.whatWeDo}</T></> : null}
+  </>;
 }
 
 function Pressable2(props: PressableProps) { return <Pressable accessibilityRole="button" accessibilityLabel="You’re going. Open details" {...props} />; }

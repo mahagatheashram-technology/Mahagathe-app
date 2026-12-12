@@ -87,6 +87,10 @@ export async function toVakyam(
     attribution: item.attribution,
     source: { title: source.book, detail: source.detail },
     date: item.publishDate,
+    ...(item.day === undefined ? {} : { day: item.day }),
+    ...(item.helpTopic === undefined ? {} : { helpTopic: item.helpTopic }),
+    ...(item.practiceMinutes === undefined ? {} : { practiceMinutes: item.practiceMinutes }),
+    ...(item.reviewStatus === undefined ? {} : { reviewStatus: item.reviewStatus }),
   };
 }
 

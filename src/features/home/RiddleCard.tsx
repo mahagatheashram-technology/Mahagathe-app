@@ -18,7 +18,7 @@ export function RiddleCard({ riddle, onAnswer, loading = false }: { riddle: Ridd
   if (riddle === null) return null; // No approved riddle today: the row simply isn't there.
   const choices = riddle.choices.map(c => ({ value: c, label: c }));
   return <Card style={styles.card}>
-    <T variant="eyebrow">Today’s riddle from the Mahabharata</T>
+    <T variant="eyebrow">Today’s riddle from the Mahābhārata</T>
     {!riddle.revealed ? <>
       <T variant="section" style={styles.question}>{riddle.question}</T>
       <ChoiceGrid choices={choices} columns={2} onChange={choice => onAnswer(choice)} />

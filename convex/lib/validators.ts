@@ -113,6 +113,14 @@ export const sourceFields = {
     v.literal("other"),
   ),
 };
+/** Delivered Guru Vākyam fields (content bank 02). Optional so older rows stay valid. */
+export const helpTopic = v.union(v.literal("finding-peace"), v.literal("work-pressure"), v.literal("relationship-challenges"), v.literal("making-decisions"));
+const vakyamDeliveryFields = {
+  day: v.optional(v.number()),
+  helpTopic: v.optional(helpTopic),
+  practiceMinutes: v.optional(v.number()),
+  reviewStatus: v.optional(v.string()),
+};
 export const vakyamFields = {
   text: v.string(),
   meaning: v.string(),
@@ -121,6 +129,7 @@ export const vakyamFields = {
   attribution: v.string(),
   sourceId: v.id("sources"),
   publishDate: v.string(),
+  ...vakyamDeliveryFields,
 };
 export const practiceFields = {
   title: v.string(),
@@ -178,9 +187,10 @@ export const vibhagaFields = {
   about: v.string(),
   vibhaga: v.optional(v.string()),
   headId: v.optional(v.id("users")),
+  contribution: v.optional(v.string()),
 };
-export const pathwayFields = { name: v.string(), about: v.string(), titleDev: v.optional(v.string()), tagline: v.optional(v.string()), featured: v.optional(v.boolean()), ageRange: v.optional(v.string()) };
-export const programResult = v.object({ id: v.string(), name: v.string(), about: v.string(), titleDev: v.string(), tagline: v.string(), featured: v.boolean(), ageRange: v.optional(v.string()) });
+export const pathwayFields = { name: v.string(), about: v.string(), titleDev: v.optional(v.string()), tagline: v.optional(v.string()), featured: v.optional(v.boolean()), ageRange: v.optional(v.string()), whatWeDo: v.optional(v.string()), parentNote: v.optional(v.string()) };
+export const programResult = v.object({ id: v.string(), name: v.string(), about: v.string(), titleDev: v.string(), tagline: v.string(), featured: v.boolean(), ageRange: v.optional(v.string()), whatWeDo: v.optional(v.string()), parentNote: v.optional(v.string()) });
 export const paramparaFields = {
   guru: v.object({
     name: v.string(),
@@ -268,6 +278,7 @@ export const vakyamResult = v.object({
   attribution: v.string(),
   source: v.object({ title: v.string(), detail: v.string() }),
   date: v.string(),
+  ...vakyamDeliveryFields,
 });
 export const practiceResult = v.object({
   id: v.string(),

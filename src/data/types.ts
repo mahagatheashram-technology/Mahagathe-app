@@ -54,11 +54,21 @@ export type NotificationPrefs = {
 };
 
 export type VakyamTheme = 'inner-life' | 'work' | 'family' | 'conduct';
+/** Keys are stable ids; labels follow the delivered themes (W-THEME): Self, Work, Relationships, Dharma. */
 export const THEME_LABELS: Record<VakyamTheme, string> = {
-  'inner-life': 'Inner life',
+  'inner-life': 'Self',
   work: 'Work',
-  family: 'Family',
-  conduct: 'Conduct',
+  family: 'Relationships',
+  conduct: 'Dharma',
+};
+
+/** "Looking for help with…" topics (W-THEME, copy S17.06). */
+export type HelpTopic = 'finding-peace' | 'work-pressure' | 'relationship-challenges' | 'making-decisions';
+export const HELP_TOPIC_LABELS: Record<HelpTopic, string> = {
+  'finding-peace': 'Finding Peace',
+  'work-pressure': 'Work Pressure',
+  'relationship-challenges': 'Relationship Challenges',
+  'making-decisions': 'Making Decisions',
 };
 
 export type Vakyam = {
@@ -72,6 +82,13 @@ export type Vakyam = {
   attribution: string; // shown only when source verified
   source: { title: string; detail: string };
   date: string; // ISO date it is the "Vākyam of the day"
+  /** Delivered repository fields (02 Guru Vākyams). Optional so older rows still type-check. */
+  day?: number;
+  helpTopic?: HelpTopic;
+  /** Silent Mananam timer length: 3, 5 or 7 minutes. */
+  practiceMinutes?: number;
+  /** Editorial status as delivered, e.g. "Editorially approved; reviewer pending". */
+  reviewStatus?: string;
 };
 
 export type ThemeSummary = { theme: VakyamTheme; label: string; count: number };
@@ -134,6 +151,8 @@ export type Episode = EpisodeSummary & {
   reflection: string;
   questions: { id: Id; prompt: string; options: string[]; answerIndex: number; explanation: string }[];
   nextEpisodeId: Id | null;
+  /** Delivered repository fields (04 Mahābhārata). Optional so older rows still type-check. */
+  reviewStatus?: string;
 };
 
 export type ReadingProgress = {
@@ -159,7 +178,7 @@ export type EventItem = {
 
 export type PhotoKey = 'abhyudaya' | 'adhyaya' | 'ayuri' | 'bhandara' | 'samriddhi';
 
-export type Vibhaga = { id: Id; name: string; tagline: string; photo: PhotoKey; about: string; vibhaga: string };
+export type Vibhaga = { id: Id; name: string; tagline: string; photo: PhotoKey; about: string; vibhaga: string; /** "Our contribution" line (qualitative purpose, not verified impact). */ contribution?: string };
 export type Pathway = { id: Id; name: string; about: string };
 
 export type Parampara = {
@@ -186,7 +205,19 @@ export type VolunteerSignup = { vibhagaId: Id; name: string; phone: string; cons
 export type ContactInfo = { legalName: string; address: string; phone: string; email: string };
 
 /** v14 daily riddle, keyed to the IST calendar day. */
-export type YakshaQuestion = { id: Id; dayKey: string; question: string; answer: string; distractors: string[]; reference: string; meaning: string; approved: boolean };
+export type YakshaQuestion = {
+  id: Id; dayKey: string; question: string; answer: string; distractors: string[]; reference: string; meaning: string; approved: boolean;
+  /** Delivered repository fields (03 Daily Riddles). Optional so older rows still type-check. */
+  /** The four choices in the delivered A–D order. */
+  options?: string[];
+  /** Day in the 60-day cycle, 1-based. */
+  dayNumber?: number;
+  /** Relevant Sanskrit excerpt (draft; verify against BORI before launch). */
+  sanskrit?: string;
+  /** "Think about it" line. */
+  reflection?: string;
+  reviewStatus?: string;
+};
 export type YakshaState = { questionId: Id; choice: string | null; revealed: boolean; correct: boolean | null };
 export type TodayYaksha = { question: YakshaQuestion; state: YakshaState };
 export type Guna = 'sattva' | 'rajas' | 'tamas';
@@ -196,7 +227,7 @@ export type GunaPrompt = { state: GunaPromptState; setState: (state: GunaPromptS
 export type PracticeUnlocks = { dhyanbhaari: boolean };
 export type SeriesPart = { number: number; title: string; when?: string; locked?: boolean; free?: boolean; seasonId?: Id; episodeIds?: Id[] };
 export type Series = { id: Id; titleDev: string; title: string; color: string; motif: 'wheel' | 'bow' | 'ash' | 'yantra'; description: string; status: 'reading' | 'upcoming' | 'free-first'; parts: SeriesPart[] };
-export type Program = Pathway & { titleDev: string; tagline: string; featured: boolean; ageRange?: string };
+export type Program = Pathway & { titleDev: string; tagline: string; featured: boolean; ageRange?: string; /** "What we do" paragraph. */ whatWeDo?: string; /** e.g. "Parents or guardians register on behalf of their children." */ parentNote?: string };
 export type VakyamMonth = { month: string; label: string; vakyams: Vakyam[] };
 
 /** Public app links; saptagita opens the sibling app's registered scheme, saptagitaWeb is the store fallback. */

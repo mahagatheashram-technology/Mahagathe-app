@@ -22,6 +22,8 @@ export type Programme = {
   id: string; name: string; titleDev: string; mark: string; line: string; tagline: string; ageRange?: string;
   /** 'member' programmes are joined and left; 'enrol' programmes enrol a child through a parent. */
   kind: 'member' | 'enrol'; heroPhoto?: PhotoKey;
+  /** Delivered copy from the pathway fixture: "What is it?", "What we do" and the parent note. */
+  about?: string; whatWeDo?: string; parentNote?: string;
 };
 
 export type FeeState = 'none' | 'unpaid' | 'paid';
@@ -126,14 +128,14 @@ export function useRegistration(eventId: string | undefined) {
 // ───────────────────────────── Programmes and enrolment ─────────────────────────────
 
 const programmeMeta: Record<string, Pick<Programme, 'mark' | 'line' | 'kind' | 'heroPhoto'>> = {
-  yuva: { mark: 'युवा', line: 'For ages 13–24. Saturdays at the ashram.', kind: 'member' },
+  yuva: { mark: 'युवा', line: 'For ages 13–24.', kind: 'member' },
   bala: { mark: 'बाल', line: 'For children. Parents enrol here.', kind: 'enrol', heroPhoto: 'adhyaya' },
   dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member' },
 };
 const programmeAlias: Record<string, string> = { 'yuva-chetana': 'yuva', 'bala-chetana': 'bala' };
 export const programmeKey = (id: string | undefined) => (id ? programmeAlias[id] ?? id : '');
 const programmes: Programme[] = fx.pathways.filter(p => programmeMeta[p.id]).map(p => ({
-  id: p.id, name: p.name, titleDev: p.titleDev, tagline: p.tagline, ageRange: p.ageRange, ...programmeMeta[p.id],
+  id: p.id, name: p.name, titleDev: p.titleDev, tagline: p.tagline, ageRange: p.ageRange, about: p.about, whatWeDo: p.whatWeDo, parentNote: p.parentNote, ...programmeMeta[p.id],
 }));
 
 export function useProgrammes(): Programme[] { return programmes; }

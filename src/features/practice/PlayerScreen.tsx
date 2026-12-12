@@ -15,7 +15,7 @@ import { v17Hall, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /**
  * The Player: pre-play (first three practices only), playing, paused, and the offline/audio-error state.
- * Always the indigo hall, in light and dark mode. Closing pauses; "End early" still lights the lamp.
+ * Always the indigo hall, in light and dark mode. Closing pauses.
  */
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -102,7 +102,10 @@ export default function PlayerScreen() {
         <PlayerLamp opacity={.7} />
         <T variant="title" style={styles.title}>{practice.title}</T>
         <SlotText variant="body" align="center" tone="meta" parts={['About', { slot: 'N' }, 'min']} />
-        <T variant="body" tone="meta" style={[styles.text, styles.preText]}>Find a quiet spot. Sit upright, let the eyes close, and follow the guidance.</T>
+        <T variant="body" tone="meta" style={styles.text}>{practice.description}</T>
+        <View style={styles.preText}>
+          {practice.preparation.map(line => <T key={line} variant="body" tone="meta" style={styles.text}>{line}</T>)}
+        </View>
       </View>
     </Screen>;
   }
@@ -116,9 +119,9 @@ export default function PlayerScreen() {
       <RoundButton icon={playing ? 'pause' : 'play'} label={playing ? 'Pause' : 'Play'} onPress={() => player.toggle()} />
       <SkipButton label="+15" accessibilityLabel="Forward 15 seconds" onPress={() => player.skip(15)} />
     </View>
-    {!playing ? <Button kind="tertiary" size="small" label="End early. The lamp still lights." onPress={() => { void finish(); }} style={styles.end} /> : null}
+    {!playing ? <Button kind="tertiary" size="small" label="End early" onPress={() => { void finish(); }} style={styles.end} /> : null}
     {saveError ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.centred}>We could not save your lamp. Please try again.</T> : null}
-    <T variant="meta" style={styles.centred}>Closing pauses the practice. End early and the lamp still lights.</T>
+    <T variant="meta" style={styles.centred}>Closing pauses the practice.</T>
   </View>}>
     {head}
     <View style={styles.centre}>
@@ -132,7 +135,7 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.gutter + S.md, gap: S.xs },
   title: { textAlign: 'center', marginTop: S.md },
   text: { textAlign: 'center' },
-  preText: { marginTop: S.input, maxWidth: 300 },
+  preText: { marginTop: S.input, maxWidth: 300, gap: S.xs },
   pre: { alignItems: 'center', gap: S.lg, paddingHorizontal: S.gutter + S.md, paddingBottom: S.actionBottom },
   note: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
   controls: { paddingHorizontal: S.gutter + S.md, paddingBottom: S.actionBottom, gap: S.xs },

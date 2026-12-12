@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { useDailyReminder, usePracticeCount } from '@/data';
+import { useDailyReminder, usePracticeCount, useTodayPractice } from '@/data';
 import { formatReminder } from '@/features/sadhana/format';
 import {
   Button, CardRows, ListRow, LampRing, LockDot, MoreLink, NumDot, Screen, SectionTitle,
@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/v17';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { beginLabel, lampsLeftCopy } from './copy';
+import { BEGIN_PRACTICE, DHYANBHAARI_CTA, DHYANBHAARI_ELIGIBLE, DHYANBHAARI_LOCKED, MANDALA_COMMITMENT } from './copy';
 
 /** Practice tab: lamps, begin, the path of practice, the daily reminder. */
 export function PracticeScreen() {
@@ -17,7 +17,9 @@ export function PracticeScreen() {
   const { place } = useTheme();
   const count = usePracticeCount();
   const reminder = useDailyReminder();
+  const practice = useTodayPractice();
   const first = count?.lit === 0;
+  const eligible = !!count && count.lit >= count.total;
   const accent = place('practice').accent;
   return <Screen place="practice">
     <TabHeader title="Practice" />
@@ -25,25 +27,27 @@ export function PracticeScreen() {
       {count === undefined ? <Skeleton width={Z.lampRing} height={Z.lampRing} />
         : <LampRing lit={count.lit} size={200} place="practice" />}
       {count && !first ? <MoreLink color={accent} onPress={() => router.push('/mandala')} style={styles.centre}>See your Mandala</MoreLink> : null}
-      {count ? <T variant="body" tone="meta" style={[styles.copy, { marginTop: first ? S.row : 0 }]}>{lampsLeftCopy(count.lit, count.total)}</T> : null}
-      <Button icon="play" label={count ? beginLabel(count.lit, count.total) : 'Begin today’s practice'} disabled={count === undefined} onPress={() => router.push('/practice/checklist')} />
+      {count ? <T variant="body" tone="meta" style={[styles.copy, { marginTop: first ? S.row : 0 }]}>{MANDALA_COMMITMENT}</T> : null}
+      <Button icon="play" label={BEGIN_PRACTICE} disabled={count === undefined} onPress={() => router.push('/practice/checklist')} />
     </View>
     <SectionTitle>The path of practice</SectionTitle>
     <CardRows style={styles.card}>
       <View style={styles.step}>
         <NumDot place="practice">1</NumDot>
         <View style={styles.stepCopy}>
-          <T variant="item">Samatha meditation</T>
-          <SlotText variant="meta" parts={['Calm-abiding meditation with the breath, about', { slot: 'N' }, 'min. Open to everyone.']} />
+          <T variant="item">{practice?.title ?? ''}</T>
+          {practice ? <T variant="caption" tone="meta">{practice.subtitle}</T> : null}
+          {practice ? <T variant="meta">{practice.description}</T> : null}
+          <SlotText variant="meta" parts={['About', { slot: 'N' }, 'min.']} />
           {first ? null : <T variant="caption" color={accent} style={styles.practising}>You’re practising this</T>}
         </View>
       </View>
       <View style={styles.step}>
-        <LockDot tint={accent} />
+        {eligible ? <NumDot place="practice">2</NumDot> : <LockDot tint={accent} />}
         <View style={styles.stepCopy}>
           <T variant="item">Dhyanbhaari</T>
-          <T variant="meta">Taught in person at Dhyanodaya. Opens here after your first class.</T>
-          <Button kind="secondary" size="small" label="See classes" onPress={() => router.push('/programme/dhyanodaya')} style={styles.classes} />
+          <T variant="meta">{eligible ? DHYANBHAARI_ELIGIBLE : DHYANBHAARI_LOCKED}</T>
+          <Button kind="secondary" size="small" label={DHYANBHAARI_CTA} onPress={() => router.push('/programme/dhyanodaya')} style={styles.classes} />
         </View>
       </View>
     </CardRows>

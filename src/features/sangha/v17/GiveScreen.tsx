@@ -26,7 +26,7 @@ export function GiveScreen() {
   const causes = useMemo(() => options?.purposes ?? [], [options]);
   const presets = useMemo(() => options?.presets ?? [], [options]);
   const [causeId, setCauseId] = useState(() => causes.find(c => c.id === (purpose ?? lastInput?.causeId))?.id ?? causes.find(c => c.id === DEFAULT_CAUSE)?.id ?? causes[0]?.id ?? '');
-  const [choice, setChoice] = useState<string | undefined>(() => lastInput ? (presets.includes(lastInput.amount) ? String(lastInput.amount) : 'other') : undefined);
+  const [choice, setChoice] = useState<string | undefined>(() => lastInput ? (presets.includes(lastInput.amount) ? String(lastInput.amount) : 'other') : presets.length ? undefined : 'other');
   const [other, setOther] = useState(() => lastInput && !presets.includes(lastInput.amount) ? String(lastInput.amount) : '');
   const [repeat, setRepeat] = useState(lastInput?.repeat ?? false);
   const [want80G, setWant80G] = useState(!!lastInput?.pan);
@@ -39,7 +39,7 @@ export function GiveScreen() {
   const amount = choice === 'other' ? Number(other) || 0 : Number(choice) || 0;
   const cleanPan = pan.trim().toUpperCase();
   const panOk = !want80G || PAN.test(cleanPan);
-  const label = amount < 1 ? 'Choose an amount' : !panOk ? 'Enter your PAN to continue' : repeat ? `Give ${formatRupees(amount)} every month` : `Give ${formatRupees(amount)}`;
+  const label = amount < 1 ? 'Enter your contribution amount' : !panOk ? 'Enter your PAN to continue' : 'Donate';
   const ready = amount >= 1 && panOk;
   const photoKey = (cause && cause.id in photos ? cause.id : 'abhyudaya') as PhotoKey;
   const summary = `${formatRupees(amount)}${repeat ? ' every month' : ''} to ${cause?.name ?? ''}`;
@@ -63,7 +63,7 @@ export function GiveScreen() {
     <Button kind="tertiary" tone="dim" icon="globe" label="Giving from outside India" onPress={() => setAbroad(true)} />
   </Foot>}>
     <DetailHeader backLabel="Sangha" onBack={back} />
-    <TitleBlock wide title="Give dāna" />
+    <TitleBlock wide title="Dāna" sub="Express your gratitude through giving. Participate in Mahagathe's efforts to create a caring and compassionate environment." />
     <Card style={styles.cause}>
       <View style={styles.causeRow}>
         <Image source={photos[photoKey]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.thumb} />
@@ -71,14 +71,17 @@ export function GiveScreen() {
         <Button kind="tertiary" size="small" label="Change" accessibilityLabel="Change where your gift goes" style={styles.change} onPress={() => setPicking(true)} />
       </View>
     </Card>
-    <SectionTitle style={styles.askTop}>How much would you like to give?</SectionTitle>
+    <View style={[styles.gutter, styles.freq]}>
+      <OptionGrid centered accessibilityLabel="Frequency" options={[{ value: 'once', label: 'One-time donation' }, { value: 'monthly', label: 'Monthly donation' }]} value={repeat ? 'monthly' : 'once'} onChange={v => setRepeat(v === 'monthly')} />
+      {repeat ? <T variant="meta" style={styles.freqNote}>{`On the ${ordinal(giftDay())}, by UPI AutoPay. Stop any time in Profile.`}</T> : null}
+    </View>
+    <SectionTitle style={styles.askTop}>Enter your contribution amount</SectionTitle>
     <View style={styles.gutter}>
-      <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />
-      {choice === 'other' ? <Field label="Amount in rupees" style={styles.other}><Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /></Field> : null}
+      {presets.length ? <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} /> : null}
+      {choice === 'other' ? <Field label="Amount in rupees" style={presets.length ? styles.other : undefined}><Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /></Field> : null}
     </View>
     <View style={styles.toggles}>
       <CardRows>
-        <ListRow icon="retake" title="Repeat every month" meta={repeat ? `On the ${ordinal(giftDay())}. Stop any time in Profile.` : 'By UPI AutoPay. Stop any time in Profile.'} right={<Toggle value={repeat} onValueChange={setRepeat} accessibilityLabel="Repeat every month" />} />
         <View>
           <ListRow icon="receipt" title="80G tax receipt" meta={want80G ? undefined : 'We’ll ask for your PAN.'} right={<Toggle value={want80G} onValueChange={setWant80G} accessibilityLabel="80G tax receipt" />} />
           {want80G ? <View style={styles.pan}><Field label="PAN"><Input value={pan} onChangeText={t => setPan(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))} autoCapitalize="characters" autoCorrect={false} placeholder="ABCDE1234F" accessibilityLabel="PAN" /></Field>
@@ -107,6 +110,7 @@ const styles = StyleSheet.create({
   gutter: { marginHorizontal: S.gutter }, flex: { flex: 1, minWidth: 0 },
   cause: { marginHorizontal: S.gutter, marginTop: S.header }, causeRow: { flexDirection: 'row', alignItems: 'center', gap: S.input },
   thumb: { width: G.thumbWidth, height: G.thumb, borderRadius: R.control },
+  freq: { marginTop: S.header }, freqNote: { marginTop: S.input },
   askTop: { marginTop: S.sectionTop - S.xs }, other: { marginTop: S.cardGap },
   toggles: { marginHorizontal: S.gutter, marginTop: S.header }, change: { paddingHorizontal: 0 }, pan: { paddingLeft: S.cardPad + Z.lead + S.cardGap, paddingRight: S.cardPad, paddingBottom: S.input, gap: S.sm },
   pick: { minHeight: Z.large, borderRadius: R.control, borderWidth: Z.controlBorder, paddingHorizontal: S.cardPad, paddingVertical: S.md, flexDirection: 'row', alignItems: 'center', gap: S.actionGap },

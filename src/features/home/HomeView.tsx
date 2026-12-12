@@ -29,7 +29,7 @@ export function HomeView({ loading = false, name, greeting, lamps, word, riddle,
     </> : <T variant="meta" style={{ marginTop: S.sm }}>Mahamuni’s word for today will appear here when it is ready.</T>}
   </View>;
   if (loading) return <Screen place="home">
-    <TabHeader title={title} />
+    <TabHeader title={title} meta="A day to live consciously" />
     <FeatureCard lamps={lamps} loading />
     <View style={[styles.word, { marginTop: S.sectionTop }]}>
       <Skeleton width="40%" height={v17Area.loadingMeta} /><Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
@@ -37,12 +37,13 @@ export function HomeView({ loading = false, name, greeting, lamps, word, riddle,
     <RiddleCard riddle={undefined} onAnswer={onAnswer} loading />
   </Screen>;
   return <Screen place="home" contentStyle={{ paddingBottom: S.gutter }}>
-    <TabHeader title={title} />
+    <TabHeader title={title} meta="A day to live consciously" />
     <FeatureCard lamps={lamps} />
     {lamps.firstDay ? <>
       <CardRows style={styles.rows}>
-        <ListRow title="Start episode 1" meta="The Mahabharata, a short episode a day" mark="आदि" onPress={() => router.push('/episode/adi-e1')} />
-        <ListRow title="Meet the Mahamuni" meta="The teacher of Mahagathe Ashram. The words in this app are his." lead={<Portrait size={v17Area.avatarPhoto} />} onPress={() => router.push('/lineage')} />
+        <ListRow title="Start episode 1" meta="Mahābhārata, a short episode a day" mark="आदि" onPress={() => router.push('/episode/adi-e1')} />
+        {/* Not every text in the app is his (riddles and episodes are editorial), so the row no longer says so. */}
+        <ListRow title="Meet the Most Venerable Mahamuni" meta="The teacher of Mahagathe Ashram." lead={<Portrait size={v17Area.avatarPhoto} />} onPress={() => router.push('/lineage')} />
       </CardRows>
       {riddle?.revealed ? <View style={styles.answered} accessible accessibilityLabel="You answered today’s riddle. A new one comes tomorrow.">
         <Icon name="check" size={Z.smallIcon} color={colors.meta} strokeWidth={2.2} /><T variant="meta" style={{ flex: 1 }}>You answered today’s riddle. A new one comes tomorrow.</T>

@@ -11,6 +11,7 @@ import type { AgeBand } from "../../src/data/types";
 import schema from "../schema";
 import { api, internal } from "../_generated/api";
 import { dayKey } from "../lib/logic";
+import { riddleForDay } from "../../src/data/v14";
 import * as fixtures from "../../src/data/fixtures";
 
 const modules = {
@@ -145,7 +146,7 @@ void test("seed is idempotent, retains placeholders, and public APIs cover all f
   );
   assert.equal(
     (await t.query(api.itihasa.seasonEpisodes, { seasonId: "adi" })).length,
-    fixtures.episodes.length,
+    fixtures.episodes.filter((e) => e.seasonId === "adi").length,
   );
   assert.deepEqual(
     await t.query(api.wisdom.smallStep, {}),
@@ -975,15 +976,15 @@ void test("T-02: correcting an adult profile to a minor purges previously stored
 
 void test("W-14: search includes published BORI episodes and excludes drafts and withdrawn seasons", async () => {
   const t = await setup();
-  const result = await t.query(api.wisdom.search, { text: "santanu" });
-  assert.ok(result.episodes.some(e => /Śantanu/.test(e.title)));
+  const result = await t.query(api.wisdom.search, { text: "devavrata" });
+  assert.ok(result.episodes.some(e => /Devavrata/.test(e.title)));
   assert.deepEqual(await t.query(api.wisdom.search, { text: " " }), { vakyams: [], episodes: [] });
   await t.run(async ctx => {
     const season = await ctx.db.query("seasons").withIndex("by_slug", q => q.eq("slug", "adi")).unique();
     assert.ok(season);
     await ctx.db.patch(season._id, { status: "archived" });
   });
-  assert.equal((await t.query(api.wisdom.search, { text: "santanu" })).episodes.length, 0);
+  assert.equal((await t.query(api.wisdom.search, { text: "devavrata" })).episodes.length, 0);
 });
 
 void test("W-08: reading position starts at zero, is private and never regresses", async () => {
@@ -1118,19 +1119,21 @@ void test("v12: the fortieth sitting completes a Mandala without permitting a fo
   assert.equal((await client.query(api.mandala.active, {}))?.sittingsDone, 1);
 });
 
-void test('v14: daily Yakṣa exposes the review flag and persists one answer per account/IST day', async () => {
+void test('v14: daily Yakṣa follows the delivered day cycle and persists one answer per account/IST day', async () => {
   const t = await setup();
+  const expected = riddleForDay(fixtures.yakshaQuestions, fixtures.CONTENT_DAY_ONE, dayKey(Date.now()))!;
+  const wrong = expected.distractors[0];
   const today = await t.query(api.v14.todayYaksha, {});
-  assert.equal(today?.question.question, 'What is swifter than the wind?');
-  assert.equal(today?.question.approved, false);
-  assert.match(today!.question.meaning, /draft, to approve/);
+  assert.equal(today?.question.question, expected.question);
+  assert.equal(today?.question.approved, true);
+  assert.deepEqual(today?.question.options, expected.options);
   assert.equal(today?.question.dayKey, dayKey(Date.now()));
-  await assert.rejects(t.mutation(api.v14.answerYaksha, { choice: 'The mind' }), /Sign in/);
+  await assert.rejects(t.mutation(api.v14.answerYaksha, { choice: expected.answer }), /Sign in/);
   const { client } = await account(t, 'yaksha-reader');
   await assert.rejects(client.mutation(api.v14.answerYaksha, { choice: 'Invalid choice' }), /Choose/);
-  await client.mutation(api.v14.answerYaksha, { choice: 'Time' });
-  await client.mutation(api.v14.answerYaksha, { choice: 'The mind' });
-  assert.deepEqual((await client.query(api.v14.todayYaksha, {}))?.state, { questionId: 'yaksha-wind', choice: 'Time', revealed: true, correct: false });
+  await client.mutation(api.v14.answerYaksha, { choice: wrong });
+  await client.mutation(api.v14.answerYaksha, { choice: expected.answer });
+  assert.deepEqual((await client.query(api.v14.todayYaksha, {}))?.state, { questionId: expected.id, choice: wrong, revealed: true, correct: false });
   const second = await account(t, 'yaksha-show-me');
   await second.client.mutation(api.v14.answerYaksha, { choice: null });
   assert.equal((await second.client.query(api.v14.todayYaksha, {}))?.state.correct, null);
@@ -1167,7 +1170,7 @@ void test('v14: Gunometer is consent-gated, server scored, latest-only and erase
 void test('v14: exactly two practices and attendance/access flags are private and independent', async () => {
   const t = await setup(); const { client, id } = await account(t, 'attendee');
   const list = await client.query(api.sadhana.practices, {});
-  assert.deepEqual(list.map(p => p.title), ['Samatha meditation', 'Dhyanbhaari']);
+  assert.deepEqual(list.map(p => p.title), ['Samatha Meditation', 'Dhyanbhaari']);
   assert.equal(list[1].locked, true);
   assert.deepEqual(await client.query(api.v14.practiceUnlocks, {}), { dhyanbhaari: false });
   await t.mutation(internal.v14.setPracticeUnlock, { userId: id, unlocked: true });
@@ -1186,8 +1189,9 @@ void test('v14: series links, featured programs, seva mapping and grouped catalo
   const t = await setup();
   const all = await t.query(api.v14.series, {});
   assert.deepEqual(all.map(s => s.id), fixtures.series.map(s => s.id));
-  assert.deepEqual((await t.query(api.v14.seriesById, { id: 'mahabharata' }))?.parts[0].episodeIds, fixtures.episodes.map(e => e.id));
-  assert.equal((await t.query(api.v14.seriesById, { id: 'iks' }))?.parts[0].free, true);
+  assert.deepEqual((await t.query(api.v14.seriesById, { id: 'mahabharata' }))?.parts[0].episodeIds, fixtures.episodes.filter(e => e.seasonId === 'adi').map(e => e.id));
+  assert.deepEqual((await t.query(api.v14.seriesById, { id: 'mahabharata' }))?.parts.flatMap(p => p.episodeIds ?? []), fixtures.episodes.map(e => e.id));
+  assert.equal((await t.query(api.v14.seriesById, { id: 'iks' }))?.status, 'upcoming');
   assert.equal(await t.query(api.v14.seriesById, { id: 'missing' }), null);
   const programs = await t.query(api.sangha.pathways, {});
   assert.equal(programs[0].name, 'Yuva Chetana'); assert.equal(programs[0].ageRange, '13–24'); assert.equal(programs[0].tagline, 'Gen Z guides');
@@ -1195,4 +1199,18 @@ void test('v14: series links, featured programs, seva mapping and grouped catalo
   const groups = await t.query(api.wisdom.catalogue, { theme: 'work' });
   assert.ok(groups.flatMap(g => g.vakyams).every(v => v.theme === 'work'));
   if (!process.env.EMBEDDINGS_API_KEY) assert.deepEqual(await t.action(api.embeddings.search, { text: 'work' }), await t.query(api.wisdom.search, { text: 'work' }));
+});
+
+void test('content delivery: seed replaces the old sample sayings in demo rows, and no fixture keeps them', async () => {
+  const samples = ['Steadiness in practice gives clarity in life.', 'Do your work as an offering, and the work itself becomes your teacher.', 'A home is held together by patience more than by walls.', 'Speak the truth, walk in dharma.'];
+  assert.ok(fixtures.vakyams.every(v => !samples.includes(v.text)));
+  const t = await setup();
+  await t.run(async ctx => {
+    const row = await ctx.db.query('vakyams').withIndex('by_slug', q => q.eq('slug', 'vk-001')).unique();
+    await ctx.db.patch(row!._id, { text: samples[0], publishDate: '2026-11-07' });
+  });
+  await t.mutation(internal.seed.run, {});
+  const row = await t.query(api.wisdom.byId, { id: 'vk-001' });
+  assert.equal(row?.text, fixtures.vakyams[0].text);
+  assert.equal(row?.date, fixtures.vakyams[0].date);
 });

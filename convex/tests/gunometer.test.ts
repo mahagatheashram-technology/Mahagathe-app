@@ -28,8 +28,8 @@ void test('reverse scored responses and weighted mappings produce the upstream s
   assert.throws(() => gunaResultFromAnswers({ Q01: 6 }, 123), /Answer all 24/);
 });
 void test('catalogue sorts dates descending within month groups', () => {
-  const items = [vakyams[3], { ...vakyams[0], date: '2026-10-31' }, vakyams[0]];
+  const items = [{ ...vakyams[3], date: '2026-11-04' }, { ...vakyams[0], date: '2026-10-31' }, { ...vakyams[0], date: '2026-11-07' }];
   const groups = groupVakyams(items);
   assert.deepEqual(groups.map(g => g.month), ['2026-11', '2026-10']);
-  assert.equal(groups[0].vakyams[0].id, vakyams[0].id);
+  assert.equal(groups[0].vakyams[0].date, '2026-11-07');
 });

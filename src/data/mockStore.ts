@@ -40,7 +40,7 @@ export type MockState = {
 const initialMandala: Mandala = {
   id: 'mandala-1',
   practiceId: 'intro-samatha',
-  practiceTitle: 'Samatha meditation',
+  practiceTitle: 'Samatha Meditation',
   startDate: '2026-10-26',
   currentDay: 12,
   days: fx.mandalaDays,

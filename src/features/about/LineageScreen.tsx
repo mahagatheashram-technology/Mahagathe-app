@@ -32,14 +32,13 @@ export default function LineageScreen() {
       </View>
       <View style={styles.caption}>
         <T variant="meta" color={colors.white}>Seventieth Mahādhibhū of the Rudra Sampradāya</T>
-        <T variant="title" color={colors.white}>Most Venerable Mahamuni</T>
+        <T variant="title" color={colors.white}>Most Venerable Mahamuni Sritha Mahagatha</T>
       </View>
     </View>
     <View style={styles.intro}>
       <Slot label="a short introduction to Mahamuni, as approved" />
-      <T variant="body" style={{ marginTop: S.lg }}>Every teaching in this app comes from this lineage, handed from teacher to student for seventy generations.</T>
     </View>
-    <SectionTitle link="All seventy" onPress={() => setAll(true)}>The Paramparā</SectionTitle>
+    <SectionTitle link="All seventy" onPress={() => setAll(true)}>Guru Paramparā</SectionTitle>
     <CardRows style={styles.rows}>
       <LineageRow number="70" title="Mahamuni" meta="The present Mahādhibhū" />
       <LineageRow number="69" /><LineageRow number="68" />

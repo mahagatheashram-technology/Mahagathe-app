@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -11,7 +11,9 @@ import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 /** `/search`: start, results and "no close match" states. Results run when you press search or pick a topic. */
 export function SearchScreen() {
   const back = useWisdomBack(); const router = useRouter(); const { colors } = useTheme();
-  const [draft, setDraft] = useState(''); const [query, setQuery] = useState('');
+  // `?q=` opens straight into results (the "Looking for help with" tiles).
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [draft, setDraft] = useState(q ?? ''); const [query, setQuery] = useState((q ?? '').trim());
   const outcome = useWisdomSearchV17(query);
   const run = (text: string) => { setDraft(text); setQuery(text.trim()); };
   const clear = () => run('');

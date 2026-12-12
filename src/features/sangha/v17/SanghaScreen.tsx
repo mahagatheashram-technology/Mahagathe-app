@@ -35,6 +35,7 @@ export function SanghaScreen() {
 
   return <Screen place="sangha">
     <TabHeader title="Sangha" />
+    <T variant="body" color={colors.meta} style={styles.intro}>Grow in understanding through learning, practice and participation in the larger community. Recognise the value of others and contribute to a caring and compassionate environment.</T>
     {next === undefined ? <Card style={styles.card}>
       <View style={styles.next}>
         <Skeleton width={Z.dateWidth} height={Z.badge} />
@@ -97,9 +98,12 @@ export function SanghaScreen() {
     <ClassGoingSheet item={sheet} onClose={() => setSheet(null)} onCancel={cancel} />
     <Sheet visible={!!seva} onClose={() => setSeva(null)} title={seva?.name}>
       {seva ? <>
-        <T variant="body">{seva.tagline}</T>
+        <T variant="item">{seva.tagline}</T>
+        <T variant="body">{seva.about}</T>
+        {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
         <View style={styles.vibhaga}><T variant="meta">Vibhāga:</T><Slot label="vibhāga" /></View>
-        <Slot label="how to help, from the vibhāga team" />
+        <Slot label="actual impact, verified figures" />
+        <Button label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
         <Button kind="secondary" label="Close" onPress={() => setSeva(null)} />
       </> : null}
     </Sheet>
@@ -111,7 +115,7 @@ const styles = StyleSheet.create({
   next: { flexDirection: 'row', alignItems: 'flex-start', gap: S.input }, flex: { flex: 1, minWidth: 0 },
   nextPhoto: { height: G.cardPhoto, width: '100%', borderRadius: R.control, marginBottom: S.input }, nextPhotoSlot: { marginBottom: S.input },
   cta: { marginTop: S.input }, skeletonGap: { marginTop: S.md },
-  gutter: { marginHorizontal: S.gutter },
+  gutter: { marginHorizontal: S.gutter }, intro: { marginHorizontal: S.gutter, marginTop: S.sm },
   sevaIntro: { marginHorizontal: S.gutter, marginTop: -S.xs, marginBottom: S.row },
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },
   sevaCell: { width: '47.5%', flexGrow: 1 }, sevaCard: { overflow: 'hidden', flex: 1 },

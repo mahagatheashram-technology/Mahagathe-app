@@ -17,7 +17,7 @@ import { mandalaRule } from '../../convex/lib/logic';
 
 import * as fx from './fixtures';
 import { mockAccountKey, readMockV14, persistMockV14, eraseMockV14 } from './mockV14Persistence';
-import { groupVakyams, gunaResultFromAnswers } from './v14';
+import { groupVakyams, gunaResultFromAnswers, riddleForDay } from './v14';
 import { useGuestYakshaAnswers, saveGuestYakshaAnswer } from './yakshaDeviceStore';
 import { clearMockUserData, getMockSessionGeneration, delay, getState, setState, useMockState } from './mockStore';
 import type {
@@ -192,9 +192,10 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 // ───────────────────────────── Wisdom: Guru Vākyam ─────────────────────────────
 
+/** Like the backend: the newest Vākyam published on or before today. */
 export function useTodayVakyam(): Vakyam | undefined {
   const day = istDay(useClock());
-  return fx.vakyams.find(v => v.date === day) ?? fx.vakyams[0];
+  return useMemo(() => [...fx.vakyams].filter(v => v.date <= day).sort((a, b) => b.date.localeCompare(a.date))[0] ?? fx.vakyams[0], [day]);
 }
 
 export function useVakyam(id: string | undefined): Vakyam | null | undefined {
@@ -549,9 +550,7 @@ export function useTodayYaksha(): import('./types').TodayYaksha | null | undefin
   const answers = useMockState(s => s.yakshaAnswers);
   const guestAnswers = useGuestYakshaAnswers();
   return useMemo(() => {
-    const candidates = fx.yakshaQuestions.filter(q => q.approved);
-    // The single, explicitly unapproved demo is visible with review copy.
-    const item = candidates[Number(dayKey.replaceAll('-', '')) % candidates.length] ?? fx.yakshaQuestions[0];
+    const item = riddleForDay(fx.yakshaQuestions.filter(q => q.approved), fx.CONTENT_DAY_ONE, dayKey);
     if (!item) return null;
     const state = (session === 'signedIn' ? answers : guestAnswers)[dayKey];
     return { question: { ...item, dayKey }, state: state?.questionId === item.id ? state : { questionId: item.id, choice: null, revealed: false, correct: null } };
@@ -560,8 +559,7 @@ export function useTodayYaksha(): import('./types').TodayYaksha | null | undefin
 export function useAnswerYaksha() {
   return useCallback(async (choice: string | null) => {
     const day = istDay(Date.now());
-    const approved = fx.yakshaQuestions.filter(q => q.approved);
-    const q = approved[Number(day.replaceAll('-', '')) % approved.length] ?? fx.yakshaQuestions[0];
+    const q = riddleForDay(fx.yakshaQuestions.filter(q => q.approved), fx.CONTENT_DAY_ONE, day);
     if (!q) throw new Error('No question today.');
     if (choice !== null && ![q.answer, ...q.distractors].includes(choice)) throw new Error('Choose one of today’s answers.');
     const value = { questionId: q.id, choice, revealed: true, correct: choice === null ? null : choice === q.answer };
@@ -601,5 +599,6 @@ export function useSetMockPracticeUnlock() {
   return useCallback(async (unlocked: boolean) => { requirePersonalAccess(); setState(() => ({ practiceUnlocks: { dhyanbhaari: unlocked } })); await persistMockV14(); }, []);
 }
 export function useVakyamCatalogue(theme?: VakyamTheme): import('./types').VakyamMonth[] | undefined {
-  return useMemo(() => groupVakyams(fx.vakyams.filter(v => !theme || v.theme === theme)), [theme]);
+  const day = istDay(useClock());
+  return useMemo(() => groupVakyams(fx.vakyams.filter(v => v.date <= day && (!theme || v.theme === theme))), [theme, day]);
 }

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, BottomSheet, Button } from '@/components/ui';
 import { colors, fonts, radii } from '@/theme/tokens';
+import { REMINDER_TITLE } from '@/features/practice/copy';
 
 /**
  * Reminder time picker: three tap-or-scroll columns (hour · minute · AM/PM), one look on every platform.
@@ -33,7 +34,7 @@ export function TimePickerSheet({
   onSave: (time: string) => Promise<void> | void;
 }) {
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Daily reminder">
+    <BottomSheet visible={visible} onClose={onClose} title={REMINDER_TITLE}>
       {/* Body mounts fresh each time the sheet opens, so it seeds from the saved value. */}
       <PickerBody value={value} onClose={onClose} onSave={onSave} />
     </BottomSheet>
