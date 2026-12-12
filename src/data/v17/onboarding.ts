@@ -140,6 +140,8 @@ export type Riddle = {
   source: string; meaning: string;
   /** Delivered Sanskrit excerpt and "Think about it" line, when the question has them. */
   sanskrit?: string; reflection?: string;
+  /** Alpha: the delivery's review status (e.g. "Editorially approved; source check pending"). */
+  reviewStatus?: string;
   /** False for the Bhagavad Gītā riddles; true or absent for the Yakṣa’s questions to Yudhiṣṭhira. */
   yaksha?: boolean;
   choice: string | null; revealed: boolean; correct: boolean | null;
@@ -150,7 +152,7 @@ export function useRiddle(): { riddle: Riddle | null | undefined; answer: (choic
   const riddle = useMemo<Riddle | null | undefined>(() => today === undefined || today === null ? today : {
     id: today.question.id, dayKey: today.question.dayKey, question: today.question.question, answer: today.question.answer,
     choices: riddleChoices(today.question), source: `Mahābhārata, ${stripTag(today.question.reference)}`, meaning: stripTag(today.question.meaning),
-    sanskrit: today.question.sanskrit, reflection: today.question.reflection,
+    sanskrit: today.question.sanskrit, reflection: today.question.reflection, reviewStatus: today.question.reviewStatus,
     yaksha: !today.question.reference.startsWith('Bhagavad Gītā'),
     choice: today.state.choice, revealed: today.state.revealed, correct: today.state.correct,
   }, [today]);

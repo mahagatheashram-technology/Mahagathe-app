@@ -60,6 +60,7 @@ async function present(ctx: Pick<QueryCtx, "db">, item: Doc<"episodes">) {
     reflection: item.reflection,
     questions: item.questions,
     nextEpisodeId: next?.slug ?? null,
+    ...(item.reviewStatus === undefined ? {} : { reviewStatus: item.reviewStatus }),
   };
 }
 export const seasons = query({

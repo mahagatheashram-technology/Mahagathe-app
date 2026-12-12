@@ -164,6 +164,8 @@ export const episodeFields = {
   sourceId: v.optional(v.id("sources")),
   ownWordsConfirmed: v.boolean(),
   paragraphRanges: v.array(v.string()),
+  /** Alpha: the delivery's draft status, shown to reviewers on the episode. */
+  reviewStatus: v.optional(v.string()),
 };
 export const eventFields = {
   vibhagaId: v.optional(v.id("vibhagas")),
@@ -339,6 +341,7 @@ export const episodeResult = v.object({
   reflection: v.string(),
   questions: v.array(question),
   nextEpisodeId: v.union(v.string(), v.null()),
+  reviewStatus: v.optional(v.string()),
 });
 export const readingResult = v.object({
   episode: v.object({

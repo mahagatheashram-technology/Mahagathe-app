@@ -49,6 +49,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
       <T variant="title" style={styles.title}>{episode.title}</T>
       <View style={styles.paragraphs}>{episode.paragraphs.map((p, i) => <T key={i} variant="reading" style={{ fontSize, lineHeight: fontSize * W.readingLine }}>{p}</T>)}</View>
       <T variant="caption" style={styles.source}>Based on the BORI Critical Edition, from Bibek Debroy’s translation · {episode.boriRange}</T>
+      {episode.reviewStatus ? <T variant="caption" style={styles.source}>Draft for review · {episode.reviewStatus}</T> : null}
     </View>
     <Gutter top={S.gutter}><Card>
       <T variant="eyebrow">To reflect on</T>

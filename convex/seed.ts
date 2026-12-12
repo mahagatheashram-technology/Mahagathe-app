@@ -152,9 +152,10 @@ export const run = internalMutation({
           sourceId: bori,
           ownWordsConfirmed: false,
           paragraphRanges: item.paragraphs.map(() => item.boriRange),
+          reviewStatus: item.reviewStatus,
         }),
       );
-      await refreshDemo(ctx, "episodes", item.id, { number: item.number, title: item.title, readMinutes: item.readMinutes, boriRange: item.boriRange, paragraphs: item.paragraphs, reflection: item.reflection, questions: item.questions, paragraphRanges: item.paragraphs.map(() => item.boriRange) });
+      await refreshDemo(ctx, "episodes", item.id, { number: item.number, title: item.title, readMinutes: item.readMinutes, boriRange: item.boriRange, paragraphs: item.paragraphs, reflection: item.reflection, questions: item.questions, paragraphRanges: item.paragraphs.map(() => item.boriRange), reviewStatus: item.reviewStatus });
     }
     for (const item of fixtures.vibhagas) {
       await ensure(ctx, "vibhagas", item.id, () =>
@@ -250,7 +251,10 @@ export const run = internalMutation({
     await refreshDemo(ctx, "appSettings", "default", { donationPresets: fixtures.donationPresets, demoThemeSummaries: fixtures.themeSummaries });
     for (const item of fixtures.yakshaQuestions) {
       const old = await ctx.db.query('yakshaQuestions').withIndex('by_slug', q => q.eq('slug', item.id)).unique();
-      if (!old) { const { id, ...fields } = item; await ctx.db.insert('yakshaQuestions', { slug: id, ...fields, demo: true }); }
+      const { id, ...fields } = item;
+      // Seeded riddles follow the delivery (alpha: all run, with their review status); editorial rows are left alone.
+      if (!old) await ctx.db.insert('yakshaQuestions', { slug: id, ...fields, demo: true });
+      else if (old.demo === true) await ctx.db.patch(old._id, fields);
     }
     for (const item of fixtures.series) {
       const old = await ctx.db.query('series').withIndex('by_slug', q => q.eq('slug', item.id)).unique();

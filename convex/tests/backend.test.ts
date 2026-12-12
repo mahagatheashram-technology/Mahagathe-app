@@ -1216,7 +1216,7 @@ void test('content delivery: seed replaces the old sample sayings in demo rows, 
   assert.equal(row?.date, fixtures.vakyams[0].date);
 });
 
-void test('content delivery: unreleased Vākyams stay hidden, episodes run on across parvas, riddles flagged for revision stay out', async () => {
+void test('content delivery: unreleased Vākyams stay hidden, episodes run on across parvas, every delivered riddle runs for alpha with its review note', async () => {
   const t = await setup();
   const today = dayKey(Date.now());
   const shown = (await t.query(api.wisdom.catalogue, {})).flatMap(g => g.vakyams);
@@ -1225,5 +1225,8 @@ void test('content delivery: unreleased Vākyams stay hidden, episodes run on ac
   const lastAdi = fixtures.episodes.filter(e => e.seasonId === 'adi').at(-1)!;
   assert.equal((await t.query(api.itihasa.episode, { id: lastAdi.id }))?.nextEpisodeId, 'sabha-e1');
   assert.equal(lastAdi.nextEpisodeId, 'sabha-e1');
-  assert.equal(fixtures.yakshaQuestions.find(q => q.id === 'dr-017')?.approved, false);
+  // Alpha: every delivered riddle runs, and DR-017 carries its revise-before-publication note for reviewers.
+  const dr017 = fixtures.yakshaQuestions.find(q => q.id === 'dr-017');
+  assert.equal(dr017?.approved, true);
+  assert.match(dr017?.reviewStatus ?? '', /Revise distractor/);
 });

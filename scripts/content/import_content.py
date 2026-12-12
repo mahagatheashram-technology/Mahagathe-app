@@ -60,6 +60,11 @@ out.append('];\n')
 open(os.path.join(OUT, 'vakyams.ts'), 'w').write(''.join(out))
 
 # ── 03 Daily riddles ─────────────────────────────────────────────
+STANDARD_NOTE = 'Verify Sanskrit passage and exact verse against BORI before publishing.'
+def review_status(status, notes):
+    extra = (notes or '').replace(STANDARD_NOTE, '').strip()
+    return f'{status}. {extra}' if extra else status
+
 dr = rows('03_Mahagathe_Daily_Riddles_60.xlsx', 'Daily Riddles')
 out = [HEADER.format(book='03_Mahagathe_Daily_Riddles_60.xlsx'),
        "import type { YakshaQuestion } from '../types';\n\n",
@@ -75,9 +80,10 @@ for r in dr:
         'id': r['ID'].lower(), 'dayNumber': int(r['Day']), 'question': r['Question'], 'answer': answer,
         'distractors': [o for o in options if o != answer], 'options': options, 'reference': ref,
         'sanskrit': r['Sanskrit excerpt (draft)'], 'meaning': r['Meaning'], 'reflection': r['Think about it'],
-        # The delivery asks for some rows to be revised before publication (e.g. DR-017's distractor): keep them out of the daily set.
-        'approved': 'before publication' not in (r['Editorial notes'] or '').lower() or 'revise' not in (r['Editorial notes'] or '').lower(),
-        'reviewStatus': r['Status'],
+        # Alpha (owner, Dec 2026): every delivered riddle runs, drafts included, so the teams review them in the app.
+        # The workbook status, plus any note beyond the standard verify line (e.g. DR-017's distractor), shows on the reveal.
+        'approved': True,
+        'reviewStatus': review_status(r['Status'], r['Editorial notes']),
     }
     out.append('  { ' + ', '.join(f'{k}: {js(v)}' for k, v in item.items()) + ' },\n')
 out.append('];\n')
