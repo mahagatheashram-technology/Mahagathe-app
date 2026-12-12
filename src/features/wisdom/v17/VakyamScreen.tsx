@@ -34,7 +34,7 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
     <Gutter top={S.gutter}><Card>
       <T variant="section">In simple words</T>
       <T variant="body" style={styles.meaning}>{vakyam.meaning}</T>
-      <T variant="section" style={styles.meaning}>Mananam</T>
+      <T variant="section" style={styles.mananam}>Mananam</T>
       <T variant="body" tone="meta" style={styles.meaning}>{MANANAM_GUIDANCE}</T>
       <View style={styles.links}>
         <Button kind="tertiary" size="small" icon="share" label="Share" onPress={share} style={styles.share} />
@@ -76,6 +76,6 @@ function SourceSheet({ visible, step, setStep, title, detail, contentId }: { vis
 const styles = StyleSheet.create({
   pad: { padding: S.gutter }, head: { paddingHorizontal: W.textPad, paddingTop: S.gutter },
   quote: { marginTop: S.md }, by: { flexDirection: 'row', alignItems: 'center', gap: S.lg, marginTop: S.input }, byText: { fontSize: Z.smallText },
-  meaning: { marginTop: S.sm }, links: { flexDirection: 'row', alignItems: 'center', gap: S.header, marginTop: S.sm }, share: { paddingHorizontal: 0 }, source: { minHeight: Z.touch, justifyContent: 'center' },
+  meaning: { marginTop: S.sm }, mananam: { marginTop: S.row }, links: { flexDirection: 'row', alignItems: 'center', gap: S.header, marginTop: S.sm }, share: { paddingHorizontal: 0 }, source: { minHeight: Z.touch, justifyContent: 'center' },
   noteText: { textAlign: 'center' },
 });

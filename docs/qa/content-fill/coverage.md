@@ -15,12 +15,12 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Area | Request item | Delivered? | What it maps to | Where in the app |
 |---|---|---|---|---|
 | Daily | Vākyam of the day: supply | ✅ 40 (one month+). Replaces the 4 sample sayings | 02 GV-001…040 | `src/data/content/vakyams.ts` → `fixtures.vakyams` (`vk-001…040`), Convex seed |
-| Daily | Daily riddle (Yakṣa praśna style), ≥60 | ✅ 60 (30 Yakṣa Praśna, 30 Gītā); **59 in the daily cycle**: DR-017 is held back because the delivery says to revise its distractor first. Replaces our draft riddle (its delivered version is DR-002) | 03 DR-001…060 | `src/data/content/riddles.ts` → `fixtures.yakshaQuestions`, Convex seed; reveal shows Sanskrit + "Think about it" |
+| Daily | Daily riddle (Yakṣa praśna style), ≥60 | ✅ 60 (30 Yakṣa Praśna, 30 Gītā); **all 60 in the daily cycle for alpha** (owner, 12 Dec); each reveal shows "Draft for review" with its status, and DR-017 shows the note to revise its distractor. Replaces our draft riddle (its delivered version is DR-002) | 03 DR-001…060 | `src/data/content/riddles.ts` → `fixtures.yakshaQuestions`, Convex seed; reveal shows Sanskrit + "Think about it" |
 | Practice | Guided audio recording | ❌ | S25.11 pending (P-AUDIO) | Player keeps silent timer; "About N min" slot stays |
 | Practice | Title, subtitle, description | ✅ replaces our draft | S25.01–03 | `fixtures.practices[0]`, Practice / Player / Home card |
 | Practice | "Before you sit": 3 lines | ✅ replaces our draft | S25.04–06 | `fixtures.practices[0].preparation`, Player pre-play |
 | Practice | Checklist before first practices | ✅ **3 items**, not 4 (P-CHECK overrides) | S25.07–09 | `src/data/v17/practice.ts` |
-| Practice | Mandala rules | ✅ copy | S27.01–03, S27.07 | Mandala screen. ⚠ code doesn't restart on a missed day (see conflicts) |
+| Practice | Mandala rules | ✅ copy | S27.01–03, S27.07 | Mandala screen; D-23 logic: a missed day restarts at Day 1, with the S27.06 restart line |
 | Practice | Dhyanbhaari: what enrolled people see | 🟡 locked/eligible copy only | S25.14–17 | Practice path card. Instructions themselves not delivered |
 | Practice | Daily reminder wording | 🟡 delivered (NEW-09.01–10) | NEW-09 | No notification code exists yet; reminder sheet title uses S62.01 |
 | Wisdom | Vākyams with meaning and source | ✅ 40, word-for-word, meaning, theme, help topic, minutes | 02 | Vākyam page shows attribution, meaning, source sheet (document date, "not a confirmed talk date", reviewer pending) |
@@ -53,6 +53,7 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Give | Suggested amounts | ✅ **removed** (S54.07, GIVE) | — | `donationPresets: []`, amount field only |
 | Give | Monthly giving at launch | 🟡 "One-time / Monthly donation" approved; mandate/provider pending (GIVE-AUTO) | S54.03 | Give screen labels |
 | Give | Title, intro, thank-you, failed | ✅ | S54.01–06, S57.01–03, S58.01 | Give / result screens |
+| Give | Receipt copy (new copy, owner approved 12 Dec) | ✅ "Download receipt", "Your monthly donation", "Manage monthly donation" / "View receipts", "Donation receipts" | S57.04, S59.01/03, S60.01/03, S14.11 | result, monthly donation, receipts, Profile; mock download saves a sample receipt; SMS claims removed (channel pending) |
 | About | About text | ✅ | S13.01–06, S13.10 | About screen (title, intro, vision, three values, signature) |
 | About | Ashram photo | ❌ | S13.11 | slot |
 | About | Milestones | ✅ **replaced by cumulative impact** (ABOUT): 6+ countries, 20,000+ youth, 1,500+ faculty | S13.07–09 | About screen |
@@ -70,10 +71,14 @@ Legend: ✅ delivered and wired · 🟡 partly delivered · ❌ still missing ·
 | Wording/legal | Sign-in wording | 🟡 S44.01–02 approved | S44 | sign-in sheet body |
 | Wording/legal | Deleting an account | ❌ | NEW-10.04 | — |
 | Store | Listing text / icon / screenshots | ❌ | — | — |
-| Decisions | D-23 Mandala rules | ✅ decided: 40 consecutive days, repeats add nothing, miss a day → restart Day 1 (cutoff/early end still open) | 06 | ⏸ logic not changed |
-| Decisions | D7 Vākyam lights a lamp? | ✅ decided: **no** | 06, S37.06 | old "lights your lamp" claim removed |
+| Decisions | D-23 Mandala rules | ✅ decided: 40 consecutive days, repeats add nothing, miss a day → restart Day 1 (cutoff/early end still open) | 06 | ✅ built: `mandalaRule` in `convex/lib/logic.ts`, tests for restart and completion |
+| Decisions | D7 Vākyam lights a lamp? | ✅ decided: **no** | 06, S37.04–07 | separate silent Mananam timer `/mananam/[id]` of the Vākyam's minutes; records no lamp |
 | Decisions | D8 guests practise / Gunometer | 🟡 guest practice still pending; **Gunometer needs sign-in** (D8-G) | 06 | ⏸ gate not built |
 | Decisions | 24 or 25 questions | ❌ still open | G-COUNT | — |
+
+## Alpha (owner, 12 Dec 2026)
+Everything delivered is shown for team review, drafts included: all 18 parvas and 100 episodes, all 60 riddles,
+with their Sanskrit and verse numbers. Episodes and riddles show a "Draft for review" line with the workbook status.
 
 ## Also applied (approved copy with no request item)
 Home greeting "Samatha Bandhu" + "A day to live consciously" (S11.01–02); Wisdom intro (S17.02); Mahābhārata title and

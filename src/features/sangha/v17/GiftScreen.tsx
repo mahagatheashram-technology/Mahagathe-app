@@ -57,7 +57,7 @@ export function GiftScreen() {
       </CardRows>
     </View>
     {history.length ? <>
-      <SectionTitle>This gift so far</SectionTitle>
+      <SectionTitle>This donation so far</SectionTitle>
       <View style={styles.gutter}><CardRows>{history.map(r => <ListRow key={r.id} title={fullDate(r.date)} accessibilityLabel={`${fullDate(r.date)}, ${formatRupees(r.amount)}. Open receipts`}
         right={<View style={styles.amount}><T variant="item">{formatRupees(r.amount)}</T><Icon name="chevronRight" size={Z.smallIcon} color={colors.faint} strokeWidth={2} /></View>}
         onPress={() => router.push('/receipts')} />)}</CardRows></View>
