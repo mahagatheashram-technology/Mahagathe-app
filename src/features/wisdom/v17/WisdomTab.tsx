@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { mananamLabel } from './MananamScreen';
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
 import { Emblem, ImageSlot, ListRow, CardRows, Card, Button, SearchBar, SectionTitle, Screen, Skeleton, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
@@ -26,7 +27,7 @@ export function WisdomTab() {
         <T variant="eyebrow" color={wisdom.accent}>Mahamuni’s word for today</T>
         <T variant="quote" style={styles.todayQuote}>“{today.text}”</T>
         <View style={styles.buttons}>
-          <Button size="small" label="Practise with this" onPress={() => router.push(asHref('/practice/checklist'))} style={styles.flex} />
+          <Button size="small" label="Practise Mananam" accessibilityLabel={mananamLabel(today.practiceMinutes)} onPress={() => router.push(asHref(`/mananam/${today.id}`))} style={styles.flex} />
           <Button size="small" kind="secondary" label="What it means" onPress={() => router.push(`/vakyam/${today.id}`)} />
         </View>
       </Card>}

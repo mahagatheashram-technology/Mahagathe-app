@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Gutter, QuoteCard, QuoteRow, asHref, semibold, serifMedium, useWisdomBack } from './parts';
+import { MANANAM_GUIDANCE, MANANAM_LAMP_NOTE, mananamLabel } from './MananamScreen';
 import { Portrait } from '@/components/ui/Portrait';
 import { BottomActions, Button, Card, CircleButton, DetailHeader, Option, Screen, SectionTitle, Sheet, T } from '@/components/ui/v17';
 import { THEME_LABELS, dayLabel, toggleSaved, useIsSaved, useRecentVakyams, useReportContent, useSession, useTodayVakyam, useVakyam } from '@/data';
@@ -21,8 +22,8 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
   const share = async () => { try { await Share.share({ message: `“${vakyam.text}”${vakyam.attribution ? `\n— ${vakyam.attribution}` : ''}\n\nShared from the Mahagathe app` }); } catch { /* Share dismissed or unavailable. */ } };
   const theme = THEME_LABELS[vakyam.theme];
   // D7 (confirmed): Mananam does not light a Mandala lamp. Copy S37.06 replaces the old "lights your lamp" claim.
-  return <Screen place="wisdom" footer={<BottomActions note={<T variant="meta" style={styles.noteText}>Guru Vākyam Mananam remains a separate practice and does not count towards the Mandala.</T>}>
-      <Button icon="play" onPress={() => router.push(asHref('/practice/checklist'))} accessibilityLabel="Practise with this" label="Practise with this" />
+  return <Screen place="wisdom" footer={<BottomActions note={<T variant="meta" style={styles.noteText}>{MANANAM_LAMP_NOTE}</T>}>
+      <Button icon="play" onPress={() => router.push(asHref(`/mananam/${vakyam.id}`))} label={mananamLabel(vakyam.practiceMinutes)} />
     </BottomActions>}>
     {header}
     <View style={styles.head}>
@@ -33,6 +34,8 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
     <Gutter top={S.gutter}><Card>
       <T variant="section">In simple words</T>
       <T variant="body" style={styles.meaning}>{vakyam.meaning}</T>
+      <T variant="section" style={styles.meaning}>Mananam</T>
+      <T variant="body" tone="meta" style={styles.meaning}>{MANANAM_GUIDANCE}</T>
       <View style={styles.links}>
         <Button kind="tertiary" size="small" icon="share" label="Share" onPress={share} style={styles.share} />
         <Pressable accessibilityRole="button" accessibilityLabel="Source and report" onPress={() => setSheet('source')} style={styles.source}><T variant="item" color={colors.meta} style={{ fontSize: Z.smallText }}>Source and report</T></Pressable>
