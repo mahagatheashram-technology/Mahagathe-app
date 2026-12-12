@@ -7,7 +7,7 @@ import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Scree
 import { useDonationOptions, useGift } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { dayMonth, formatRupees, fullDate } from './format';
+import { EIGHTY_G_CONFIRMED, dayMonth, formatRupees, fullDate } from './format';
 import { Foot, TitleBlock } from './parts';
 
 /** Manage the monthly gift (opened from Profile; Back says "You"). Change amount or cause, skip a month, or stop. */
@@ -43,7 +43,7 @@ export function GiftScreen() {
     <Card style={styles.card}>
       <T variant="display" accessibilityLabel={`${formatRupees(gift.amount)} a month`}>{formatRupees(gift.amount)} <T variant="body" color={colors.meta}>a month</T></T>
       <T variant="body" style={styles.cause}>{`To ${causeLine}`}</T>
-      <T variant="meta">{`Next on ${next}${gift.skipped ? ' (skipped)' : ''} · UPI AutoPay${gift.has80G ? ' · 80G receipt' : ''}`}</T>
+      <T variant="meta">{`Next on ${next}${gift.skipped ? ' (skipped)' : ''} · UPI AutoPay${EIGHTY_G_CONFIRMED && gift.has80G ? ' · 80G receipt' : ''}`}</T>
     </Card>
     <SectionTitle>Manage monthly donation</SectionTitle>
     <View style={styles.rows}>

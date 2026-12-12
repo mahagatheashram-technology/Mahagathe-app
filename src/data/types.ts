@@ -174,6 +174,8 @@ export type EventItem = {
   /** The program (Pathway) this gathering belongs to, e.g. 'yuva'. Optional: most events have none. */
   pathwayId?: Id;
   registered: boolean;
+  /** S43.01: a short description from the team. Events are informational only (S-REG). */
+  description?: string;
 };
 
 export type PhotoKey = 'abhyudaya' | 'adhyaya' | 'ayuri' | 'bhandara' | 'samriddhi';

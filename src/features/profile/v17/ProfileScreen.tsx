@@ -39,7 +39,7 @@ export default function ProfileScreen() {
   }
   const { practice, reading, seva, dana, membership, guna } = involvement;
   const guest = !identity.signedIn;
-  const { daily, word, gatherings } = reminders;
+  const { daily, word } = reminders;
   const savedMeta = saved === undefined ? undefined : saved === 0 ? 'Nothing saved yet' : saved === 1 ? '1 word or episode' : `${saved} words and episodes`;
   const signOut = async () => { await account.signOut(); router.replace('/welcome'); };
   const remove = async () => { await account.deleteAccount(); close(); router.replace('/welcome'); };
@@ -51,7 +51,7 @@ export default function ProfileScreen() {
     <ListRow icon="leafi" title="Mahamuni’s word" right={<View style={styles.control}>
       {word.time ? <TimePill disabled={!word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
       <Toggle accessibilityLabel="Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
-    <ListRow icon="cal" title="Gatherings I’m going to" meta="The day before" right={<Toggle accessibilityLabel="Gatherings I’m going to reminder" value={gatherings.on} onValueChange={reminders.setGatherings} />} />
+    {/* S-REG: no RSVP, so there are no "gatherings I’m going to" to remind about. */}
   </Group>;
 
   const practiceRow = <ListRow lead={<LampRing lit={practice.lit} size={34} count={false} />} onPress={() => go('/mandala')}

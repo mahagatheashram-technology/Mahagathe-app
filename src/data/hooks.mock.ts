@@ -43,6 +43,7 @@ import { isMinor, THEME_LABELS } from './types';
 import { semanticScore } from './search';
 import { canUsePersonalFeatures } from './session';
 import { phoneWithCountryCode } from './phone';
+import { isActualEvent } from './sampleEvents';
 import { istDay, useClock } from './clock';
 import { Linking } from 'react-native';
 export { useLocalSeriesNotification as useSeriesNotification } from './seriesNotification';
@@ -454,7 +455,7 @@ export function useEvents(limit?: number): EventItem[] | undefined {
   const registered = useMockState((s) => s.registeredEventIds);
   return useMemo(() => {
     const list = fx.events
-      .filter(e => Date.parse(e.startsAt) > now)
+      .filter(e => isActualEvent(e) && Date.parse(e.startsAt) > now)
       .map((e) => ({ ...e, registered: registered.includes(e.id) }))
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     return limit ? list.slice(0, limit) : list;

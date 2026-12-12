@@ -68,6 +68,9 @@ type State = {
   receipts: Receipt[];
   outcomes: Record<string, GiveOutcome>;
   lastGive: GiveInput | null;
+  /** NEW-03 programme registrations and the NEW-01 community application, by submission time. */
+  programmeForms: Record<string, string>;
+  communityForm: string | null;
 };
 
 const DAY = 86_400_000;
@@ -80,8 +83,8 @@ const demoReceipts: Receipt[] = [
   { id: 'rc-1', title: 'Adhyaya', amount: 501, date: '2026-10-02T09:00:00.000Z', ref: 'MGF-2026-10-02231', causeName: 'Adhyaya', repeat: false, has80G: false },
 ];
 let state: State = {
-  registrations: {}, going: { [`yuva-class:${nextWeekly(Date.now(), 6, 16, 0).slice(0, 10)}`]: true }, members: { yuva: true },
-  enrolments: {}, drafts: {}, outcomes: {}, lastGive: null,
+  registrations: {}, going: {}, members: {},
+  enrolments: {}, drafts: {}, outcomes: {}, lastGive: null, programmeForms: {}, communityForm: null,
   gift: demo ? { amount: 1001, causeId: 'bhandara', causeName: 'Bhaṇḍāra', dayOfMonth: 18, nextDate: '2026-12-18', skipped: false, has80G: true, since: '2026-11-18' } : null,
   receipts: demo ? demoReceipts : [],
 };
@@ -129,7 +132,7 @@ export function useRegistration(eventId: string | undefined) {
 
 const programmeMeta: Record<string, Pick<Programme, 'mark' | 'line' | 'kind' | 'heroPhoto'>> = {
   yuva: { mark: 'युवा', line: 'For ages 13–24.', kind: 'member' },
-  bala: { mark: 'बाल', line: 'For children. Parents enrol here.', kind: 'enrol', heroPhoto: 'adhyaya' },
+  bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'adhyaya' },
   dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member' },
 };
 const programmeAlias: Record<string, string> = { 'yuva-chetana': 'yuva', 'bala-chetana': 'bala' };
@@ -180,10 +183,8 @@ export function useEnrolment(programmeId: string | undefined) {
 
 // ───────────────────────────── Calendar ─────────────────────────────
 
-const weekly = [
-  { key: 'yuva-class', title: 'Yuva Chetana class', weekday: 6, hour: 16, minute: 0, timeLabel: '4 PM', meta: '4 PM at the ashram, ages 13–24', place: 'Mahagathe Ashram', programmeId: 'yuva' },
-  { key: 'sunday-sitting', title: 'Sunday group meditation', weekday: 0, hour: 6, minute: 30, timeLabel: '6:30 AM', meta: '6:30 AM, online, for enrolled sādhakas', place: 'Online', programmeId: undefined },
-] as const;
+/** S-EVENT (confirmed): no default anniversary or weekly classes. Only actual events are listed. */
+const weekly: readonly { key: string; title: string; weekday: number; hour: number; minute: number; timeLabel: string; meta: string; place: string; programmeId?: string }[] = [];
 
 /** The gathering the Sangha tab leads with: the nearest event that has a photograph. */
 export function useNextGathering(): EventItem | null | undefined {
@@ -204,7 +205,7 @@ export function useCalendarItems(weeks = 1, exclude?: string): ComingUpItem[] {
       items.push({ id, kind: 'class', title: w.title, startsAt, meta: w.meta, timeLabel: w.timeLabel, place: w.place, programmeId: w.programmeId, going: !!s.going[id] });
     }
     for (const e of events ?? []) if (e.id !== exclude) items.push({
-      id: e.id, kind: 'event', title: e.title, startsAt: e.startsAt, meta: '', timeLabel: e.timeLabel.replace(/\s*IST$/i, ''), place: e.place, eventId: e.id, going: !!s.registrations[e.id],
+      id: e.id, kind: 'event', title: e.title, startsAt: e.startsAt, meta: `${e.timeLabel.replace(/\s*IST$/i, '')} · ${e.place}`, timeLabel: e.timeLabel.replace(/\s*IST$/i, ''), place: e.place, eventId: e.id, going: !!s.registrations[e.id],
     });
     return items.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   }, [now, weeks, exclude, events, s.going, s.registrations]);
@@ -225,6 +226,38 @@ export function useClassGoing() {
     update(st => ({ going: { ...st.going, [id]: going } }));
   }, []);
   return { isGoing: (id: string) => !!s.going[id], set };
+}
+
+// ───────────────────────────── Registration and community forms ─────────────────────────────
+
+/**
+ * NEW-01 / NEW-03 form fields (new copy for review): full name, age, mobile, email, city, parent or guardian
+ * details where applicable, and consent to contact. Mock: kept in memory only. Real: Mahagathe Forms or the
+ * app backend (PRG, PRG-FIELDS pending). Submitting never grants membership (NEW-01.05).
+ */
+export type ContactForm = {
+  fullName: string; age: string; mobile: string; email: string; city: string;
+  guardianName?: string; guardianMobile?: string; consent: boolean;
+};
+export const emptyContactForm: ContactForm = { fullName: '', age: '', mobile: '', email: '', city: '', guardianName: '', guardianMobile: '', consent: false };
+
+export function useProgrammeRegistration(programmeId: string | undefined) {
+  const s = useStore();
+  const key = programmeKey(programmeId);
+  const submit = useCallback(async (_form: ContactForm) => {
+    await pause();
+    update(st => ({ programmeForms: { ...st.programmeForms, [key]: new Date().toISOString() } }));
+  }, [key]);
+  return { submitted: !!s.programmeForms[key], submit };
+}
+
+export function useCommunityApplication() {
+  const s = useStore();
+  const submit = useCallback(async (_form: ContactForm) => {
+    await pause();
+    update(() => ({ communityForm: new Date().toISOString() }));
+  }, []);
+  return { submitted: !!s.communityForm, submit };
 }
 
 // ───────────────────────────── Gifts, monthly gift, receipts ─────────────────────────────

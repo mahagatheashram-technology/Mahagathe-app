@@ -7,7 +7,7 @@ import { Button, Card, FocusHeader, Screen, Slot, T } from '@/components/ui/v17'
 import { useGiveOutcome, useReceipts, type GiveOutcome } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { dayMonth, formatRupees, fullDate, ordinal, timeOfDay } from './format';
+import { EIGHTY_G_CONFIRMED, dayMonth, formatRupees, fullDate, ordinal, timeOfDay } from './format';
 import { CloseCircle, DoneHead, Foot, Note } from './parts';
 import { saveReceipts } from './receiptFile';
 
@@ -37,7 +37,7 @@ function Thanks({ outcome }: { outcome: GiveOutcome }) {
     ['Receipt no.', outcome.ref],
     ['UPI reference', null],
     ...(outcome.repeat && outcome.dayOfMonth ? [['Repeats', `Monthly, on the ${ordinal(outcome.dayOfMonth)}`] as [string, string]] : []),
-    ['80G receipt', outcome.panLast4 ? `Yes, PAN ending ${outcome.panLast4}` : 'No'],
+    ...(EIGHTY_G_CONFIRMED ? [['80G receipt', outcome.panLast4 ? `Yes, PAN ending ${outcome.panLast4}` : 'No'] as [string, string]] : []),
   ];
   const next = outcome.repeat && outcome.nextDate ? `The next gift is on ${dayMonth(outcome.nextDate)}.` : null;
   const sub = <View style={styles.thanks}>

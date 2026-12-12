@@ -2,24 +2,27 @@ import { useRouter } from 'expo-router';
 import { useWindowDimensions, View, StyleSheet } from 'react-native';
 
 import { GunaRope } from './GunaRope';
-import { gunaOfferIntro, gunaOfferTitle } from './copy';
+import { gunaNotNow, gunaOfferIntro, gunaOfferTitle, gunaSignInCta, gunaSignInLine } from './copy';
 import { BottomActions, Button, CardRows, FocusHeader, ListRow, Screen, T } from '@/components/ui/v17';
-import { deferGunometer } from '@/data';
+import { deferGunometer, useSession } from '@/data';
 import { v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
-/** `/gunometer/intro`: first-run invitation. */
+/** `/gunometer/intro`: the invitation. D8-G: guests are asked to sign in first and come back to the questions. */
 export function GunaInvite() {
   const router = useRouter(); const { width } = useWindowDimensions();
+  const { canUsePersonalFeatures: signedIn } = useSession();
   const home = () => { deferGunometer(); router.replace('/(tabs)'); };
   return <Screen place="wisdom" footer={<BottomActions>
-    <Button label="Begin" onPress={() => router.push('/gunometer/quiz')} />
-    <Button kind="tertiary" label="Not now, go to Home" onPress={home} />
+    {signedIn ? <Button label="Begin" onPress={() => router.push('/gunometer/quiz')} />
+      : <Button label={gunaSignInCta} onPress={() => router.push({ pathname: '/sign-in', params: { then: '/gunometer/quiz' } })} />}
+    <Button kind="tertiary" label={signedIn ? 'Not now, go to Home' : gunaNotNow} onPress={home} />
   </BottomActions>}>
     <FocusHeader onBack={() => router.canGoBack() ? router.back() : home()} />
     <View style={styles.head}>
       <T variant="devanagari" style={styles.mark}>गुण</T>
       <T variant="title" style={styles.title}>{gunaOfferTitle}</T>
       <T variant="body" style={styles.body}>{gunaOfferIntro}</T>
+      {signedIn ? null : <T variant="item" style={styles.body}>{gunaSignInLine}</T>}
     </View>
     <View style={styles.rope}><GunaRope percents={{ sattva: 34, rajas: 34, tamas: 32 }} width={width - 2 * W.textPad} /></View>
     <View style={styles.rows}><CardRows>

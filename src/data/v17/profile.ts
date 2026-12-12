@@ -104,7 +104,8 @@ export function useInvolvement(): Involvement | undefined {
       reading: signedIn && reading && season ? { episodeId: reading.episode.id, title: reading.episode.title, mark: season.devanagari, number: reading.episode.number, total: season.episodeCount } : null,
       seva: signedIn ? { vibhaga: null, since: null } : null,
       dana: signedIn ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
-      membership: signedIn ? { programmeId: 'yuva-chetana', name: 'Yuva Chetana', mark: 'युवा', status: 'Member' } : null,
+      // PRG: programmes take a registration, not a membership; the team follows up (NEW-03.04).
+      membership: null,
       guna: guna && taken ? { name: gunaName[guna.dominant], takenOn: `${taken.day} ${taken.month}` } : null,
     };
   }, [status, mandala, reading, seasons, guna]);

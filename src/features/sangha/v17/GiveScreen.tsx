@@ -7,7 +7,7 @@ import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Scree
 import { photos, useDonationOptions, useGive, type PhotoKey } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { formatRupees, giftDay, ordinal } from './format';
+import { formatRupees, giftDay, ordinal, EIGHTY_G_CONFIRMED } from './format';
 import { Field, Foot, TitleBlock } from './parts';
 import { UpiSheet } from './UpiSheet';
 import { useAccountGate } from './useAccountGate';
@@ -29,7 +29,7 @@ export function GiveScreen() {
   const [choice, setChoice] = useState<string | undefined>(() => lastInput ? (presets.includes(lastInput.amount) ? String(lastInput.amount) : 'other') : presets.length ? undefined : 'other');
   const [other, setOther] = useState(() => lastInput && !presets.includes(lastInput.amount) ? String(lastInput.amount) : '');
   const [repeat, setRepeat] = useState(lastInput?.repeat ?? false);
-  const [want80G, setWant80G] = useState(!!lastInput?.pan);
+  const [want80G, setWant80G] = useState(EIGHTY_G_CONFIRMED && !!lastInput?.pan);
   const [pan, setPan] = useState(lastInput?.pan ?? '');
   const [picking, setPicking] = useState(false);
   const [sheet, setSheet] = useState(reopen === '1' && !!lastInput);
@@ -80,7 +80,7 @@ export function GiveScreen() {
       {presets.length ? <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} /> : null}
       {choice === 'other' ? <Field label="Amount in rupees" style={presets.length ? styles.other : undefined}><Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /></Field> : null}
     </View>
-    <View style={styles.toggles}>
+    {EIGHTY_G_CONFIRMED ? <View style={styles.toggles}>
       <CardRows>
         <View>
           <ListRow icon="receipt" title="80G tax receipt" meta={want80G ? undefined : 'We’ll ask for your PAN.'} right={<Toggle value={want80G} onValueChange={setWant80G} accessibilityLabel="80G tax receipt" />} />
@@ -88,7 +88,7 @@ export function GiveScreen() {
             {pan.length === 10 && !panOk ? <T variant="caption" color={colors.redText}>That doesn’t look like a PAN. It has five letters, four digits and a letter.</T> : null}</View> : null}
         </View>
       </CardRows>
-    </View>
+    </View> : null}
     <View style={styles.end} />
 
     <UpiSheet visible={sheet} onClose={() => setSheet(false)} busy={busy} onPick={app => pay(app)} onFail={() => pay('preview', true)} summary={summary}

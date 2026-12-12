@@ -25,3 +25,8 @@ export const gunaOfferIntro = 'Sattva, Rajas and Tamas find expression in your t
 export function gunaMeaning(g: Guna): { meaning: string; shows: string[] } {
   return { meaning: meanings[g], shows: characteristics[g] };
 }
+
+/** D8-G (confirmed): sign-in is required before the questionnaire. S08.03 and S08.04 are approved; S08.05 is new copy for review. */
+export const gunaSignInLine = 'Sign in to understand your present Guṇa tendencies.';
+export const gunaSignInCta = 'Sign In to Begin';
+export const gunaNotNow = 'Not now';

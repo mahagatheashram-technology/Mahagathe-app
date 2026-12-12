@@ -1,7 +1,7 @@
 import { Platform, Share } from 'react-native';
 
 import type { Receipt } from '@/data';
-import { formatRupees, fullDate } from './format';
+import { EIGHTY_G_CONFIRMED, formatRupees, fullDate } from './format';
 
 /**
  * Saves donation receipts so the "Download receipt" buttons work in the alpha (S57.04, S60.03).
@@ -17,7 +17,7 @@ function lines(r: Receipt): [string, string][] {
     ['Amount', formatRupees(r.amount)],
     ['To', `Mahagathe Foundation, for ${r.causeName}`],
     ['Type', r.repeat ? 'Monthly donation' : 'One-time donation'],
-    ...(r.has80G && r.panLast4 ? [['PAN', `ending ${r.panLast4}`] as [string, string]] : []),
+    ...(EIGHTY_G_CONFIRMED && r.has80G && r.panLast4 ? [['PAN', `ending ${r.panLast4}`] as [string, string]] : []),
   ];
 }
 
