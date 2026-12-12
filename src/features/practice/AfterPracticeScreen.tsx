@@ -34,7 +34,7 @@ export default function AfterPracticeScreen() {
       <T variant="body" tone="meta" style={styles.text}>
         {first ? 'That is today’s practice done. Come back tomorrow for the next.'
           : count.lit >= count.total ? MANDALA_COMPLETE
-          : `That is today’s practice done. ${countWord(count.total - count.lit)} to go, at your own pace.`}
+          : `That is today’s practice done. ${countWord(count.total - count.lit)} to go.`}
       </T>
     </View>
     {first && offer.answer !== 'none' ? <Card style={styles.card}>

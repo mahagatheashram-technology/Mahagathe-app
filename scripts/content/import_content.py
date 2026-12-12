@@ -75,7 +75,9 @@ for r in dr:
         'id': r['ID'].lower(), 'dayNumber': int(r['Day']), 'question': r['Question'], 'answer': answer,
         'distractors': [o for o in options if o != answer], 'options': options, 'reference': ref,
         'sanskrit': r['Sanskrit excerpt (draft)'], 'meaning': r['Meaning'], 'reflection': r['Think about it'],
-        'approved': True, 'reviewStatus': r['Status'],
+        # The delivery asks for some rows to be revised before publication (e.g. DR-017's distractor): keep them out of the daily set.
+        'approved': 'before publication' not in (r['Editorial notes'] or '').lower() or 'revise' not in (r['Editorial notes'] or '').lower(),
+        'reviewStatus': r['Status'],
     }
     out.append('  { ' + ', '.join(f'{k}: {js(v)}' for k, v in item.items()) + ' },\n')
 out.append('];\n')

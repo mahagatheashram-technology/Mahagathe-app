@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
 import { Emblem, ImageSlot, ListRow, CardRows, Card, Button, SearchBar, SectionTitle, Screen, Skeleton, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
-import { HELP_TOPICS, formatDay, totalVakyams, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useTodayVakyam, useVakyamThemes } from '@/data';
+import { HELP_TOPICS, formatDay, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useTodayVakyam, useVakyamThemes } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -16,7 +16,7 @@ export function WisdomTab() {
   const today = useTodayVakyam(); const resume = useContinueReading();
   const recent = useRecentVakyams(today?.id ?? undefined); const series = useSeries(); const guna = useGunaSummary();
   const saved = useSaved('all'); const links = useExternalLinks(); const saptagita = useOpenSaptagita(links);
-  const themes = useVakyamThemes(); const total = themes ? totalVakyams() : undefined;
+  const themes = useVakyamThemes(); const total = themes?.reduce((sum, t) => sum + t.count, 0);
   const reading = resume?.episode;
   return <Screen place="wisdom">
     <TabHeader title="Wisdom" meta="Understand our scriptures. Contemplate their teachings. Bring awareness to your everyday actions." />

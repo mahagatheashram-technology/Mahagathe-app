@@ -205,12 +205,15 @@ export function useVakyam(id: string | undefined): Vakyam | null | undefined {
   }, [id]);
 }
 
+/** Counts of words already out (dated today or earlier), like the backend. */
 export function useVakyamThemes() {
-  return fx.themeSummaries;
+  const day = istDay(useClock());
+  return useMemo(() => fx.themeSummaries.map(t => ({ ...t, count: fx.vakyams.filter(v => v.theme === t.theme && v.date <= day).length })), [day]);
 }
 
 export function useVakyamsByTheme(theme: VakyamTheme): Vakyam[] | undefined {
-  return useMemo(() => fx.vakyams.filter((v) => v.theme === theme), [theme]);
+  const day = istDay(useClock());
+  return useMemo(() => fx.vakyams.filter((v) => v.theme === theme && v.date <= day), [theme, day]);
 }
 
 export function useSavedVakyam(id: string) {

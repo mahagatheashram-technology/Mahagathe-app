@@ -39,7 +39,14 @@ async function present(ctx: Pick<QueryCtx, "db">, item: Doc<"episodes">) {
   if (!season || !isPublished(season) || !(await visibleEpisode(ctx, item)))
     return null;
   const list = await episodesFor(ctx, season);
-  const next = list.find((row) => row.number > item.number);
+  let next: Doc<"episodes"> | undefined = list.find((row) => row.number > item.number);
+  if (!next) {
+    // The last episode of a parva leads on to the first of the next published parva.
+    const later = (await ctx.db.query("seasons").withIndex("by_status", (q) => q.eq("status", "published")).collect())
+      .filter((s) => isPublished(s) && s.number > season.number)
+      .sort((a, b) => a.number - b.number);
+    for (const s of later) { next = (await episodesFor(ctx, s))[0]; if (next) break; }
+  }
   return {
     id: item.slug,
     seasonId: season.slug,

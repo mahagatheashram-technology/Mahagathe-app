@@ -44,20 +44,22 @@ export const byId = query({
     return item ? toVakyam(ctx, item) : null;
   },
 });
+/** A Vākyam dated after today is scheduled, not out yet (mock does the same). */
+const released = (row: { publishDate: string }, now: number) => row.publishDate <= dayKey(now);
 export const themes = query({
   args: {},
   returns: v.array(
     v.object({ theme: V.theme, label: v.string(), count: v.number() }),
   ),
   handler: async (ctx) => {
-    await observeClock(ctx);
+    const now = await observeClock(ctx);
     const rows = await ctx.db
       .query("vakyams")
       .withIndex("by_status_date", (q) => q.eq("status", "published"))
       .collect();
     const visible = (
       await Promise.all(
-        rows.filter((row) => isPublished(row)).map((row) => toVakyam(ctx, row)),
+        rows.filter((row) => isPublished(row) && released(row, now)).map((row) => toVakyam(ctx, row)),
       )
     ).filter((row) => row !== null);
     return (Object.keys(THEME_LABELS) as (keyof typeof THEME_LABELS)[]).map(
@@ -73,7 +75,7 @@ export const byTheme = query({
   args: { theme: V.theme },
   returns: v.array(V.vakyamResult),
   handler: async (ctx, { theme }) => {
-    await observeClock(ctx);
+    const now = await observeClock(ctx);
     const rows = await ctx.db
       .query("vakyams")
       .withIndex("by_status_theme", (q) =>
@@ -81,7 +83,7 @@ export const byTheme = query({
       )
       .collect();
     const results = await Promise.all(
-      rows.filter((row) => isPublished(row)).map((row) => toVakyam(ctx, row)),
+      rows.filter((row) => isPublished(row) && released(row, now)).map((row) => toVakyam(ctx, row)),
     );
     return results.filter((row) => row !== null);
   },
@@ -93,7 +95,7 @@ export const search = query({
     episodes: v.array(v.object({ ...V.episodeSummary, seasonTitle: v.string(), boriRange: v.string() })),
   }),
   handler: async (ctx, { text, limit = 50 }) => {
-    await observeClock(ctx);
+    const now = await observeClock(ctx);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new ConvexError("Limit must be 1–100.");
     const result: WisdomSearchResult = { vakyams: [], episodes: [] };
     const term = text.trim().slice(0, 200);
@@ -101,7 +103,7 @@ export const search = query({
     // Indexed, streaming published-only reads preserve W-14's transliteration
     // and word-prefix matching, unlike Convex's tokenised full-text semantics.
     for await (const row of ctx.db.query("vakyams").withIndex("by_status", q => q.eq("status", "published"))) {
-      if (!isPublished(row) || !matchesFolded(foldForSearch(`${row.text} ${row.meaning} ${THEME_LABELS[row.theme]} vakyam guru`), term)) continue;
+      if (!isPublished(row) || !released(row, now) || !matchesFolded(foldForSearch(`${row.text} ${row.meaning} ${THEME_LABELS[row.theme]} vakyam guru`), term)) continue;
       const value = await toVakyam(ctx, row);
       if (value) result.vakyams.push(value);
       if (result.vakyams.length >= limit) break;
@@ -211,9 +213,9 @@ export const catalogue = query({
   args: { theme: v.optional(V.theme) },
   returns: v.array(v.object({ month: v.string(), label: v.string(), vakyams: v.array(V.vakyamResult) })),
   handler: async (ctx, { theme }) => {
-    await observeClock(ctx);
+    const now = await observeClock(ctx);
     const rows = theme ? await ctx.db.query('vakyams').withIndex('by_status_theme', q => q.eq('status', 'published').eq('theme', theme)).collect() : await ctx.db.query('vakyams').withIndex('by_status_date', q => q.eq('status', 'published')).order('desc').collect();
-    const items = await Promise.all(rows.filter(row => isPublished(row)).map(row => toVakyam(ctx, row)));
+    const items = await Promise.all(rows.filter(row => isPublished(row) && released(row, now)).map(row => toVakyam(ctx, row)));
     return groupVakyams(items.filter(row => row !== null));
   },
 });

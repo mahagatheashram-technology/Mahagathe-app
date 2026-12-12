@@ -666,7 +666,8 @@ void test("T-10: future and expired published records never leak in queries", as
     (await t.query(api.wisdom.themes, {})).find(
       (row) => row.theme === "inner-life",
     )?.count,
-    fixtures.vakyams.filter(item => item.theme === "inner-life" && item.id !== "vk-001").length,
+    // Only words already released (dated today or earlier) count.
+    fixtures.vakyams.filter(item => item.theme === "inner-life" && item.id !== "vk-001" && item.date <= dayKey(Date.now())).length,
   );
 });
 
@@ -1213,4 +1214,16 @@ void test('content delivery: seed replaces the old sample sayings in demo rows, 
   const row = await t.query(api.wisdom.byId, { id: 'vk-001' });
   assert.equal(row?.text, fixtures.vakyams[0].text);
   assert.equal(row?.date, fixtures.vakyams[0].date);
+});
+
+void test('content delivery: unreleased Vākyams stay hidden, episodes run on across parvas, riddles flagged for revision stay out', async () => {
+  const t = await setup();
+  const today = dayKey(Date.now());
+  const shown = (await t.query(api.wisdom.catalogue, {})).flatMap(g => g.vakyams);
+  assert.ok(shown.every(v => v.date <= today));
+  assert.equal(shown.length, fixtures.vakyams.filter(v => v.date <= today).length);
+  const lastAdi = fixtures.episodes.filter(e => e.seasonId === 'adi').at(-1)!;
+  assert.equal((await t.query(api.itihasa.episode, { id: lastAdi.id }))?.nextEpisodeId, 'sabha-e1');
+  assert.equal(lastAdi.nextEpisodeId, 'sabha-e1');
+  assert.equal(fixtures.yakshaQuestions.find(q => q.id === 'dr-017')?.approved, false);
 });
