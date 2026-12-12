@@ -86,8 +86,9 @@ export function dayOffset(start: string, day: string): number {
   );
 }
 
-/** The single policy boundary for D-23. All callers pass authoritative IST day keys.
- * Duplicate audit rows never increase progress; calendar gaps never expire it.
+/** The single policy boundary for D-23 (confirmed, delivery 06): 40 consecutive days, one lamp per
+ * completed day, repeat sittings add nothing, and a missed day starts the Mandala again at Day 1.
+ * All callers pass authoritative IST day keys. Once 40 consecutive days are reached the Mandala stays complete.
  */
 export function mandalaRule(
   start: string,
@@ -95,12 +96,19 @@ export function mandalaRule(
   completions: readonly string[],
   countedTodayElsewhere = false,
 ) {
-  const completed = new Set(
-    completions.filter((day) => day >= start && day <= today),
-  );
-  const sittingsDone = Math.min(MANDALA_LENGTH, completed.size);
-  const todayComplete = completed.has(today);
-  const complete = sittingsDone === MANDALA_LENGTH;
+  const days = [...new Set(completions.filter((day) => day >= start && day <= today))].sort();
+  let run = 0;
+  let previous: string | null = null;
+  let complete = false;
+  for (const day of days) {
+    run = previous !== null && dayOffset(previous, day) === 1 ? run + 1 : 1;
+    previous = day;
+    if (run >= MANDALA_LENGTH) { complete = true; break; }
+  }
+  const todayComplete = days.includes(today);
+  // The current run survives only if its last day is today or yesterday; otherwise a day was missed.
+  const alive = previous !== null && dayOffset(previous, today) <= 1;
+  const sittingsDone = complete ? MANDALA_LENGTH : alive ? run : 0;
   const decision = todayComplete
     ? "existing"
     : today < start

@@ -11,6 +11,8 @@ export const MANDALA_COMMITMENT = 'Set aside time every day for your practice. L
 export const MANDALA_RULES = 'Practise Samatha Meditation for 40 consecutive days. Each completed day lights one lamp. Additional sittings on the same day do not light additional lamps. Should you miss a day, begin the Mandala again. Guru Vākyam Mananam remains a separate practice and does not count towards the Mandala.';
 /** S27.07 / S32.05. */
 export const MANDALA_COMPLETE = 'You have completed your 40-day Samatha Mandala. Continue your practice with sincerity and awareness. You are now eligible to receive further guidance in Dhyanbhaari.';
+/** S27.06: after a missed day the count is back to zero (D-23). */
+export const MANDALA_RESTART = 'Bandhu, begin again with awareness and renewed commitment.';
 /** S25.15 / S25.16 / S25.17. */
 export const DHYANBHAARI_LOCKED = 'Prepare yourself through consistent Samatha Meditation. Complete your 40-day Mandala to become eligible to learn Dhyanbhaari.';
 export const DHYANBHAARI_ELIGIBLE = 'Continue your journey of understanding under the guidance of Mahagathe. Connect with us to learn Dhyanbhaari in person.';

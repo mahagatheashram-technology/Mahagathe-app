@@ -80,10 +80,9 @@ export const practices: Practice[] = [
   { id: 'dhyanbhaari', title: 'Dhyanbhaari', subtitle: 'Learned in person', description: '[Practice instructions, as approved]', durationSec: 0, access: 'enrolled', preparation: [], order: 1 },
 ];
 
-/** Mandala as drawn in MandalaV3: day 12, day 6 missed, days 1–5 & 7–11 sat. */
+/** Demo Mandala on day 12: days 1–11 sat in a row (D-23: a missed day would start it again). */
 export const mandalaDays: MandalaDayState[] = Array.from({ length: 40 }, (_, i) => {
   const d = i + 1;
-  if (d === 6) return 'missed';
   if (d < 12) return 'sat';
   if (d === 12) return 'today';
   return 'future';

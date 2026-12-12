@@ -5,7 +5,7 @@ import { useCurrentTime, useMandala, usePracticeCount } from '@/data';
 import { formatStartDate } from '@/features/sadhana/format';
 import { BottomActions, Button, Card, DetailHeader, LampRing, Screen, Skeleton, T } from '@/components/ui/v17';
 import { v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { BEGIN_PRACTICE, MANDALA_COMMITMENT, MANDALA_COMPLETE, MANDALA_RULES } from './copy';
+import { BEGIN_PRACTICE, MANDALA_COMMITMENT, MANDALA_COMPLETE, MANDALA_RESTART, MANDALA_RULES } from './copy';
 
 function lastPracticeLabel(value: string, now: number) {
   const indiaDay = (date: number) => Math.floor((date + 330 * 60000) / 86400000);
@@ -21,6 +21,8 @@ export default function MandalaScreen() {
   const mandala = useMandala();
   const now = useCurrentTime();
   const lit = count?.lit ?? 0;
+  // A Mandala with earlier sittings but no lamps lit now was broken by a missed day (D-23).
+  const restarted = count !== undefined && lit === 0 && !!mandala?.lastSittingAt;
   const sub = count === undefined || lit === 0 || !mandala ? null
     : `Begun ${formatStartDate(mandala.startDate)}.${mandala.lastSittingAt ? ` Last practice ${lastPracticeLabel(mandala.lastSittingAt, now)}.` : ''}`;
   return <Screen place="practice" footer={<BottomActions>
@@ -31,6 +33,7 @@ export default function MandalaScreen() {
       <T variant="title">Samatha Mandala</T>
       <T variant="body" tone="meta">{MANDALA_COMMITMENT}</T>
       {sub ? <T variant="body" tone="meta">{sub}</T> : null}
+      {restarted ? <T variant="body">{MANDALA_RESTART}</T> : null}
     </View>
     <View style={styles.ring}>{count === undefined ? <Skeleton width={Z.player.mandalaRing} height={Z.player.mandalaRing} /> : <LampRing lit={lit} size={Z.player.mandalaRing} place="practice" />}</View>
     <Card style={styles.rules}>
