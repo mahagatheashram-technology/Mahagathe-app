@@ -11,6 +11,7 @@ import {
   sourceApproved,
 } from "./lib/content";
 import * as V from "./lib/validators";
+import { explorerMayRead } from "./lib/logic";
 
 export async function visibleEpisode(
   ctx: Pick<QueryCtx, "db">,
@@ -34,19 +35,26 @@ async function episodesFor(ctx: Pick<QueryCtx, "db">, season: Doc<"seasons">) {
     .filter((row) => row !== null)
     .sort((a, b) => a.number - b.number);
 }
-async function present(ctx: Pick<QueryCtx, "db">, item: Doc<"episodes">) {
+async function publishedSeasons(ctx: Pick<QueryCtx, "db">) {
+  return (await ctx.db.query("seasons").withIndex("by_status", (q) => q.eq("status", "published")).collect())
+    .filter((s) => isPublished(s))
+    .sort((a, b) => a.number - b.number);
+}
+/** `explorer`: the reader has no account, so episodes past the first three come back locked, without their text (ACC-06). */
+async function present(ctx: Pick<QueryCtx, "db">, item: Doc<"episodes">, explorer = false) {
   const season = await ctx.db.get(item.seasonId);
   if (!season || !isPublished(season) || !(await visibleEpisode(ctx, item)))
     return null;
   const list = await episodesFor(ctx, season);
   let next: Doc<"episodes"> | undefined = list.find((row) => row.number > item.number);
-  if (!next) {
-    // The last episode of a parva leads on to the first of the next published parva.
-    const later = (await ctx.db.query("seasons").withIndex("by_status", (q) => q.eq("status", "published")).collect())
-      .filter((s) => isPublished(s) && s.number > season.number)
-      .sort((a, b) => a.number - b.number);
-    for (const s of later) { next = (await episodesFor(ctx, s))[0]; if (next) break; }
+  let previous: Doc<"episodes"> | undefined = [...list].reverse().find((row) => row.number < item.number);
+  if (!next || !previous) {
+    // The ends of a parva lead on to the neighbouring published parvas.
+    const all = await publishedSeasons(ctx);
+    for (const s of all.filter((x) => x.number > season.number)) { if (next) break; next = (await episodesFor(ctx, s))[0]; }
+    for (const s of all.filter((x) => x.number < season.number).reverse()) { if (previous) break; previous = (await episodesFor(ctx, s)).at(-1); }
   }
+  const locked = explorer && !explorerMayRead(season.number, item.number);
   return {
     id: item.slug,
     seasonId: season.slug,
@@ -56,10 +64,12 @@ async function present(ctx: Pick<QueryCtx, "db">, item: Doc<"episodes">) {
     seasonTitle: season.title,
     totalInSeason: list.length,
     boriRange: item.boriRange,
-    paragraphs: item.paragraphs,
-    reflection: item.reflection,
-    questions: item.questions,
+    paragraphs: locked ? [] : item.paragraphs,
+    reflection: locked ? "" : item.reflection,
+    questions: locked ? [] : item.questions,
     nextEpisodeId: next?.slug ?? null,
+    previousEpisodeId: previous?.slug ?? null,
+    ...(locked ? { locked: true } : {}),
     ...(item.reviewStatus === undefined ? {} : { reviewStatus: item.reviewStatus }),
   };
 }
@@ -98,7 +108,8 @@ export const seasonEpisodes = query({
     const season = await publishedBySlug(ctx, "seasons", seasonId);
     if (!season) return [];
     const list = await episodesFor(ctx, season);
-    const values = await Promise.all(list.map((row) => present(ctx, row)));
+    const explorer = (await getUser(ctx)) === null;
+    const values = await Promise.all(list.map((row) => present(ctx, row, explorer)));
     return values.filter((row) => row !== null);
   },
 });
@@ -108,7 +119,7 @@ export const episode = query({
   handler: async (ctx, { id }) => {
     await observeClock(ctx);
     const item = await publishedBySlug(ctx, "episodes", id);
-    return item ? present(ctx, item) : null;
+    return item ? present(ctx, item, (await getUser(ctx)) === null) : null;
   },
 });
 export const continueReading = query({
@@ -123,9 +134,19 @@ export const continueReading = query({
       .withIndex("by_user_updated", (q) => q.eq("userId", user._id))
       .order("desc")
       .first();
-    if (!last || last.progress >= 1) return null;
-    const item = await ctx.db.get(last.episodeId);
+    if (!last) return null;
+    let item = await ctx.db.get(last.episodeId);
     if (!item || !(await visibleEpisode(ctx, item))) return null;
+    let progress = last.progress;
+    if (progress >= 1) {
+      // D07 / MHB-06: a finished episode resumes at the next one, from the top (or where it was left).
+      const nextSlug = (await present(ctx, item))?.nextEpisodeId;
+      const nextItem = nextSlug ? await publishedBySlug(ctx, "episodes", nextSlug) : null;
+      if (!nextItem || !(await visibleEpisode(ctx, nextItem))) return null;
+      const row = await ctx.db.query("readingPositions").withIndex("by_user_episode", (q) => q.eq("userId", user._id).eq("episodeId", nextItem._id)).unique();
+      item = nextItem;
+      progress = row && row.progress < 1 ? row.progress : 0;
+    }
     const season = await ctx.db.get(item.seasonId);
     if (!season || !isPublished(season)) return null;
     return {
@@ -139,10 +160,10 @@ export const continueReading = query({
         seasonDevanagari: season.devanagari,
         seasonRoman: season.roman,
       },
-      progress: last.progress,
+      progress,
       minutesLeft: Math.max(
         1,
-        Math.round(item.readMinutes * (1 - last.progress)),
+        Math.round(item.readMinutes * (1 - progress)),
       ),
     };
   },

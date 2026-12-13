@@ -27,6 +27,7 @@ import { THEME_LABELS } from './types';
 import { deliveredVakyams } from './content/vakyams';
 import { deliveredRiddles } from './content/riddles';
 import { PARVAS, deliveredEpisodes } from './content/mahabharata';
+import { splitIntoParagraphs } from './paragraphs';
 
 const MAHAMUNI = 'Mahamuni';
 /** Attribution line as delivered (copy S11.06 / S17.11 / S37.03). */
@@ -108,7 +109,7 @@ const numberInParva = (index: number) => deliveredEpisodes.slice(0, index + 1).f
 export const episodes: Episode[] = deliveredEpisodes.map((e, i) => {
   const parva = PARVAS.find(p => p.key === e.parva)!;
   const n = numberInParva(i);
-  const next = deliveredEpisodes[i + 1];
+  const next = deliveredEpisodes[i + 1]; const previous = deliveredEpisodes[i - 1];
   return {
     id: episodeId(e.parva, n),
     seasonId: parva.id,
@@ -119,10 +120,12 @@ export const episodes: Episode[] = deliveredEpisodes.map((e, i) => {
     totalInSeason: deliveredEpisodes.filter(x => x.parva === e.parva).length,
     // The bank cites Debroy's numbered sections, not BORI chapter and verse (verification pending).
     boriRange: `${parva.name} Parva, Debroy ${e.debroySections.includes('–') ? 'sections' : 'section'} ${e.debroySections}`,
-    paragraphs: [e.story],
+    // MHB-01: whole sentences regrouped into short paragraphs; the words are the delivery's.
+    paragraphs: splitIntoParagraphs(e.story),
     reflection: e.reflection,
     questions: [],
     nextEpisodeId: next ? episodeId(next.parva, numberInParva(i + 1)) : null,
+    previousEpisodeId: previous ? episodeId(previous.parva, numberInParva(i - 1)) : null,
     reviewStatus: e.reviewStatus,
   };
 });

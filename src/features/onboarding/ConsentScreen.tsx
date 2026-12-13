@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,7 +12,9 @@ import { FlowFrame, FlowTitle, Hint, flowGutter } from './Flow';
 export default function ConsentScreen() {
   const router = useRouter(); const { colors } = useTheme();
   const [phone, setPhone] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
-  const done = () => router.replace('/gunometer/intro');
+  // PRO-05: from Edit Profile the person returns to Profile; first open goes on to the Gunometer.
+  const { then } = useLocalSearchParams<{ then?: string }>();
+  const done = () => router.replace(then === '/profile' ? '/profile' : '/gunometer/intro');
   const send = async () => {
     if (busy) return;
     setBusy(true); setError(null);

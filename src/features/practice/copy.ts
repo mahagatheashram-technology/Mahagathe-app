@@ -5,10 +5,22 @@ export function countWord(n: number): string {
   const word = n < 20 ? ones[n] : `${tens[Math.floor(n / 10)]}${n % 10 ? `-${ones[n % 10]}` : ''}`;
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
-/** S25.13 / S27.02: line under the lamp ring and under the Mandala title. */
-export const MANDALA_COMMITMENT = 'Set aside time every day for your practice. Let consistency become a natural part of your life.';
-/** S27.03. Guru Vākyam Mananam does not count towards the Mandala (D7). */
-export const MANDALA_RULES = 'Practise Samatha Meditation for 40 consecutive days. Each completed day lights one lamp. Additional sittings on the same day do not light additional lamps. Should you miss a day, begin the Mandala again. Guru Vākyam Mananam remains a separate practice and does not count towards the Mandala.';
+/** PRA-09 (replaces S25.13 / S27.02 "Set aside time…"): line under the lamp ring and under the Mandala title. */
+export const MANDALA_COMMITMENT = 'Every day, dedicate some time to yourself.';
+/** S27.03, with the Release 1 sitting length (D02) and without Mananam (D01, PRA-11). */
+export const MANDALA_RULES = 'Practise Samatha Meditation for 40 consecutive days. Each day you complete a 15-minute sitting lights one lamp. Additional sittings on the same day do not light additional lamps. Should you miss a day, begin the Mandala again.';
+/** D02: a sitting lights a lamp after 15 minutes: about seven minutes of guided audio, then silent practice. */
+export const SITTING_MINUTES = 15;
+export const SITTING_SECONDS = SITTING_MINUTES * 60;
+/** PRA-10: two to three lines on what Samatha Meditation is (brief §07). */
+export const SAMATHA_INTRO = 'Samatha Meditation is a practice of being present to yourself and existence. Through consistent practice, cultivate awareness and steadiness in thought and action.';
+/** PRA-08. */
+export const CURRENT_PHASE = 'Current phase: Samatha Meditation';
+/** ACC-03 (brief §06). */
+export const SIGN_IN_TO_PRACTISE = 'Sign in to begin your Samatha practice.';
+export const SIGN_IN_TO_BEGIN = 'Sign In to Begin';
+/** PRA-04: ending before 15 minutes leaves today's lamp unlit. */
+export const EARLY_END = 'Your lamp lights after 15 minutes of practice. End now without lighting today’s lamp?';
 /** S27.07 / S32.05. */
 export const MANDALA_COMPLETE = 'You have completed your 40-day Samatha Mandala. Continue your practice with sincerity and awareness. You are now eligible to receive further guidance in Dhyanbhaari.';
 /** S27.06: after a missed day the count is back to zero (D-23). */

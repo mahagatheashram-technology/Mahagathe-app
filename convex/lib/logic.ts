@@ -168,3 +168,9 @@ export function isDayKey(value: string): boolean {
     Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value
   );
 }
+
+/** MHB-09 / MHB-10 / ACC-05: Explorers (no account) may read the first three episodes of the first parva. */
+export const EXPLORER_EPISODE_LIMIT = 3;
+export function explorerMayRead(seasonNumber: number, episodeNumber: number): boolean {
+  return seasonNumber === 1 && episodeNumber <= EXPLORER_EPISODE_LIMIT;
+}

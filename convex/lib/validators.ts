@@ -341,6 +341,8 @@ export const episodeResult = v.object({
   reflection: v.string(),
   questions: v.array(question),
   nextEpisodeId: v.union(v.string(), v.null()),
+  previousEpisodeId: v.optional(v.union(v.string(), v.null())),
+  locked: v.optional(v.boolean()),
   reviewStatus: v.optional(v.string()),
 });
 export const readingResult = v.object({

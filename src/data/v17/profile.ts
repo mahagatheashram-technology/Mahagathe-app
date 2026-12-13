@@ -9,6 +9,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
 import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
+import { READING_REMINDER_DEFAULT } from '../readingReminder';
 
 // ───────────────────────────── Small formatting helpers ─────────────────────────────
 
@@ -65,7 +66,9 @@ export function useProfileIdentity(): ProfileIdentity | undefined {
     const name = (signedIn ? profile?.displayName?.trim() : '') || onboarding.name?.trim() || '';
     const ageBand: AgeBand | null = (signedIn ? profile?.ageBand : null) ?? (onboarding.ageBand ? profileAgeBand(onboarding.ageBand) : null);
     // A guest sees their own onboarding wording ("40–59"), not the account band it maps to.
-    const label = (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label ?? ageBandLabel(ageBand);
+    // PRO-02: the band chosen on this phone (onboarding or Edit Profile) keeps its own wording when it matches the account.
+    const chosen = onboarding.ageBand && (!signedIn || !profile?.ageBand || profileAgeBand(onboarding.ageBand) === profile.ageBand) ? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label : undefined;
+    const label = chosen ?? (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ageBandLabel(ageBand);
     return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
   }, [session.status, signedIn, profile, onboarding, setName]);
 }
@@ -131,12 +134,15 @@ export function usePlans(): Plan[] | undefined {
 export type Reminder = { /** "HH:mm" 24-hour; null until a time is chosen. */ time: string | null; on: boolean };
 export type Reminders = {
   daily: Reminder; word: Reminder; gatherings: { on: boolean };
+  /** NOT-01 / D05: the daily Mahābhārata reading reminder, 7 PM unless the person picks another time. */
+  reading: Reminder;
+  setReading: (patch: Partial<Reminder>) => void;
   setDaily: (patch: Partial<Reminder>) => void;
   setWord: (patch: Partial<Reminder>) => void;
   setGatherings: (on: boolean) => void;
 };
-type ReminderState = Pick<Reminders, 'daily' | 'word' | 'gatherings'>;
-const initialReminders = (): ReminderState => ({ daily: { time: null, on: false }, word: { time: '07:00', on: false }, gatherings: { on: true } });
+type ReminderState = Pick<Reminders, 'daily' | 'word' | 'gatherings' | 'reading'>;
+const initialReminders = (): ReminderState => ({ daily: { time: null, on: false }, word: { time: '07:00', on: false }, gatherings: { on: true }, reading: { time: READING_REMINDER_DEFAULT, on: true } });
 let reminders = initialReminders();
 const reminderListeners = new Set<() => void>();
 const subscribeReminders = (l: () => void) => { reminderListeners.add(l); return () => { reminderListeners.delete(l); }; };
@@ -145,13 +151,14 @@ function patchReminders(next: Partial<ReminderState>) { reminders = { ...reminde
 const setDaily = (patch: Partial<Reminder>) => patchReminders({ daily: { ...reminders.daily, ...patch } });
 const setWord = (patch: Partial<Reminder>) => patchReminders({ word: { ...reminders.word, ...patch } });
 const setGatherings = (on: boolean) => patchReminders({ gatherings: { on } });
+const setReading = (patch: Partial<Reminder>) => patchReminders({ reading: { ...reminders.reading, ...patch } });
 /** Signing out or deleting the account forgets this phone's reminders. */
 const resetReminders = () => patchReminders(initialReminders());
 
 /** Works for guests too (reminders live on the phone). Notification permission is asked elsewhere. */
 export function useReminders(): Reminders {
   const state = useSyncExternalStore(subscribeReminders, getReminders, getReminders);
-  return useMemo(() => ({ ...state, setDaily, setWord, setGatherings }), [state]);
+  return useMemo(() => ({ ...state, setDaily, setWord, setGatherings, setReading }), [state]);
 }
 
 // ───────────────────────────── Saved ─────────────────────────────

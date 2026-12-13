@@ -1,19 +1,22 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { useDailyReminder, usePracticeCount, useTodayPractice } from '@/data';
+import { useDailyReminder, usePracticeCount, useSession, useTodayPractice } from '@/data';
 import { formatReminder } from '@/features/sadhana/format';
 import {
   Button, CardRows, ListRow, LampRing, LockDot, MoreLink, NumDot, Screen, SectionTitle,
-  Skeleton, SlotText, T, TabHeader,
+  Skeleton, T, TabHeader,
 } from '@/components/ui/v17';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { BEGIN_PRACTICE, DHYANBHAARI_CTA, DHYANBHAARI_ELIGIBLE, DHYANBHAARI_LOCKED, MANDALA_COMMITMENT } from './copy';
+import {
+  BEGIN_PRACTICE, CURRENT_PHASE, DHYANBHAARI_CTA, DHYANBHAARI_ELIGIBLE, DHYANBHAARI_LOCKED, MANDALA_COMMITMENT, SAMATHA_INTRO,
+  SIGN_IN_TO_BEGIN, SIGN_IN_TO_PRACTISE, SITTING_MINUTES,
+} from './copy';
 
-/** Practice tab: lamps, begin, the path of practice, the daily reminder. */
+/** Practice tab: lamps, begin, the path of practice, the daily reminder. Explorers get the information and a sign-in (ACC-02 / ACC-03). */
 export function PracticeScreen() {
-  const router = useRouter();
+  const router = useRouter(); const { canUsePersonalFeatures: member } = useSession();
   const { place } = useTheme();
   const count = usePracticeCount();
   const reminder = useDailyReminder();
@@ -23,13 +26,19 @@ export function PracticeScreen() {
   const accent = place('practice').accent;
   return <Screen place="practice">
     <TabHeader title="Practice" />
-    <View style={styles.hero}>
+    {member ? <View style={styles.hero}>
       {count === undefined ? <Skeleton width={Z.lampRing} height={Z.lampRing} />
         : <LampRing lit={count.lit} size={200} place="practice" />}
       {count && !first ? <MoreLink color={accent} onPress={() => router.push('/mandala')} style={styles.centre}>See your Mandala</MoreLink> : null}
       {count ? <T variant="body" tone="meta" style={[styles.copy, { marginTop: first ? S.row : 0 }]}>{MANDALA_COMMITMENT}</T> : null}
       <Button icon="play" label={BEGIN_PRACTICE} disabled={count === undefined} onPress={() => router.push('/practice/checklist')} />
-    </View>
+    </View> : <View style={styles.guest}>
+      {/* ACC-04 / PRA-01: no lamps or Mandala progress without an account. */}
+      <T variant="section">{practice?.title ?? 'Samatha Meditation'}</T>
+      <T variant="body" tone="meta">{SAMATHA_INTRO}</T>
+      <T variant="body">{SIGN_IN_TO_PRACTISE}</T>
+      <Button label={SIGN_IN_TO_BEGIN} style={styles.guestButton} onPress={() => router.push({ pathname: '/sign-in', params: { then: '/practice/checklist', reason: 'practice' } })} />
+    </View>}
     <SectionTitle>The path of practice</SectionTitle>
     <CardRows style={styles.card}>
       <View style={styles.step}>
@@ -37,9 +46,10 @@ export function PracticeScreen() {
         <View style={styles.stepCopy}>
           <T variant="item">{practice?.title ?? ''}</T>
           {practice ? <T variant="caption" tone="meta">{practice.subtitle}</T> : null}
-          {practice ? <T variant="meta">{practice.description}</T> : null}
-          <SlotText variant="meta" parts={['About', { slot: 'N' }, 'min.']} />
-          {first ? null : <T variant="caption" color={accent} style={styles.practising}>You’re practising this</T>}
+          {/* PRA-10: Explorers already read this above the sign-in button. */}
+          {member ? <T variant="meta">{SAMATHA_INTRO}</T> : null}
+          <T variant="meta">About {SITTING_MINUTES} min.</T>
+          {member ? <T variant="caption" color={accent} style={styles.practising}>{CURRENT_PHASE}</T> : null}
         </View>
       </View>
       <View style={styles.step}>
@@ -60,6 +70,8 @@ export function PracticeScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', paddingHorizontal: S.gutter, paddingTop: S.row },
   centre: { alignSelf: 'center' },
+  guest: { paddingHorizontal: S.gutter + S.xs, paddingTop: S.row, gap: S.sm },
+  guestButton: { marginTop: S.md },
   copy: { textAlign: 'center', marginHorizontal: S.row, marginBottom: S.header },
   card: { marginHorizontal: S.gutter },
   step: { flexDirection: 'row', gap: S.row + S.xxs, padding: S.cardPad },

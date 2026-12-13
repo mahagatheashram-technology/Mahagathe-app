@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomActions, Button, Input, Option, Sheet, T, TimeWheel, type WheelTime } from '@/components/ui/v17';
-import { formatReminderTime, formatRupees } from '@/data';
+import { ONBOARDING_AGE_BANDS, formatReminderTime, formatRupees, type OnboardingAgeBand } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Appearance } from '@/theme/tokens';
 import { v17Size as Z, v17Space as S } from '@/theme/tokens';
@@ -68,6 +68,26 @@ function NameBody({ name, onSave, onClose }: { name: string; onSave: (name: stri
       <Button label="Save" disabled={!draft.trim() || busy} onPress={save} />
       <Button label="Cancel" kind="tertiary" disabled={busy} onPress={onClose} />
     </BottomActions>
+  </>;
+}
+
+/** PRO-02 / PRO-03: change the age band (the approved bands only). Saving an under-18 band goes on to guardian consent. */
+export function AgeSheet({ visible, value, onSave, onClose }: { visible: boolean; value: OnboardingAgeBand | undefined; onSave: (band: OnboardingAgeBand) => Promise<void>; onClose: () => void }) {
+  return <Sheet visible={visible} onClose={onClose} title="Age group"><AgeBody value={value} onSave={onSave} onClose={onClose} /></Sheet>;
+}
+function AgeBody({ value, onSave, onClose }: { value: OnboardingAgeBand | undefined; onSave: (band: OnboardingAgeBand) => Promise<void>; onClose: () => void }) {
+  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const { colors } = useTheme();
+  const choose = async (band: OnboardingAgeBand) => {
+    setBusy(true); setFailed(false);
+    try { await onSave(band); } catch { setFailed(true); } finally { setBusy(false); }
+  };
+  return <>
+    <T variant="meta" style={{ fontSize: Z.smallText }}>Only an age band, never your birthday. If you are under 18, we will seek consent from your parent or guardian.</T>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Age group" style={styles.options}>
+      {ONBOARDING_AGE_BANDS.map(b => <Option key={b.value} label={b.label} selected={value === b.value} onPress={() => { if (!busy) void choose(b.value); }} />)}
+    </View>
+    {failed ? <T variant="meta" color={colors.redText} accessibilityLiveRegion="polite">We could not save this. Please try again.</T> : null}
+    <Button label="Cancel" kind="tertiary" disabled={busy} onPress={onClose} />
   </>;
 }
 

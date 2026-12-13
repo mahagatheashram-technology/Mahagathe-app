@@ -54,12 +54,19 @@ function useDevice() {
  * `?mgOffline=1` makes the player's audio fail, `?mgReminder=06:00` sets a reminder time. Never active with a live backend.
  */
 const demo = (() => {
-  const base = { lit: null as number | null, offline: false, reminder: null as string | null };
+  const base = { lit: null as number | null, offline: false, reminder: null as string | null, sitting: null as number | null };
   if (isLiveBackend || Platform.OS !== 'web' || typeof window === 'undefined') return base;
   const q = new URLSearchParams(window.location.search);
   const lit = Number(q.get('mgLit'));
-  return { lit: q.has('mgLit') && Number.isFinite(lit) ? Math.max(0, Math.min(TOTAL_LAMPS, Math.floor(lit))) : null, offline: q.get('mgOffline') === '1', reminder: q.get('mgReminder') };
+  const sitting = Number(q.get('mgSitting'));
+  return { lit: q.has('mgLit') && Number.isFinite(lit) ? Math.max(0, Math.min(TOTAL_LAMPS, Math.floor(lit))) : null, offline: q.get('mgOffline') === '1', reminder: q.get('mgReminder'),
+    sitting: q.has('mgSitting') && sitting > 0 ? Math.floor(sitting) : null };
 })();
+/** D02 / PRA-03: seconds of practice before a sitting lights a lamp (15 minutes; `?mgSitting=` shortens it on web demos only). */
+export const QUALIFYING_SITTING_SEC = 15 * 60;
+export const qualifyingSittingSec = () => demo.sitting ?? QUALIFYING_SITTING_SEC;
+/** PRA-03 / PRA-04: only a sitting of at least the qualifying length lights a lamp. */
+export const sittingQualifies = (practisedSec: number, requiredSec = qualifyingSittingSec()) => practisedSec >= requiredSec;
 let demoLit = demo.lit;
 if (demo.reminder) device = { ...device, reminderTime: demo.reminder };
 

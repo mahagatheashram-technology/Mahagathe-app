@@ -25,7 +25,7 @@ export default function AgeScreen() {
   };
   return <FlowFrame><Screen place="none" scroll={false} footer={<BottomActions><Button label="Continue" disabled={!band || busy} onPress={next} /></BottomActions>}>
     <FocusHeader left="back" />
-    <FlowTitle title="How old are you?" body="So we can show the right programmes, and ask a parent’s OK if you are under 18." />
+    <FlowTitle title="How old are you?" body="This helps us offer content relevant to your stage of life. If you are under 18, we will seek consent from your parent or guardian." />
     <View style={styles.grid}><ChoiceGrid choices={ONBOARDING_AGE_BANDS} columns={2} center value={band} onChange={value => setBand(value as OnboardingAgeBand)} accessibilityLabel="Your age" /></View>
     <View style={styles.hint}><Hint icon="shieldSafe">Only an age band, never your birthday. You can change it in Profile.</Hint></View>
   </Screen></FlowFrame>;

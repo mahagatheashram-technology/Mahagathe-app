@@ -23,20 +23,21 @@ export function BackPill({ label = 'Back', onBack, onPhoto = false }: { label?: 
   </Pressable>;
 }
 /** The avatar letter comes from `useProfileIdentity` (profile name, else the onboarding name); `initial` only overrides it. */
-export function TabHeader({ title, meta, initial, onProfile }: { title: string; meta?: string; initial?: string; onProfile?: () => void }) {
+/** `titleAfter` sits beside the title (Home's Samatha info button); `title2` is a second title line ("Sravanthi Bandhu"). */
+export function TabHeader({ title, meta, initial, onProfile, titleAfter, title2 }: { title: string; meta?: string; initial?: string; onProfile?: () => void; titleAfter?: ReactNode; title2?: string }) {
   const { colors } = useTheme(); const router = useRouter(); const own = useAvatarInitial(); const letter = (initial ?? own).trim().slice(0, 1);
   return <View>
     <View style={styles.brandRow}>
       <View style={styles.brand}><Emblem size={Z.tabEmblem} /><View style={{ marginTop: S.xxs }}><Wordmark /></View></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={onProfile ?? (() => router.push('/profile'))} style={[styles.you, { backgroundColor: colors.fill }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={onProfile ?? (() => router.push('/profile'))} style={styles.you}>
         <View style={[styles.avatar, { backgroundColor: colors.avatarBg }]}>{letter
           ? <T variant="item" color={colors.avatarFg} style={{ fontFamily: fonts.serifSemibold }}>{letter}</T>
           : <Icon name="person" size={Z.smallIcon} color={colors.avatarFg} strokeWidth={2} />}</View>
-        <T variant="meta" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>You</T>
       </Pressable>
     </View>
     {meta ? <T variant="meta" style={styles.headerMeta}>{meta}</T> : <View style={{ height: S.input }} />}
-    <T variant="title" style={styles.title}>{title}</T>
+    {titleAfter ? <View style={styles.titleRow}><T variant="title">{title}</T>{titleAfter}</View> : <T variant="title" style={styles.title}>{title}</T>}
+    {title2 ? <T variant="title" style={styles.title}>{title2}</T> : null}
   </View>;
 }
 export function DetailHeader({ backLabel = 'Back', onBack, right }: { backLabel?: string; onBack?: () => void; right?: ReactNode }) {
@@ -65,9 +66,11 @@ export function HeroHeader({ source, slot, backLabel = 'Back', onBack, accessibi
 const styles = StyleSheet.create({
   brandRow: { paddingHorizontal: S.gutter, minHeight: Z.touch + S.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.md },
   brand: { flexDirection: 'row', alignItems: 'center', gap: S.md },
-  you: { flexDirection: 'row', alignItems: 'center', gap: S.md, height: Z.touch, paddingLeft: S.xs, paddingRight: S.input, borderRadius: R.pill },
+  // PRO-01: the avatar alone (no "You" label); the whole 44 pt circle stays the touch target.
+  you: { width: Z.touch, height: Z.touch, alignItems: 'center', justifyContent: 'center', borderRadius: R.pill },
   avatar: { width: Z.avatar, height: Z.avatar, borderRadius: R.pill, justifyContent: 'center', alignItems: 'center' },
   headerMeta: { paddingHorizontal: S.gutter, paddingTop: S.input }, title: { paddingHorizontal: S.gutter },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: S.xs, paddingHorizontal: S.gutter },
   back: { height: Z.touch, paddingLeft: S.md, paddingRight: S.cardPad, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', gap: S.xs },
   detail: { paddingHorizontal: S.header, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.md },
   right: { minHeight: Z.touch, justifyContent: 'center', alignItems: 'flex-end' },

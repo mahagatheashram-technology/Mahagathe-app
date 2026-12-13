@@ -13,6 +13,7 @@
  * never a freshly built object/array — derive with useMemo afterwards.
  */
 import { useCallback, useMemo } from 'react';
+import { saveDeviceReading, useDeviceReading } from './readingDevice';
 import { mandalaRule } from '../../convex/lib/logic';
 
 import * as fx from './fixtures';
@@ -400,51 +401,39 @@ export function useEpisode(id: string | undefined): Episode | null | undefined {
   return useMemo(() => fx.episodes.find((e) => e.id === id) ?? null, [id]);
 }
 
-/** H-07: resume card. null when nothing unfinished. */
+/** H-07 / MHB-06: the resume card for Home and Wisdom. A finished episode resumes at the next one (D07). */
 export function useContinueReading(): ReadingProgress | null | undefined {
-  const lastId = useMockState((s) => s.lastEpisodeId);
-  const positions = useMockState((s) => s.readingPositions);
-  return useMemo(() => {
-    if (!lastId) return null;
-    const e = fx.episodes.find((x) => x.id === lastId);
-    const season = fx.seasons.find((x) => x.id === e?.seasonId);
-    if (!e || !season) return null;
-    const progress = positions[lastId] ?? 0;
-    if (progress >= 1) return null;
-    return {
-      episode: {
-        id: e.id,
-        seasonId: e.seasonId,
-        number: e.number,
-        title: e.title,
-        readMinutes: e.readMinutes,
-        seasonTitle: season.title,
-        seasonDevanagari: season.devanagari,
-        seasonRoman: season.roman,
-      },
-      progress,
-      minutesLeft: Math.max(1, Math.round(e.readMinutes * (1 - progress))),
-    };
-  }, [lastId, positions]);
+  const device = useDeviceReading();
+  return useMemo(() => device.ready ? readingProgressFor(device.lastEpisodeId, device.positions) : undefined, [device]);
+}
+/** Shared by the mock and the live Explorer path: last episode + its progress → the card, or null. */
+export function readingProgressFor(lastId: string | null, positions: Record<string, number>): ReadingProgress | null {
+  if (!lastId) return null;
+  let e = fx.episodes.find((x) => x.id === lastId);
+  let progress = positions[lastId] ?? 0;
+  if (e && progress >= 1) { e = fx.episodes.find((x) => x.id === e!.nextEpisodeId); progress = e ? positions[e.id] ?? 0 : 0; }
+  const season = fx.seasons.find((x) => x.id === e?.seasonId);
+  if (!e || !season) return null;
+  return {
+    episode: { id: e.id, seasonId: e.seasonId, number: e.number, title: e.title, readMinutes: e.readMinutes, seasonTitle: season.title, seasonDevanagari: season.devanagari, seasonRoman: season.roman },
+    progress: progress >= 1 ? 0 : progress,
+    minutesLeft: Math.max(1, Math.round(e.readMinutes * (1 - (progress >= 1 ? 0 : progress)))),
+  };
 }
 
 /**
  * W-08: furthest saved read position for one episode, 0..1 (0 = never opened).
- * `undefined` while loading (live backend) — callers must wait for a number before restoring.
+ * `undefined` until the phone's copy has been read — callers must wait for a number before restoring.
  */
 export function useReadingPosition(episodeId: string | undefined): number | undefined {
-  return useMockState((s) => (episodeId ? (s.readingPositions[episodeId] ?? 0) : 0));
+  const device = useDeviceReading();
+  return device.ready ? (episodeId ? device.positions[episodeId] ?? 0 : 0) : undefined;
 }
 
-/** W-08 */
+/** W-08 / MHB-04: Explorers keep progress too (MHB-11), on the phone. */
 export function useSaveReadingPosition() {
   return useCallback(async (episodeId: string, progress: number) => {
-    const s = getState();
-    if (!canUsePersonalFeatures(s.session, s.profile)) return;
-    setState((s) => ({
-      lastEpisodeId: episodeId,
-      readingPositions: { ...s.readingPositions, [episodeId]: Math.max(s.readingPositions[episodeId] ?? 0, progress) },
-    }));
+    await saveDeviceReading(episodeId, progress);
   }, []);
 }
 

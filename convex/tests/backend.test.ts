@@ -1230,3 +1230,31 @@ void test('content delivery: unreleased Vākyams stay hidden, episodes run on ac
   assert.equal(dr017?.approved, true);
   assert.match(dr017?.reviewStatus ?? '', /Revise distractor/);
 });
+
+void test('release 1 feedback: Explorers read episodes 1–3 only, episodes link both ways, and a finished episode resumes at the next', async () => {
+  const t = await setup();
+  // ACC-05 / ACC-06 / MHB-10: no account, no text past episode 3, also through the season list.
+  const third = await t.query(api.itihasa.episode, { id: 'adi-e3' });
+  assert.ok(third && !third.locked && third.paragraphs.length > 1);
+  const fourth = await t.query(api.itihasa.episode, { id: 'adi-e4' });
+  assert.equal(fourth?.locked, true);
+  assert.deepEqual(fourth?.paragraphs, []);
+  assert.equal(fourth?.reflection, '');
+  const season = await t.query(api.itihasa.seasonEpisodes, { seasonId: 'adi' });
+  assert.ok(season.filter(e => e.number > 3).every(e => e.locked && e.paragraphs.length === 0));
+  assert.equal((await t.query(api.itihasa.episode, { id: 'sabha-e1' }))?.locked, true);
+  const { client } = await account(t, 'reader-r1');
+  const opened = await client.query(api.itihasa.episode, { id: 'adi-e4' });
+  assert.ok(opened && !opened.locked && opened.paragraphs.length > 1);
+  // MHB-03: previous runs back across parvas; the first episode has none.
+  assert.equal(third?.previousEpisodeId, 'adi-e2');
+  assert.equal((await t.query(api.itihasa.episode, { id: 'adi-e1' }))?.previousEpisodeId, null);
+  const lastAdi = fixtures.episodes.filter(e => e.seasonId === 'adi').at(-1)!;
+  assert.equal((await client.query(api.itihasa.episode, { id: 'sabha-e1' }))?.previousEpisodeId, lastAdi.id);
+  // MHB-06 / D07: reading two episodes to the end resumes at the third, not back at the first.
+  await client.mutation(api.itihasa.saveReadingPosition, { episodeId: 'adi-e1', progress: 1 });
+  await client.mutation(api.itihasa.saveReadingPosition, { episodeId: 'adi-e2', progress: 1 });
+  const resume = await client.query(api.itihasa.continueReading, {});
+  assert.equal(resume?.episode.id, 'adi-e3');
+  assert.equal(resume?.progress, 0);
+});
