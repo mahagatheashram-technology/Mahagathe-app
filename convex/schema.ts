@@ -9,6 +9,38 @@ export default defineSchema({
   series: defineTable({ slug: v.string(), ...V14.seriesFields }).index('by_slug', ['slug']),
   seriesAccess: defineTable({ userId: v.id('users'), seriesId: v.id('series'), grantedAt: v.number() }).index('by_user', ['userId']).index('by_user_series', ['userId', 'seriesId']),
   practiceUnlocks: defineTable({ userId: v.id('users'), dhyanbhaari: v.boolean() }).index('by_user', ['userId']),
+  meditationAccess: defineTable({
+    userId: v.id("users"),
+    practice: V.meditationPractice,
+    status: V.meditationStatus,
+    ...V.meditationRegistration.fields,
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    decidedBy: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_practice", ["userId", "practice"])
+    .index("by_practice_status", ["practice", "status"]),
+  meditationAccessAudit: defineTable({
+    userId: v.id("users"),
+    practice: V.meditationPractice,
+    actorId: v.id("users"),
+    from: V.meditationStatus,
+    to: V.meditationStatus,
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_actor", ["actorId"]),
+  reflectionNotes: defineTable({
+    userId: v.id("users"),
+    episodeId: v.id("episodes"),
+    text: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_episode", ["userId", "episodeId"]),
   serverClock: defineTable({
     key: v.literal("clock"),
     updatedAt: v.number(),

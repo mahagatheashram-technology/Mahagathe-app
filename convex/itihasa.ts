@@ -213,3 +213,37 @@ export const readingPosition = query({
     return row?.progress ?? 0;
   },
 });
+
+/** R2-MHB-02: the signed-in Bandhu's private reflection on one episode. Guests and other accounts get null. */
+export const reflectionNote = query({
+  args: { episodeId: v.string() },
+  returns: v.union(v.object({ text: v.string(), updatedAt: v.number() }), v.null()),
+  handler: async (ctx, { episodeId }) => {
+    const user = await getUser(ctx);
+    if (!user) return null;
+    const episode = await publishedBySlug(ctx, "episodes", episodeId);
+    if (!episode) return null;
+    const row = await ctx.db.query("reflectionNotes").withIndex("by_user_episode", q => q.eq("userId", user._id).eq("episodeId", episode._id)).unique();
+    return row ? { text: row.text, updatedAt: row.updatedAt } : null;
+  },
+});
+
+export const REFLECTION_MAX = 5000;
+/** R2-MHB-02: saves (or, when blank, clears) the Bandhu's own note. Notes never block reading. */
+export const saveReflectionNote = mutation({
+  args: { episodeId: v.string(), text: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { episodeId, text }) => {
+    const now = await observeClock(ctx);
+    const user = await requireConsentedUser(ctx);
+    const episode = await needPublished(ctx, "episodes", episodeId);
+    if (!(await visibleEpisode(ctx, episode))) throw new ConvexError("This episode is unavailable.");
+    const body = text.trim();
+    if (body.length > REFLECTION_MAX) throw new ConvexError(`Keep your reflection under ${REFLECTION_MAX} characters.`);
+    const row = await ctx.db.query("reflectionNotes").withIndex("by_user_episode", q => q.eq("userId", user._id).eq("episodeId", episode._id)).unique();
+    if (!body) { if (row) await ctx.db.delete(row._id); return null; }
+    if (row) await ctx.db.patch(row._id, { text: body, updatedAt: now });
+    else await ctx.db.insert("reflectionNotes", { userId: user._id, episodeId: episode._id, text: body, updatedAt: now });
+    return null;
+  },
+});

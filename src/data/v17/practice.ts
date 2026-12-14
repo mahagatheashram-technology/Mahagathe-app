@@ -10,9 +10,10 @@ import * as SecureStore from 'expo-secure-store';
 
 import { isLiveBackend } from '../backend';
 import {
-  useCompleteMandalaDay, useCurrentTime, useMandala, useNotificationPrefs, usePracticeAudio, useProfile,
-  useSetNotificationPref, useStartMandala, useTodayPractice, useUpdateProfile,
+  useCompleteMandalaDay, useCurrentTime, useMandala, useMeditationAccess, useNotificationPrefs, usePracticeAudio, useProfile,
+  useSession, useSetNotificationPref, useStartMandala, useTodayPractice, useUpdateProfile,
 } from '../hooks';
+import type { MeditationStatus } from '../types';
 
 export const TOTAL_LAMPS = 40;
 /** Practices that show the pre-play screen. */
@@ -69,6 +70,24 @@ export const qualifyingSittingSec = () => demo.sitting ?? QUALIFYING_SITTING_SEC
 export const sittingQualifies = (practisedSec: number, requiredSec = qualifyingSittingSec()) => practisedSec >= requiredSec;
 let demoLit = demo.lit;
 if (demo.reminder) device = { ...device, reminderTime: demo.reminder };
+
+// ───────────────────────────── Round 2: access ─────────────────────────────
+/**
+ * R2-MED / R2-HOM-02: one place that says what Home and Practice may offer. `guest` has no account;
+ * the other states come from the server. `loading` while either is unknown, so no screen flashes the wrong state.
+ */
+export type PracticeAccessState = 'loading' | 'guest' | MeditationStatus;
+export type PracticeAccessSummary = { samatha: PracticeAccessState; dhyanbhaari: PracticeAccessState; dhyanbhaariEligible: boolean };
+export function usePracticeAccess(): PracticeAccessSummary {
+  const { status, canUsePersonalFeatures } = useSession();
+  const access = useMeditationAccess();
+  return useMemo(() => {
+    if (status === 'loading') return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
+    if (!canUsePersonalFeatures) return { samatha: 'guest', dhyanbhaari: 'guest', dhyanbhaariEligible: false };
+    if (!access) return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
+    return access;
+  }, [status, canUsePersonalFeatures, access]);
+}
 
 // ───────────────────────────── lamps ─────────────────────────────
 export type PracticeCount = {

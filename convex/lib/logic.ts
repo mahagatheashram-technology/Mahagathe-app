@@ -174,3 +174,49 @@ export const EXPLORER_EPISODE_LIMIT = 3;
 export function explorerMayRead(seasonNumber: number, episodeNumber: number): boolean {
   return seasonNumber === 1 && episodeNumber <= EXPLORER_EPISODE_LIMIT;
 }
+
+// ───────────────────────────── Round 2: registration forms ─────────────────────────────
+
+/** R2-REG-02: one field's problem, or null when it is valid. Shared by the form (to enable Register) and the server. */
+export type RegistrationField = "name" | "phone" | "email" | "city";
+export type RegistrationInput = { name: string; phone: string; email?: string; city: string };
+export type RegistrationErrors = Partial<Record<RegistrationField, string>>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Digits only, keeping a leading +. Accepts Indian 10-digit numbers and international numbers of 8–15 digits. */
+export function normalisePhone(value: string): string {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  return (trimmed.startsWith("+") ? "+" : "") + digits;
+}
+export function registrationErrors(input: RegistrationInput): RegistrationErrors {
+  const errors: RegistrationErrors = {};
+  const name = input.name.trim();
+  if (!name) errors.name = "Enter your name.";
+  else if (name.length < 2 || name.length > 80) errors.name = "Enter a name between 2 and 80 characters.";
+  const digits = normalisePhone(input.phone).replace("+", "");
+  if (!input.phone.trim()) errors.phone = "Enter your phone number.";
+  else if (digits.length < 8 || digits.length > 15) errors.phone = "Enter a phone number we can call.";
+  const email = input.email?.trim() ?? "";
+  if (email && (!EMAIL.test(email) || email.length > 120)) errors.email = "Enter a valid email, or leave it blank.";
+  const city = input.city.trim();
+  if (!city) errors.city = "Enter your city.";
+  else if (city.length > 60) errors.city = "Enter a shorter city name.";
+  return errors;
+}
+export const registrationValid = (input: RegistrationInput) => Object.keys(registrationErrors(input)).length === 0;
+/** The trimmed values the server stores. Throws with the first problem. */
+export function cleanRegistration(input: RegistrationInput): { name: string; phone: string; email?: string; city: string } {
+  const errors = registrationErrors(input);
+  const first = Object.values(errors)[0];
+  if (first) throw new Error(first);
+  const email = input.email?.trim();
+  return { name: input.name.trim(), phone: normalisePhone(input.phone), ...(email ? { email } : {}), city: input.city.trim() };
+}
+
+// ───────────────────────────── Round 2: meditation access ─────────────────────────────
+
+export type MeditationPractice = "samatha" | "dhyanbhaari";
+export type MeditationStatus = "none" | "registered" | "attendancePending" | "awaitingApproval" | "approved";
+/** R2-MED: staff may move a Bandhu to any later state, or back (for corrections). `none` withdraws the registration. */
+export const MEDITATION_STATUSES: readonly MeditationStatus[] = ["none", "registered", "attendancePending", "awaitingApproval", "approved"];

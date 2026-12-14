@@ -82,7 +82,6 @@ export function SanghaScreen() {
           <View style={styles.sevaBody}>
             <T variant="item">{v.name}</T>
             <T variant="meta">{v.tagline}</T>
-            <View style={styles.vibhaga}><T variant="caption">Vibhāga:</T><Slot label="vibhāga" /></View>
             <View style={styles.help}><T variant="caption" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>How to help</T><Icon name="chevronRight" size={S.header - 2} color={colors.text} strokeWidth={2.4} /></View>
           </View>
         </Card>
@@ -97,7 +96,7 @@ export function SanghaScreen() {
         <T variant="item">{seva.tagline}</T>
         <T variant="body">{seva.about}</T>
         {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
-        <View style={styles.vibhaga}><T variant="meta">Vibhāga:</T><Slot label="vibhāga" /></View>
+        {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. */}
         <Slot label="actual impact, verified figures" />
         <Button label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
         <Button kind="secondary" label="Close" onPress={() => setSeva(null)} />
@@ -116,7 +115,6 @@ const styles = StyleSheet.create({
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },
   sevaCell: { width: '47.5%', flexGrow: 1 }, sevaCard: { overflow: 'hidden', flex: 1 },
   sevaPhoto: { height: G.cardPhoto, width: '100%' }, sevaBody: { padding: S.row, gap: S.xxs },
-  vibhaga: { flexDirection: 'row', alignItems: 'center', gap: S.xs, flexWrap: 'wrap' },
   help: { marginTop: S.sm, flexDirection: 'row', alignItems: 'center', gap: S.xxs },
   give: { marginHorizontal: S.gutter, marginTop: S.row, marginBottom: S.sectionTop - S.xs },
 });

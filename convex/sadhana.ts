@@ -3,8 +3,7 @@ import { v, ConvexError } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { getUser, hasPracticeUnlock, requireConsentedUser } from "./lib/auth";
-import { canAccessPractice } from "./lib/logic";
+import { getUser, practiceAllowed, requireConsentedUser } from "./lib/auth";
 import {
   isPublished,
   needPublished,
@@ -26,8 +25,8 @@ async function present(
   item: Doc<"practices">,
   user: Doc<"users"> | null,
 ) {
-  const unlocked = await hasPracticeUnlock(ctx, user, item);
-  const allowed = canAccessPractice(item.access, unlocked);
+  // Round 2: Samatha and Dhyanbhaari both need staff approval, whatever the row's old `free` flag says.
+  const allowed = await practiceAllowed(ctx, user, item);
   // Restricted instructions are confidential too. Lists expose only catalogue
   // metadata to non-enrolled users, never storage IDs or signed URLs.
   return {
@@ -102,16 +101,9 @@ export const getPracticeAudioUrl = mutation({
     const item = await needPublished(ctx, "practices", id);
     if (!(await visible(ctx, item)))
       throw new ConvexError("This practice is unavailable.");
-    const user = await getUser(ctx);
-    const unlocked = await hasPracticeUnlock(ctx, user, item);
-    if (
-      !canAccessPractice(
-        item.access,
-        unlocked,
-      )
-    ) {
+    if (!(await practiceAllowed(ctx, await getUser(ctx), item))) {
       throw new ConvexError(
-        "Enrollment is required to access this practice audio.",
+        "Practice access is approved by Mahagathe after the introductory session.",
       );
     }
     return item.audioStorageId ? ctx.storage.getUrl(item.audioStorageId) : null;

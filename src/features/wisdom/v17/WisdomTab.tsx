@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Emblem, ImageSlot, ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
+import { ImageSlot, ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
 import { HELP_TOPICS, formatDay, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useSession, useTodayVakyam, type HelpTopic } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
@@ -63,7 +63,7 @@ export function WisdomTab() {
         onPress={() => router.push(guna ? '/gunometer/result?from=wisdom' : '/gunometer/intro')} />
       <ListRow tint={wisdom.accent} mark="७" title="Saptagita" meta="Seven verses of the Gita a day. Opens the Saptagita app." onPress={saptagita.open} />
       <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to the Most Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
-      <ListRow lead={<Emblem size={Z.tick} />} title="About Mahagathe" meta="What Mahagathe is, and how to reach us" onPress={() => router.push(asHref('/about'))} />
+      {/* R2-ABT-01: About Mahagathe moved from here to Home and the first screens. */}
     </CardRows>
     {saptagita.message ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.message}>{saptagita.message}</T> : null}</Gutter>
     <View style={{ height: S.sectionTop }} />

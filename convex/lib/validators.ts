@@ -20,7 +20,25 @@ export const staffRole = v.union(
   v.literal("editor"),
   v.literal("reviewer"),
   v.literal("admin"),
+  /** Round 2 R2-MED-02: confirms introductory-session attendance and grants practice access. */
+  v.literal("practiceApprover"),
 );
+/** R2-MED: the two gated practices. */
+export const meditationPractice = v.union(v.literal("samatha"), v.literal("dhyanbhaari"));
+/** R2-MED: server-authoritative access states, in order. `none` is never stored. */
+export const meditationStatus = v.union(
+  v.literal("none"),
+  v.literal("registered"),
+  v.literal("attendancePending"),
+  v.literal("awaitingApproval"),
+  v.literal("approved"),
+);
+export const meditationRegistration = v.object({
+  name: v.string(),
+  phone: v.string(),
+  email: v.optional(v.string()),
+  city: v.string(),
+});
 export const language = v.union(
   v.literal("en"),
   v.literal("te"),

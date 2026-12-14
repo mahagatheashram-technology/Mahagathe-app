@@ -29,7 +29,7 @@ export async function requireUser(
 
 export async function requireRole(
   ctx: Pick<QueryCtx, "auth" | "db">,
-  role: "editor" | "reviewer" | "admin",
+  role: "editor" | "reviewer" | "admin" | "practiceApprover",
 ) {
   const user = await requireConsentedUser(ctx);
   if (!user.staffRoles.includes(role) && !user.staffRoles.includes("admin")) {
@@ -77,6 +77,29 @@ export async function isEnrolled(
       (row.expiry === undefined || row.expiry > now) &&
       (programId === undefined || row.programId === programId),
   );
+}
+
+/** R2-MED: which gated practice a practice row belongs to. Every Samatha practice needs Samatha approval. */
+export function meditationFor(practice: Pick<Doc<'practices'>, 'slug'>): 'samatha' | 'dhyanbhaari' {
+  return practice.slug === 'dhyanbhaari' ? 'dhyanbhaari' : 'samatha';
+}
+
+/** R2-MED-01/02/03: only staff approval (or an earlier explicit grant) opens a practice. Registration alone never does. */
+export async function meditationApproved(ctx: Pick<QueryCtx, 'db'>, user: Doc<'users'> | null, practice: 'samatha' | 'dhyanbhaari'): Promise<boolean> {
+  if (!user) return false;
+  const row = await ctx.db.query('meditationAccess').withIndex('by_user_practice', q => q.eq('userId', user._id).eq('practice', practice)).unique();
+  return row?.status === 'approved';
+}
+
+/**
+ * Round 2: the server-authoritative practice gate used by the catalogue, audio and the Mandala.
+ * The practice's old `free` flag no longer opens it. Earlier explicit grants (an active enrollment, or the
+ * v14 Dhyanbhaari unlock) still count, pending IT's decision on existing practitioners.
+ */
+export async function practiceAllowed(ctx: Pick<QueryCtx, 'db'>, user: Doc<'users'> | null, practice: Pick<Doc<'practices'>, 'slug' | 'programId'>): Promise<boolean> {
+  if (!user) return false;
+  if (await meditationApproved(ctx, user, meditationFor(practice))) return true;
+  return hasPracticeUnlock(ctx, user, practice);
 }
 
 /** v14 attendance flag is independent of general course enrollment. */

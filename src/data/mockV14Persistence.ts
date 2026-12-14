@@ -5,7 +5,9 @@ import type { MockState } from './mockStore';
 import { getState } from './mockStore';
 import { gunaResultFromAnswers } from './v14';
 
-type Saved = Pick<MockState, 'gunaResult' | 'gunaPrompt' | 'practiceUnlocks' | 'seriesAccess' | 'yakshaAnswers'>;
+type Saved = Pick<MockState, 'gunaResult' | 'gunaPrompt' | 'practiceUnlocks' | 'seriesAccess' | 'yakshaAnswers'> & Partial<Pick<MockState, 'meditation' | 'reflectionNotes'>>;
+const STATUSES = ['none', 'registered', 'attendancePending', 'awaitingApproval', 'approved'];
+const status = (value: unknown) => (STATUSES.includes(value as string) ? value : 'none') as MockState['meditation']['samatha'];
 export function mockAccountKey(phone: string) {
   let hash = 2166136261;
   for (const c of phone) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
@@ -19,14 +21,16 @@ export async function readMockV14(phone: string): Promise<Partial<Saved>> {
     const saved: Saved = JSON.parse(value);
     if (!['unseen', 'later', 'done'].includes(saved.gunaPrompt)) return {};
     return { gunaPrompt: saved.gunaPrompt, gunaResult: saved.gunaResult ? gunaResultFromAnswers(saved.gunaResult.answers, saved.gunaResult.takenAt) : null,
-      practiceUnlocks: { dhyanbhaari: saved.practiceUnlocks?.dhyanbhaari === true }, seriesAccess: Array.isArray(saved.seriesAccess) ? saved.seriesAccess.filter(id => typeof id === 'string') : [], yakshaAnswers: saved.yakshaAnswers ?? {} };
+      practiceUnlocks: { dhyanbhaari: saved.practiceUnlocks?.dhyanbhaari === true }, seriesAccess: Array.isArray(saved.seriesAccess) ? saved.seriesAccess.filter(id => typeof id === 'string') : [], yakshaAnswers: saved.yakshaAnswers ?? {},
+      meditation: { samatha: status(saved.meditation?.samatha), dhyanbhaari: status(saved.meditation?.dhyanbhaari), dhyanbhaariEligible: saved.meditation?.dhyanbhaariEligible === true },
+      reflectionNotes: Object.fromEntries(Object.entries(saved.reflectionNotes ?? {}).filter(([, v]) => typeof v === 'string')) };
   } catch { return {}; }
 }
 let writes = Promise.resolve();
 export function persistMockV14() {
   const s = getState(); const key = s.accountStorageKey;
   if (!key) return Promise.resolve();
-  const data: Saved = { gunaResult: s.gunaResult, gunaPrompt: s.gunaPrompt, practiceUnlocks: s.practiceUnlocks, seriesAccess: s.seriesAccess,
+  const data: Saved = { gunaResult: s.gunaResult, gunaPrompt: s.gunaPrompt, practiceUnlocks: s.practiceUnlocks, seriesAccess: s.seriesAccess, meditation: s.meditation, reflectionNotes: s.reflectionNotes,
     yakshaAnswers: Object.fromEntries(Object.entries(s.yakshaAnswers).sort(([a], [b]) => b.localeCompare(a)).slice(0, 5)) };
   const value = JSON.stringify(data);
   writes = writes.then(async () => { try { if (Platform.OS === 'web') localStorage.setItem(key, value); else await SecureStore.setItemAsync(key, value); } catch { /* Current-session state remains functional when storage is unavailable. */ } });

@@ -65,3 +65,11 @@ export const usePracticeUnlocks = live?.usePracticeUnlocks ?? mock.usePracticeUn
 export const useSetMockPracticeUnlock = live?.useSetMockPracticeUnlock ?? mock.useSetMockPracticeUnlock;
 export const useVakyamCatalogue = live?.useVakyamCatalogue ?? mock.useVakyamCatalogue;
 export const useSeriesNotification = live?.useSeriesNotification ?? mock.useSeriesNotification;
+// Round 2
+export const useMeditationAccess = live?.useMeditationAccess ?? mock.useMeditationAccess;
+export const useRegisterForMeditation = live?.useRegisterForMeditation ?? mock.useRegisterForMeditation;
+export const useDemoAdvanceMeditation = live?.useDemoAdvanceMeditation ?? mock.useDemoAdvanceMeditation;
+export const useReflectionNote = live?.useReflectionNote ?? mock.useReflectionNote;
+export const useSaveReflectionNote = live?.useSaveReflectionNote ?? mock.useSaveReflectionNote;
+export { REFLECTION_MAX } from './hooks.mock';
+export const useContactPrefill = live?.useContactPrefill ?? mock.useContactPrefill;

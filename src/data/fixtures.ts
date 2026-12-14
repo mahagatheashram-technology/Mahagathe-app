@@ -178,7 +178,8 @@ export const parampara: Parampara = {
 };
 
 export const donationPurposes: DonationPurpose[] = [
-  { id: 'most-needed', name: 'Where it is most needed', tagline: 'The Trust decides' },
+  // R2-DAN-01: the general Trust cause, named as the Round 2 brief gives it.
+  { id: 'most-needed', name: 'Where it is needed the most', tagline: 'The Trust decides' },
   { id: 'bhandara', name: 'Bhaṇḍāra', tagline: 'Food for all' },
   { id: 'adhyaya', name: 'Adhyaya', tagline: 'Learning for children' },
   { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders' },

@@ -28,7 +28,11 @@ export default function WelcomeScreen() {
       </View>
       <View style={{ marginTop: S.sectionTop - S.xs }}><Wordmark height={v17Area.welcomeWordmark} /></View>
       <T variant="lead" style={styles.lead}>Daily practice, the great stories and a word from a living teacher.</T>
-      <MoreLink style={{ alignSelf: 'center' }} onPress={() => router.push('/about')}>What is Mahagathe?</MoreLink>
+      {/* R2-HOM-06 / R2-ABT-01: About Mahagathe and Our Lineage before sign-in. */}
+      <View style={styles.links}>
+        <MoreLink onPress={() => router.push('/about')}>About Mahagathe</MoreLink>
+        <MoreLink onPress={() => router.push('/lineage')}>Our Lineage</MoreLink>
+      </View>
     </View>
   </Screen>;
 }
@@ -37,5 +41,6 @@ const styles = StyleSheet.create({
   language: { minHeight: Z.touch, flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.xs },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.gutter + S.md },
   ring: { width: v17Area.welcomeRing, height: v17Area.welcomeRing, alignItems: 'center', justifyContent: 'center' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: S.header },
   lead: { marginTop: S.input, maxWidth: v17Area.welcomeLead, textAlign: 'center' },
 });

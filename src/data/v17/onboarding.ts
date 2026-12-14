@@ -16,6 +16,7 @@ import { isLiveBackend } from '../backend';
 import { useClock } from '../clock';
 import { useAnswerYaksha, useMandala, useProfile, useSession, useTodayPractice, useTodayYaksha, useUpdateProfile } from '../hooks';
 import type { AgeBand, YakshaQuestion } from '../types';
+import { usePracticeAccess, type PracticeAccessState } from './practice';
 
 // ───────────────────────────── Onboarding (device-local) ─────────────────────────────
 
@@ -165,16 +166,20 @@ export function riddleShareText(riddle: Pick<Riddle, 'question' | 'answer' | 'so
 
 // ───────────────────────────── Home ─────────────────────────────
 
-export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string; /** ACC-03: Explorers see the practice but sign in to begin it. */ guest?: boolean };
+export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string; /** ACC-03: Explorers see the practice but sign in to begin it. */ guest?: boolean;
+  /** R2-HOM-02: the Samatha access state, the same one Practice shows. */ access?: PracticeAccessState };
 /** Lamps count only for people who can store personal data; a guest starts on the first-day Home. */
 export function useHomeLamps(): HomeLamps {
   const { canUsePersonalFeatures } = useSession();
   const mandala = useMandala(); const practice = useTodayPractice();
+  const access = usePracticeAccess().samatha;
   return useMemo(() => {
-    const lit = canUsePersonalFeatures ? mandala?.sittingsDone ?? 0 : 0;
-    const todayDone = canUsePersonalFeatures && !!mandala?.todayComplete;
-    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures };
-  }, [canUsePersonalFeatures, mandala, practice]);
+    // Lamps show only once Samatha access is approved (R2-MED-01).
+    const counts = canUsePersonalFeatures && access === 'approved';
+    const lit = counts ? mandala?.sittingsDone ?? 0 : 0;
+    const todayDone = counts && !!mandala?.todayComplete;
+    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures, access };
+  }, [canUsePersonalFeatures, mandala, practice, access]);
 }
 /** "Wednesday, 18 November" from the app clock. */
 export function useTodayLabel(): string {

@@ -1,3 +1,5 @@
+import type { MeditationPractice, MeditationStatus } from '@/data';
+
 const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const tens = ['', '', 'twenty', 'thirty', 'forty'];
 /** 29 → "Twenty-nine". Lamp counts only, 1–40. */
@@ -33,3 +35,22 @@ export const DHYANBHAARI_CTA = 'Seek Further Guidance';
 export const BEGIN_PRACTICE = 'Begin Practice';
 /** S62.01. */
 export const REMINDER_TITLE = 'Set a time for your daily practice.';
+
+// ───────────────────────────── Round 2: meditation access (R2-MED, suggested screen copy) ─────────────────────────────
+export const PRACTICE_NAME: Record<MeditationPractice, string> = { samatha: 'Samatha Meditation', dhyanbhaari: 'Dhyanbhaari' };
+export const REGISTER_FOR: Record<MeditationPractice, string> = { samatha: 'Register for Samatha Meditation', dhyanbhaari: 'Register for Dhyanbhaari' };
+/** R2-MED-01: what happens after registering. No fee or schedule is stated in the app. */
+export const REGISTER_INTRO: Record<MeditationPractice, string> = {
+  samatha: 'Samatha Meditation begins with an introductory session. Register here, and the Mahagathe team will contact you about the session. After you attend, your practice opens in the app.',
+  dhyanbhaari: 'Dhyanbhaari is taught in person. Register here, and the Mahagathe team will call you about the session. After you attend, your practice opens in the app.',
+};
+export const REGISTERED_THANKS = 'Thank you, Bandhu. Our team will contact you regarding the session.';
+/** R2-MED access states → the line shown in place of Begin Practice. */
+export const ACCESS_LINE: Record<Exclude<MeditationStatus, 'none' | 'approved'>, string> = {
+  registered: REGISTERED_THANKS,
+  attendancePending: 'Attend the introductory session to receive access to your practice.',
+  awaitingApproval: 'Your practice access is awaiting confirmation from Mahagathe.',
+};
+export const ACCESS_TITLE: Record<Exclude<MeditationStatus, 'none' | 'approved'>, string> = {
+  registered: 'Registration received', attendancePending: 'Introductory session', awaitingApproval: 'Awaiting confirmation',
+};

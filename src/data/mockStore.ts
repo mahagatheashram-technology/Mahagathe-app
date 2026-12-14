@@ -7,13 +7,17 @@ import { useSyncExternalStore } from 'react';
 
 import * as fx from './fixtures';
 import type { SavedItem } from './v17/wisdom';
-import type { GunaResult, GunaPromptState, PracticeUnlocks, YakshaState, DonationResult, Mandala, NotificationPrefs, Profile, SessionStatus } from './types';
+import type { MeditationAccess, GunaResult, GunaPromptState, PracticeUnlocks, YakshaState, DonationResult, Mandala, NotificationPrefs, Profile, SessionStatus } from './types';
 
 export type MockState = {
   accountStorageKey: string | null;
   gunaResult: GunaResult | null;
   gunaPrompt: GunaPromptState;
   practiceUnlocks: PracticeUnlocks;
+  /** Round 2: meditation access states (in a live build only staff change these). */
+  meditation: MeditationAccess;
+  /** Round 2: private reflection notes, episode id → text. */
+  reflectionNotes: Record<string, string>;
   seriesAccess: string[];
   yakshaAnswers: Record<string, YakshaState>;
   session: SessionStatus;
@@ -55,6 +59,7 @@ const initialMandala: Mandala = {
 
 let state: MockState = {
   accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {},
+  meditation: { samatha: 'none', dhyanbhaari: 'none', dhyanbhaariEligible: false }, reflectionNotes: {},
   session: 'signedOut',
   pendingPhone: null,
   profile: null,
@@ -102,6 +107,7 @@ export const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 export function clearMockUserData() {
   sessionGeneration++;
   setState(() => ({ accountStorageKey: null, gunaResult: null, gunaPrompt: 'unseen', practiceUnlocks: { dhyanbhaari: false }, seriesAccess: [], yakshaAnswers: {}, session: 'signedOut', pendingPhone: null, profile: null,
+    meditation: { samatha: 'none', dhyanbhaari: 'none', dhyanbhaariEligible: false }, reflectionNotes: {},
     prefs: { practiceReminder: false, dailyVakyam: false, registeredEvents: true },
     registeredEventIds: [], mandala: null, mandalaCompletionDays: [], lastCountedSittingDay: null, savedVakyamIds: [], savedItems: [], gunaProgress: {}, readingPositions: {},
     lastEpisodeId: null, donations: [],

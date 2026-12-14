@@ -20,6 +20,7 @@ import type * as lib_privacy from "../lib/privacy.js";
 import type * as lib_time from "../lib/time.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as mandala from "../mandala.js";
+import type * as meditation from "../meditation.js";
 import type * as profiles from "../profiles.js";
 import type * as sadhana from "../sadhana.js";
 import type * as sangha from "../sangha.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   "lib/time": typeof lib_time;
   "lib/validators": typeof lib_validators;
   mandala: typeof mandala;
+  meditation: typeof meditation;
   profiles: typeof profiles;
   sadhana: typeof sadhana;
   sangha: typeof sangha;

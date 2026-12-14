@@ -8,7 +8,7 @@ import { GunaRope } from './GunaRope';
 import { GunaShareCard } from './GunaShareCard';
 import { gunaMark, gunaMeaning, gunaReassurance, gunaTitle } from './copy';
 import { Icon } from '@/components/ui/Icon';
-import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, Slot, T } from '@/components/ui/v17';
+import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, T } from '@/components/ui/v17';
 import { formatDay, retakeGunometer, useGunaFullResult } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Guna, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -68,7 +68,7 @@ export function GunaResult() {
       {shows.map(line => <View key={line} style={styles.bullet}><T variant="body">•</T><T variant="body" style={{ flex: 1 }}>{line}</T></View>)}
     </Card></View>
     <T variant="meta" style={styles.reassure}>{gunaReassurance}</T>
-    <View style={styles.slot}><Slot label="Guru Vākyams and practices for this guna, approved by the team" /></View>
+    {/* R2-GUN-02: no internal approval statement on the result. */}
     {message ? <T variant="meta" accessibilityRole="alert" color={colors.redText} style={styles.message}>{message}</T> : null}
     <View style={{ flexGrow: 1, minHeight: S.sectionTop }} />
     <View pointerEvents="none" style={styles.offscreen}><View ref={card} collapsable={false}><GunaShareCard result={result} /></View></View>
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   rope: { paddingHorizontal: W.textPad, paddingTop: S.row }, private: { flexDirection: 'row', gap: S.lg, alignItems: 'center', paddingHorizontal: W.textPad, paddingTop: S.md },
   card: { paddingHorizontal: S.gutter, paddingTop: S.actionTop - S.xs }, meaning: { marginTop: S.sm }, shows: { marginTop: S.input }, bullet: { flexDirection: 'row', gap: S.md, paddingLeft: S.sm },
   pair: { flexDirection: 'row', justifyContent: 'space-between' }, centre: { alignSelf: 'center' }, message: { paddingHorizontal: S.gutter, paddingTop: S.row },
-  reassure: { paddingHorizontal: W.textPad, paddingTop: S.input }, slot: { paddingHorizontal: S.gutter, paddingTop: S.input },
+  reassure: { paddingHorizontal: W.textPad, paddingTop: S.input },
   sheetPrimary: { marginTop: S.gutter }, close: { alignSelf: 'flex-end' },
   offscreen: { position: 'absolute', left: -W.shareWidth * 2, top: 0 },
 });

@@ -22,6 +22,7 @@ const modules = {
   "../wisdom.ts": () => import("../wisdom"),
   "../sadhana.ts": () => import("../sadhana"),
   "../mandala.ts": () => import("../mandala"),
+  "../meditation.ts": () => import("../meditation"),
   "../itihasa.ts": () => import("../itihasa"),
   "../sangha.ts": () => import("../sangha"),
   "../dana.ts": () => import("../dana"),
@@ -54,10 +55,18 @@ async function account(
   });
   return { client, id };
 }
+/** Round 2: a Bandhu whose Samatha access staff have approved (the state every Mandala test needs). */
+async function practitioner(t: Backend, subject: string, ageBand: AgeBand = "25-44") {
+  const result = await account(t, subject, ageBand);
+  await t.run(async ctx => {
+    await ctx.db.insert("meditationAccess", { userId: result.id, practice: "samatha", status: "approved", name: subject, phone: "+919000000000", city: "Bengaluru", createdAt: Date.now(), updatedAt: Date.now() });
+  });
+  return result;
+}
 async function staff(
   t: Backend,
   subject: string,
-  roles: ("editor" | "reviewer" | "admin")[],
+  roles: ("editor" | "reviewer" | "admin" | "practiceApprover")[],
 ) {
   const result = await account(t, subject);
   await t.mutation(internal.cms.setStaffRoles, { userId: result.id, roles });
@@ -292,7 +301,7 @@ void test("S-04/T-04: protected storage URL, guides, and profile enrollment resp
   });
   await assert.rejects(
     client.mutation(api.sadhana.getPracticeAudioUrl, { id: "enrollment-test-practice" }),
-    /Enrollment/,
+    /approved by Mahagathe/,
   );
   await admin.mutation(api.cms.grantEnrollment, {
     userId: id,
@@ -314,7 +323,7 @@ void test("S-04/T-04: protected storage URL, guides, and profile enrollment resp
   });
   await assert.rejects(
     client.mutation(api.sadhana.getPracticeAudioUrl, { id: "enrollment-test-practice" }),
-    /Enrollment/,
+    /approved by Mahagathe/,
   );
   await t.run(async (ctx) => {
     const enrollment = await ctx.db
@@ -335,7 +344,7 @@ void test("S-04/T-04: protected storage URL, guides, and profile enrollment resp
 
 void test("T-05/T-06/T-07/S-09: retries create one completion, audit, and anonymous group increment", async () => {
   const t = await setup();
-  const { client } = await account(t, "sitter");
+  const { client } = await practitioner(t, "sitter");
   await assert.rejects(
     client.mutation(api.mandala.start, {
       practiceId: "intro-samatha",
@@ -374,7 +383,7 @@ void test("T-05/T-06/T-07/S-09: retries create one completion, audit, and anonym
     todayCount: 1,
     cycleSittings: 1,
   });
-  const second = await account(t, "second");
+  const second = await practitioner(t, "second");
   const secondId = await second.client.mutation(api.mandala.start, {
     practiceId: "intro-samatha",
     rulesAccepted: true,
@@ -386,7 +395,7 @@ void test("T-05/T-06/T-07/S-09: retries create one completion, audit, and anonym
     todayCount: 2,
     cycleSittings: 2,
   });
-  const outsider = await account(t, "outsider");
+  const outsider = await practitioner(t, "outsider");
   await assert.rejects(
     outsider.client.mutation(api.mandala.completeToday, { mandalaId: id }),
     /No active/,
@@ -740,7 +749,7 @@ void test("T-06: completions on either side of IST midnight receive separate ser
   let now = Date.parse("2026-11-06T18:29:00.000Z");
   context.mock.method(Date, "now", () => now);
   const t = await setup();
-  const { client } = await account(t, "midnight-sitter");
+  const { client } = await practitioner(t, "midnight-sitter");
   const mandalaId = await client.mutation(api.mandala.start, {
     practiceId: "intro-samatha",
     rulesAccepted: true,
@@ -764,7 +773,7 @@ void test("T-06: completions on either side of IST midnight receive separate ser
 void test("T-07: 100 users contribute to a group count with no public identifiers", async () => {
   const t = await setup();
   for (let i = 0; i < 100; i += 1) {
-    const { client } = await account(t, `group-${i}`);
+    const { client } = await practitioner(t, `group-${i}`);
     const mandalaId = await client.mutation(api.mandala.start, {
       practiceId: "intro-samatha",
       rulesAccepted: true,
@@ -784,8 +793,8 @@ void test("T-07: 100 users contribute to a group count with no public identifier
 
 void test("T-05/T-12: concurrent completion retries and last-place registrations remain atomic", async () => {
   const t = await setup();
-  const first = await account(t, "race-first");
-  const second = await account(t, "race-second");
+  const first = await practitioner(t, "race-first");
+  const second = await practitioner(t, "race-second");
   const mandalaId = await first.client.mutation(api.mandala.start, {
     practiceId: "intro-samatha",
     rulesAccepted: true,
@@ -1077,7 +1086,7 @@ void test('v12: unspecified age is stored without requiring guardian consent', a
 
 void test("v12: sitting progress survives calendar gaps and reports its last completion", async () => {
   const t = await setup();
-  const { client } = await account(t, "unhurried-sitter");
+  const { client } = await practitioner(t, "unhurried-sitter");
   const id = await client.mutation(api.mandala.start, { practiceId: "intro-samatha", rulesAccepted: true });
   const empty = await client.query(api.mandala.active, {});
   assert.equal(empty?.sittingsDone, 0);
@@ -1097,7 +1106,7 @@ void test("v12: the fortieth sitting completes a Mandala without permitting a fo
   let now = Date.parse("2026-11-07T06:00:00Z");
   context.mock.method(Date, "now", () => now);
   const t = await setup();
-  const { client, id: userId } = await account(t, "forty-sitter");
+  const { client, id: userId } = await practitioner(t, "forty-sitter");
   const id = await client.mutation(api.mandala.start, { practiceId: "intro-samatha", rulesAccepted: true });
   await t.run(async ctx => {
     await ctx.db.patch(id, { startDay: "2020-01-01" });
@@ -1182,7 +1191,7 @@ void test('v14: exactly two practices and attendance/access flags are private an
   assert.equal(await client.query(api.v14.seriesAccess, { seriesId: 'iks' }), true);
   assert.equal(await t.query(api.v14.seriesAccess, { seriesId: 'iks' }), false);
   await t.mutation(internal.v14.setPracticeUnlock, { userId: id, unlocked: false });
-  await assert.rejects(client.mutation(api.sadhana.getPracticeAudioUrl, { id: 'dhyanbhaari' }), /Enrollment/);
+  await assert.rejects(client.mutation(api.sadhana.getPracticeAudioUrl, { id: 'dhyanbhaari' }), /approved by Mahagathe/);
   assert.equal((await client.query(api.profiles.notificationPrefs, {}))?.registeredEvents, true);
 });
 
@@ -1257,4 +1266,74 @@ void test('release 1 feedback: Explorers read episodes 1–3 only, episodes link
   const resume = await client.query(api.itihasa.continueReading, {});
   assert.equal(resume?.episode.id, 'adi-e3');
   assert.equal(resume?.progress, 0);
+});
+
+void test("round 2: registration never unlocks practice; only practice approvers do, with an audit trail", async () => {
+  const t = await setup();
+  const { client, id } = await account(t, "bandhu");
+  const { client: other } = await account(t, "someone-else");
+  const { client: approver, id: approverId } = await staff(t, "approver", ["practiceApprover"]);
+  const { client: editor } = await staff(t, "editor-only", ["editor"]);
+  const form = { name: "  Asha  ", phone: "+91 98450 12345", city: "Bengaluru" };
+  // R2-REG-02: the server rejects invalid and whitespace-only fields even when the app is bypassed.
+  await assert.rejects(client.mutation(api.meditation.register, { practice: "samatha", form: { ...form, name: "   " } }), /name/);
+  await assert.rejects(client.mutation(api.meditation.register, { practice: "samatha", form: { ...form, phone: "12" } }), /phone/);
+  await assert.rejects(client.mutation(api.meditation.register, { practice: "samatha", form: { ...form, email: "not-an-email" } }), /email/);
+  await assert.rejects(t.mutation(api.meditation.register, { practice: "samatha", form }), /Sign in/);
+  assert.equal(await client.mutation(api.meditation.register, { practice: "samatha", form }), "registered");
+  // A second submission is not a second registration.
+  assert.equal(await client.mutation(api.meditation.register, { practice: "samatha", form }), "registered");
+  const rows = await t.run(ctx => ctx.db.query("meditationAccess").collect());
+  assert.equal(rows.length, 1); assert.equal(rows[0].name, "Asha"); assert.equal(rows[0].phone, "+919845012345");
+  // R2-MED-01: registered, attendance pending and awaiting approval all stay locked.
+  for (const status of ["registered", "attendancePending", "awaitingApproval"] as const) {
+    if (status !== "registered") await approver.mutation(api.meditation.setAccess, { userId: id, practice: "samatha", status });
+    assert.equal((await client.query(api.meditation.myAccess, {})).samatha, status);
+    assert.equal((await client.query(api.sadhana.practice, { id: "intro-samatha" }))?.locked, true);
+    await assert.rejects(client.mutation(api.sadhana.getPracticeAudioUrl, { id: "intro-samatha" }), /approved by Mahagathe/);
+    await assert.rejects(client.mutation(api.mandala.start, { practiceId: "intro-samatha", rulesAccepted: true }), /approved by Mahagathe/);
+  }
+  // R2-MED-02: only authorised staff approve; Bandhus and editors cannot.
+  await assert.rejects(client.mutation(api.meditation.setAccess, { userId: id, practice: "samatha", status: "approved" }), /role/);
+  await assert.rejects(editor.mutation(api.meditation.setAccess, { userId: id, practice: "samatha", status: "approved" }), /role/);
+  await assert.rejects(client.query(api.meditation.registrations, { practice: "samatha" }), /role/);
+  assert.equal((await approver.query(api.meditation.registrations, { practice: "samatha" })).length, 1);
+  await approver.mutation(api.meditation.setAccess, { userId: id, practice: "samatha", status: "approved", note: "Attended 14 Dec" });
+  assert.equal((await client.query(api.sadhana.practice, { id: "intro-samatha" }))?.locked, false);
+  assert.ok(await client.mutation(api.mandala.start, { practiceId: "intro-samatha", rulesAccepted: true }));
+  assert.equal((await other.query(api.sadhana.practice, { id: "intro-samatha" }))?.locked, true);
+  const audit = await t.run(ctx => ctx.db.query("meditationAccessAudit").collect());
+  assert.deepEqual(audit.map(a => [a.from, a.to]), [["registered", "attendancePending"], ["attendancePending", "awaitingApproval"], ["awaitingApproval", "approved"]]);
+  assert.ok(audit.every(a => a.actorId === approverId));
+  const approved = await t.run(ctx => ctx.db.query("meditationAccess").first());
+  assert.equal(approved?.decidedBy, approverId); assert.ok(approved?.decidedAt);
+  // R2-MED-03: Samatha approval does not grant Dhyanbhaari, and registering needs a completed Mandala.
+  const access = await client.query(api.meditation.myAccess, {});
+  assert.equal(access.dhyanbhaari, "none"); assert.equal(access.dhyanbhaariEligible, false);
+  assert.equal((await client.query(api.sadhana.practice, { id: "dhyanbhaari" }))?.locked, true);
+  await assert.rejects(client.mutation(api.meditation.register, { practice: "dhyanbhaari", form }), /Complete the Samatha Mandala/);
+  await t.run(async ctx => { const m = await ctx.db.query("mandalas").first(); await ctx.db.patch(m!._id, { status: "completed" }); });
+  assert.equal(await client.mutation(api.meditation.register, { practice: "dhyanbhaari", form }), "registered");
+  assert.equal((await client.query(api.sadhana.practice, { id: "dhyanbhaari" }))?.locked, true);
+  await approver.mutation(api.meditation.setAccess, { userId: id, practice: "dhyanbhaari", status: "approved" });
+  assert.equal((await client.query(api.sadhana.practice, { id: "dhyanbhaari" }))?.locked, false);
+});
+
+void test("round 2: reflection notes are private to each Bandhu and blank notes never block reading", async () => {
+  const t = await setup();
+  const episodeId = fixtures.episodes[0].id;
+  const { client: a } = await account(t, "reader-a");
+  const { client: b } = await account(t, "reader-b");
+  await assert.rejects(t.mutation(api.itihasa.saveReflectionNote, { episodeId, text: "Guest note" }), /Sign in/);
+  assert.equal(await t.query(api.itihasa.reflectionNote, { episodeId }), null);
+  assert.equal(await a.query(api.itihasa.reflectionNote, { episodeId }), null);
+  await a.mutation(api.itihasa.saveReflectionNote, { episodeId, text: "  Patience before speech.  " });
+  assert.equal((await a.query(api.itihasa.reflectionNote, { episodeId }))?.text, "Patience before speech.");
+  assert.equal(await b.query(api.itihasa.reflectionNote, { episodeId }), null);
+  await b.mutation(api.itihasa.saveReflectionNote, { episodeId, text: "B's own thought" });
+  assert.equal((await a.query(api.itihasa.reflectionNote, { episodeId }))?.text, "Patience before speech.");
+  await a.mutation(api.itihasa.saveReflectionNote, { episodeId, text: "   " });
+  assert.equal(await a.query(api.itihasa.reflectionNote, { episodeId }), null);
+  assert.equal((await b.query(api.itihasa.reflectionNote, { episodeId }))?.text, "B's own thought");
+  assert.ok(await a.query(api.itihasa.episode, { id: episodeId }));
 });

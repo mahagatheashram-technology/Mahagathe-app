@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Gutter, YuvaInvitation, useWisdomBack } from './parts';
-import { BottomActions, Button, Card, CircleButton, DetailHeader, ImageSlot, Option, Screen, Sheet, T } from '@/components/ui/v17';
-import { READING_SIZES, openToExplorers, setReadingSize, toggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition, useSession } from '@/data';
-import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+import { BottomActions, Button, Card, CircleButton, DetailHeader, Input, Option, Screen, Sheet, T } from '@/components/ui/v17';
+import { READING_SIZES, REFLECTION_MAX, openToExplorers, useReflectionNote, useSaveReflectionNote, setReadingSize, toggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition, useSession } from '@/data';
+import { v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 const SAVE_EVERY_MS = 800;
 /** A position this close to the end counts as finished, so the episode reopens at the top. */
@@ -13,6 +13,33 @@ const FINISHED = .98;
 
 /** MHB-10 copy (brief §04). */
 export const EPISODE_GATE = 'You have explored the first three episodes. Sign in to continue learning from the lives, actions and choices presented in the Mahābhārata.';
+
+/**
+ * R2-MHB-02: an optional private note under "To reflect on". Saved per signed-in Bandhu and episode; reading never
+ * waits on it. Guests can write, and Save asks them to sign in first.
+ */
+function ReflectionNotes({ episodeId }: { episodeId: string }) {
+  const router = useRouter(); const { canUsePersonalFeatures: member } = useSession();
+  const note = useReflectionNote(episodeId); const save = useSaveReflectionNote();
+  // null until the Bandhu types, so the saved note shows as soon as it loads.
+  const [draft, setDraft] = useState<string | null>(null); const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const text = draft ?? note?.text ?? '';
+  const changed = text.trim() !== (note?.text ?? '');
+  const onSave = async () => {
+    if (!member) { router.push({ pathname: '/sign-in', params: { then: `/episode/${episodeId}`, reason: 'reflect' } }); return; }
+    setState('saving');
+    try { await save(episodeId, text); setState('saved'); } catch { setState('error'); }
+  };
+  return <View style={styles.notes}>
+    <T variant="item">Reflection Notes (Optional)</T>
+    <Input multiline value={text} maxLength={REFLECTION_MAX} placeholder="Write your reflections here..." accessibilityLabel="Reflection notes, optional"
+      onChangeText={value => { setDraft(value); if (state !== 'saving') setState('idle'); }} />
+    <Button kind="secondary" label={state === 'saving' ? 'Saving…' : 'Save Reflection'} disabled={state === 'saving' || (member && !changed)} onPress={() => { void onSave(); }} />
+    {state === 'saved' ? <T variant="caption" tone="meta" accessibilityLiveRegion="polite">Saved. Only you can see this.</T>
+      : state === 'error' ? <T variant="caption" tone="meta" accessibilityRole="alert">We could not save this. Please try again.</T>
+      : member ? null : <T variant="caption" tone="meta">Sign in to keep your reflections. They are private to you.</T>}
+  </View>;
+}
 
 /** `/episode/[id]`: reading page with Aa (and Save, signed in) in the header, Previous and Next at the foot. Mount with key={id}. */
 export function EpisodeScreen({ episodeId }: { episodeId: string }) {
@@ -68,7 +95,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   const fontSize = W.readingSizes[size];
   return <Screen place="wisdom" scrollRef={scroll} scrollProps={{ onScroll, scrollEventThrottle: 100, onContentSizeChange: (_w, h) => { dims.current.content = h; tryRestore(); }, onLayout: e => { dims.current.viewport = e.nativeEvent.layout.height; tryRestore(); } }}>
     {header}
-    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${episode.title}`} style={styles.cover} />
+    {/* R2-MHB-01: no "Illustration · …" placeholder label in episode content. */}
     <View style={styles.head}>
       <T variant="meta">Episode {episode.number} of {episode.totalInSeason}, about {episode.readMinutes} {episode.readMinutes === 1 ? 'minute' : 'minutes'}</T>
       <T variant="title" style={styles.title}>{episode.title}</T>
@@ -79,6 +106,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
     <Gutter top={S.gutter}><Card>
       <T variant="eyebrow">To reflect on</T>
       <T variant="quote" style={styles.reflect}>{episode.reflection}</T>
+      <ReflectionNotes episodeId={episode.id} />
     </Card></Gutter>
     <YuvaInvitation />
     <View style={{ flexGrow: 1 }} />
@@ -89,9 +117,10 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   </Screen>;
 }
 const styles = StyleSheet.create({
-  cover: { marginHorizontal: S.gutter, marginTop: S.header }, tools: { flexDirection: 'row', gap: S.xs }, pad: { padding: S.gutter },
+  tools: { flexDirection: 'row', gap: S.xs }, pad: { padding: S.gutter },
   head: { paddingHorizontal: W.textPad, paddingTop: S.row + S.xxs * 3 }, title: { marginTop: S.xs },
   paragraphs: { marginTop: S.header, gap: S.header }, source: { marginTop: S.header },
   steps: { flexDirection: 'row', gap: S.md }, step: { flex: 1 }, gate: { marginTop: S.row },
+  notes: { marginTop: S.header, gap: S.sm },
   reflect: { marginTop: S.sm, fontSize: W.quoteRow, lineHeight: W.quoteRow * 1.4 },
 });

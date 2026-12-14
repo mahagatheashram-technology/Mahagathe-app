@@ -13,7 +13,8 @@ import { UpiSheet } from './UpiSheet';
 import { useAccountGate } from './useAccountGate';
 
 const PAN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
-const DEFAULT_CAUSE = 'bhandara';
+/** R2-DAN-01: direct entry to Dāna preselects the general Trust cause. */
+const DEFAULT_CAUSE = 'most-needed';
 
 /** Give dāna: where it goes, how much, once or monthly, optional 80G receipt, then the UPI hand-off. */
 export function GiveScreen() {
@@ -25,7 +26,12 @@ export function GiveScreen() {
   const gate = useAccountGate();
   const causes = useMemo(() => options?.purposes ?? [], [options]);
   const presets = useMemo(() => options?.presets ?? [], [options]);
-  const [causeId, setCauseId] = useState(() => causes.find(c => c.id === (purpose ?? lastInput?.causeId))?.id ?? causes.find(c => c.id === DEFAULT_CAUSE)?.id ?? causes[0]?.id ?? '');
+  // R2-DAN-01: a Seva Donate button passes its initiative; direct entry gets the Trust's general cause. Only a retry
+  // of the same gift (`upi`) keeps the last cause. Derived rather than fixed at first render, so a live cause list that
+  // arrives later still gets the right default. The Bandhu can change it.
+  const [picked, setCauseId] = useState<string | null>(null);
+  const preferred = purpose ?? (reopen ? lastInput?.causeId : undefined) ?? DEFAULT_CAUSE;
+  const causeId = picked ?? causes.find(c => c.id === preferred)?.id ?? causes.find(c => c.id === DEFAULT_CAUSE)?.id ?? causes[0]?.id ?? '';
   const [choice, setChoice] = useState<string | undefined>(() => lastInput ? (presets.includes(lastInput.amount) ? String(lastInput.amount) : 'other') : presets.length ? undefined : 'other');
   const [other, setOther] = useState(() => lastInput && !presets.includes(lastInput.amount) ? String(lastInput.amount) : '');
   const [repeat, setRepeat] = useState(lastInput?.repeat ?? false);

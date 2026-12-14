@@ -231,6 +231,19 @@ export type GunaResult = { scores: Record<Guna, number>; percents: Record<Guna, 
 export type GunaPromptState = 'unseen' | 'later' | 'done';
 export type GunaPrompt = { state: GunaPromptState; setState: (state: GunaPromptState) => Promise<void>; markLater: () => Promise<void>; markDone: () => Promise<void> };
 export type PracticeUnlocks = { dhyanbhaari: boolean };
+
+/** Round 2 R2-MED: the gated practices and their server-authoritative access states. */
+export type MeditationPractice = 'samatha' | 'dhyanbhaari';
+export type MeditationStatus = 'none' | 'registered' | 'attendancePending' | 'awaitingApproval' | 'approved';
+export type MeditationAccess = {
+  samatha: MeditationStatus; dhyanbhaari: MeditationStatus;
+  /** R2-MED-03: the Samatha Mandala is complete, so Dhyanbhaari registration is open. */
+  dhyanbhaariEligible: boolean;
+};
+/** R2-REG: the meditation registration form. Email is optional. */
+export type MeditationRegistration = { name: string; phone: string; email?: string; city: string };
+/** R2-MHB-02: a Bandhu's private note on one episode. */
+export type ReflectionNote = { text: string; updatedAt: number };
 export type SeriesPart = { number: number; title: string; when?: string; locked?: boolean; free?: boolean; seasonId?: Id; episodeIds?: Id[] };
 export type Series = { id: Id; titleDev: string; title: string; color: string; motif: 'wheel' | 'bow' | 'ash' | 'yantra'; description: string; status: 'reading' | 'upcoming' | 'free-first'; parts: SeriesPart[] };
 export type Program = Pathway & { titleDev: string; tagline: string; featured: boolean; ageRange?: string; /** "What we do" paragraph. */ whatWeDo?: string; /** e.g. "Parents or guardians register on behalf of their children." */ parentNote?: string };
@@ -240,3 +253,5 @@ export type VakyamMonth = { month: string; label: string; vakyams: Vakyam[] };
 export type ExternalLinks = { youtube: string; podcast: string; whatsapp: string; saptagita: string; saptagitaWeb: string };
 /** Device-local interest flag; does not schedule push delivery. */
 export type SeriesNotification = { enabled: boolean | undefined; setEnabled: (enabled: boolean) => Promise<void> };
+/** R2-REG-01: what a registration form can fill in from the signed-in account. Empty strings when unknown. */
+export type ContactPrefill = { fullName: string; mobile: string; email: string };

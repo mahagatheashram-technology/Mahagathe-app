@@ -1,4 +1,5 @@
 /** Live implementation of the screen data contract. Never imports mock fixtures. */
+import { useUser } from '@clerk/clerk-expo';
 import { useConvex, useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useRef, useEffect, useState } from 'react';
 import { Linking, Platform, Share } from 'react-native';
@@ -227,3 +228,33 @@ export function useSeriesAccess(seriesId: string) {
 export function usePracticeUnlocks() { return useQuery(api.v14.practiceUnlocks, {}); }
 export function useSetMockPracticeUnlock() { return useCallback(async (_unlocked: boolean) => { throw new Error('Practice unlock toggles are available only in mock mode.'); }, []); }
 export function useVakyamCatalogue(theme?: VakyamTheme) { return useQuery(api.wisdom.catalogue, { theme }); }
+
+// ───────────────────────────── Round 2: meditation access and reflection notes ─────────────────────────────
+
+export function useMeditationAccess(): import('./types').MeditationAccess | undefined { return useQuery(api.meditation.myAccess, {}); }
+export function useRegisterForMeditation() {
+  const register = useMutation(api.meditation.register);
+  return useCallback(async (practice: import('./types').MeditationPractice, form: import('./types').MeditationRegistration) => register({ practice, form }), [register]);
+}
+/** Approval happens in the backend by authorised staff; the live app never advances access itself. */
+export function useDemoAdvanceMeditation() { return useCallback(async (_practice: import('./types').MeditationPractice) => { throw new Error('Practice access is approved by Mahagathe staff.'); }, []); }
+export function useReflectionNote(episodeId: string | undefined): import('./types').ReflectionNote | null | undefined {
+  const { canUsePersonalFeatures: allowed } = useSession();
+  const note = useQuery(api.itihasa.reflectionNote, allowed && episodeId ? { episodeId } : 'skip');
+  return allowed && episodeId ? note : null;
+}
+export function useSaveReflectionNote() {
+  const save = useMutation(api.itihasa.saveReflectionNote);
+  return useCallback(async (episodeId: string, text: string) => { await save({ episodeId, text }); }, [save]);
+}
+/** R2-REG-01: name from the profile; phone and email from the Clerk account. */
+export function useContactPrefill(): import('./types').ContactPrefill | undefined {
+  const { profile } = useLiveSession();
+  const { isLoaded, user } = useUser();
+  return useMemo(() => {
+    if (profile === undefined || !isLoaded) return undefined;
+    const phone = user?.primaryPhoneNumber?.phoneNumber ?? '';
+    const digits = phone.replace(/\D/g, '');
+    return { fullName: profile?.displayName ?? user?.fullName ?? '', mobile: digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits.length === 10 ? digits : '', email: user?.primaryEmailAddress?.emailAddress ?? '' };
+  }, [profile, isLoaded, user]);
+}
