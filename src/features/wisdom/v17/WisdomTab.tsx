@@ -34,7 +34,7 @@ export function WisdomTab() {
     </CardRows></Gutter>
     <SectionTitle>Looking for help with</SectionTitle>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
-      {HELP_TOPICS.map(topic => <Pressable key={topic.id} accessibilityRole="button" accessibilityLabel={`Looking for help with ${topic.label}`} onPress={() => router.push({ pathname: '/search', params: { q: topic.label } })}>
+      {HELP_TOPICS.map(topic => <Pressable key={topic.id} accessibilityRole="button" accessibilityLabel={`Looking for help with ${topic.label}`} onPress={() => router.push({ pathname: '/search', params: { q: topic.label, topic: topic.id } })}>
         <Card padded={false} style={styles.tile}><Icon name={TOPIC_ICONS[topic.id]} size={Z.icon} color={wisdom.accent} strokeWidth={1.8} /><T variant="item">{topic.label}</T></Card>
       </Pressable>)}
     </ScrollView>

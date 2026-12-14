@@ -4,6 +4,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Portrait } from '@/components/ui/Portrait';
 
 import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ImageSlot, ListRow, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
+import { FAQ } from '@/data';
 import { v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /**
@@ -42,6 +43,10 @@ export default function AboutScreen() {
     <CardRows style={styles.rows}>
       <ListRow lead={<Portrait size={Z.lead} />} title="Our Lineage" meta="The Guru Paramparā of the Rudra Sampradāya" onPress={() => router.push('/lineage')} />
     </CardRows>
+    <SectionTitle>Questions</SectionTitle>
+    <CardRows style={styles.rows}>
+      {FAQ.map(item => <View key={item.q} style={styles.faq}><T variant="item">{item.q}</T><T variant="body">{item.a}</T></View>)}
+    </CardRows>
     <SectionTitle>Find us online</SectionTitle>
     <CardRows style={styles.rows}>
       <ListRow icon="globe" title="Website" meta={<Slot label="official website, to confirm" />} right="none" />
@@ -66,6 +71,7 @@ const styles = StyleSheet.create({
   cover: { marginHorizontal: S.gutter, marginTop: S.header },
   title: { paddingTop: S.gutter, paddingHorizontal: S.gutter + S.xs, flexDirection: 'row', alignItems: 'center', gap: S.input },
   head: { marginTop: S.gutter }, copy: { paddingHorizontal: S.gutter + S.xs }, motto: { paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },
+  faq: { paddingVertical: S.row, paddingHorizontal: S.cardPad, gap: S.xs },
   lead: { paddingTop: S.input, paddingHorizontal: S.gutter + S.xs },
   rows: { marginHorizontal: S.gutter, marginTop: S.gutter },
   contact: { minHeight: Z.touch, justifyContent: 'center', paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },

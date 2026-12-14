@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
 import { Icon } from '@/components/ui/Icon';
+import { Portrait } from '@/components/ui/Portrait';
 import { Emblem, Slot, T, Wordmark } from '@/components/ui/v17';
 import type { Riddle } from '@/data';
 import { LightSurface, useTheme } from '@/theme/ThemeProvider';
@@ -10,7 +11,8 @@ import { ChoiceGrid } from './ChoiceGrid';
 import { QrPlaceholder } from './QrPlaceholder';
 
 const sh = v17Area.share;
-function Frame({ children }: { children: React.ReactNode }) {
+/** The shared 9:16 frame (halo, emblem, wordmark, link footer); the riddle and Vākyam cards fill it. */
+export function Frame({ children }: { children: React.ReactNode }) {
   const { colors, place } = useTheme(); const rgb = place('home').rgb;
   return <View collapsable={false} style={[styles.card, { backgroundColor: colors.ground }]}>
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -56,7 +58,21 @@ function AnswerBody({ riddle }: { riddle: Riddle }) {
     <T variant="caption" style={{ marginTop: S.lg }}>{riddle.source}</T>
   </Frame>;
 }
+/**
+ * R2-GV-02: 9:16 image for sharing a Guru Vākyam, in the riddle card's pattern: the original Vākyam in full,
+ * attributed to the Most Venerable Mahamuni, with Mahagathe branding. Long sayings step down a size instead of clipping.
+ */
+export function ShareVakyamCard({ text, attribution }: { text: string; attribution: string }) { return <LightSurface><VakyamBody text={text} attribution={attribution} /></LightSurface>; }
+function VakyamBody({ text, attribution }: { text: string; attribution: string }) {
+  const long = text.length > 110;
+  return <Frame>
+    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>Mahamuni’s Words</T>
+    <T variant={long ? 'title' : 'display'} style={{ marginTop: S.sm }}>“{text}”</T>
+    <View style={styles.by}><Portrait size={Z.lead} /><T variant="meta" style={{ flex: 1 }}>{attribution}</T></View>
+  </Frame>;
+}
 const styles = StyleSheet.create({
+  by: { flexDirection: 'row', alignItems: 'center', gap: S.lg, marginTop: S.input },
   card: { width: sh.width, height: sh.height, borderRadius: R.sheet, overflow: 'hidden', paddingTop: sh.padTop, paddingHorizontal: sh.padX, paddingBottom: sh.padBottom },
   inner: { flex: 1 }, brand: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   footer: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: S.input, paddingTop: S.input, borderTopWidth: Z.border },

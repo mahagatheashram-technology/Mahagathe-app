@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Gutter, QuoteCard, useWisdomBack, asHref, semibold } from './parts';
 import { CardRows, Chip, DetailHeader, ListRow, Screen, SearchBar, SectionTitle, Slot, T } from '@/components/ui/v17';
-import { SEARCH_EXAMPLES, SEARCH_TOPICS, relatedTopics, topicOf, useWisdomSearchV17, type SearchHit } from '@/data';
+import { HELP_TOPICS, SEARCH_EXAMPLES, SEARCH_TOPICS, relatedTopics, topicOf, useHelpTopicVakyams, useWisdomSearchV17, type HelpTopic, type SearchHit } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -12,10 +12,14 @@ import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 export function SearchScreen() {
   const back = useWisdomBack(); const router = useRouter(); const { colors } = useTheme();
   // `?q=` opens straight into results (the "Looking for help with" tiles).
-  const { q } = useLocalSearchParams<{ q?: string }>();
+  const { q, topic } = useLocalSearchParams<{ q?: string; topic?: string }>();
   const [draft, setDraft] = useState(q ?? ''); const [query, setQuery] = useState((q ?? '').trim());
-  const outcome = useWisdomSearchV17(query);
-  const run = (text: string) => { setDraft(text); setQuery(text.trim()); };
+  // R2-WIS-01: a help-topic tile shows that topic's Vākyams only, until the Bandhu types something else.
+  const [helpTopic, setHelpTopic] = useState(() => HELP_TOPICS.find(t => t.id === topic)?.id as HelpTopic | undefined);
+  const topicOutcome = useHelpTopicVakyams(helpTopic);
+  const searched = useWisdomSearchV17(helpTopic ? '' : query);
+  const outcome = topicOutcome ?? searched;
+  const run = (text: string) => { setHelpTopic(undefined); setDraft(text); setQuery(text.trim()); };
   const clear = () => run('');
   const topics = (list: readonly string[]) => <View style={[styles.chips, outcome.state === 'none' && styles.centred]}>
     {list.map(t => <Chip key={t} label={t} selected={topicOf(query) === t} onPress={() => run(topicOf(query) === t ? '' : t)} />)}
@@ -32,13 +36,13 @@ export function SearchScreen() {
       <T variant="meta" style={styles.footnote}>Search looks for meaning across Mahamuni’s approved Vākyams and the published series. Nothing is written by AI.</T>
     </> : outcome.state === 'results' ? <>
       {outcome.topic ? <View style={[styles.chips, { paddingTop: S.input }]}>{[outcome.topic, ...relatedTopics(outcome.topic)].map(t => <Chip key={t} label={t} selected={t === outcome.topic} onPress={() => run(t === outcome.topic ? '' : t)} />)}</View> : null}
-      <T variant="meta" style={[styles.label, semibold]}>Closest in meaning</T>
+      <T variant="meta" style={[styles.label, semibold]}>{helpTopic ? 'Guru Vākyams on this' : 'Closest in meaning'}</T>
       <Gutter><QuoteCard>{outcome.hits.map((hit, i) => <Hit key={hit.id} hit={hit} first={!i} onPress={() => router.push(asHref(hit.href))} />)}</QuoteCard></Gutter>
       <View style={{ height: Z.large }} />
     </> : <>
       <View style={styles.none}>
-        <T variant="section">No close match yet</T>
-        <T variant="body" color={colors.meta} style={styles.noneBody}>Mahamuni hasn’t spoken on this in the app yet. Try other words, or one of these topics.</T>
+        <T variant="section">{helpTopic ? 'No Vākyams on this yet' : 'No close match yet'}</T>
+        <T variant="body" color={colors.meta} style={styles.noneBody}>{helpTopic ? 'Mahamuni’s words on this topic will appear here as they are added.' : 'Mahamuni hasn’t spoken on this in the app yet. Try other words, or one of these topics.'}</T>
       </View>
       {topics(SEARCH_TOPICS.slice(0, 5))}
       {outcome.nearest ? <>
