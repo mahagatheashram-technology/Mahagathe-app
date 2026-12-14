@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
-import { Button, DetailHeader, FocusHeader, Input, Screen, T, Tick } from '@/components/ui/v17';
+import { Button, DetailHeader, FocusHeader, Input, Screen, T, Tag, Tick } from '@/components/ui/v17';
 import { emptyContactForm, useContactPrefill, type ContactForm } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
@@ -27,7 +27,9 @@ export function contactFormReady(form: ContactForm, forChild = false): boolean {
     && (!email || EMAIL.test(email))
     && (minor ? !!form.guardianName?.trim() && form.guardianMobile?.length === 10 : form.mobile.length === 10);
 }
-export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel, onBack, forChild = false, submitted, onSubmit, place = 'sangha' }: {
+export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel, onBack, forChild = false, submitted, onSubmit, place = 'sangha', tag }: {
+  /** Which form this is, shown above the title: "Practice · Samatha Meditation", "Sangha · Yuva Chetana". */
+  tag: string;
   /** Round 2: Practice registration uses the Practice place. */
   place?: 'sangha' | 'practice';
   title: string; intro?: string; submitLabel: string;
@@ -77,6 +79,7 @@ export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel
     <Button label={busy ? 'Sending…' : submitLabel} disabled={busy || !ready} onPress={submit} />
   </Foot>}>
     <DetailHeader backLabel={backLabel} onBack={onBack} />
+    <Tag label={tag} place={place} style={styles.tag} />
     <TitleBlock wide title={title} sub={intro} />
     <View style={styles.form}>
       <Field label={forChild ? 'Child’s full name' : 'Full name'}><Input value={form.fullName} onChangeText={t => set({ fullName: t })} autoCapitalize="words" autoComplete={forChild ? 'off' : 'name'} accessibilityLabel={forChild ? 'Child’s full name' : 'Full name'} /></Field>
@@ -99,6 +102,7 @@ export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel
   </Screen>;
 }
 const styles = StyleSheet.create({
+  tag: { marginLeft: G.copyGutter, marginTop: S.header },
   form: { paddingHorizontal: G.copyGutter, paddingTop: S.actionTop, gap: S.stepper },
   section: { marginTop: S.xs }, centre: { textAlign: 'center' }, flex: { flex: 1, gap: S.xxs },
   consent: { borderRadius: R.card, padding: S.cardPad, flexDirection: 'row', alignItems: 'flex-start', gap: S.row },

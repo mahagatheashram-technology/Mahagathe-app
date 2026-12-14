@@ -264,3 +264,6 @@ export type ExternalLinks = { youtube: string; podcast: string; whatsapp: string
 export type SeriesNotification = { enabled: boolean | undefined; setEnabled: (enabled: boolean) => Promise<void> };
 /** R2-REG-01: what a registration form can fill in from the signed-in account. Empty strings when unknown. */
 export type ContactPrefill = { fullName: string; mobile: string; email: string };
+/** Which form a registration came from. Stored on every row and shown as a tag on the form. */
+export type FormTag = 'samatha-meditation' | 'dhyanbhaari' | 'sangha-programme' | 'sangha-community';
+export type SanghaFormInput = { fullName: string; age: number; mobile?: string; email?: string; city: string; guardianName?: string; guardianMobile?: string };

@@ -73,3 +73,4 @@ export const useReflectionNote = live?.useReflectionNote ?? mock.useReflectionNo
 export const useSaveReflectionNote = live?.useSaveReflectionNote ?? mock.useSaveReflectionNote;
 export { REFLECTION_MAX } from './hooks.mock';
 export const useContactPrefill = live?.useContactPrefill ?? mock.useContactPrefill;
+export const useSubmitSanghaForm = live?.useSubmitSanghaForm ?? mock.useSubmitSanghaForm;

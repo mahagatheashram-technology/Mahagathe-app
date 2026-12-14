@@ -55,7 +55,7 @@ export const register = mutation({
       throw new ConvexError("Complete the Samatha Mandala before registering for Dhyanbhaari.");
     const existing = await row(ctx, user._id, practice);
     if (existing) return existing.status;
-    await ctx.db.insert("meditationAccess", { userId: user._id, practice, status: "registered", ...clean, createdAt: now, updatedAt: now });
+    await ctx.db.insert("meditationAccess", { userId: user._id, tag: practice === "samatha" ? "samatha-meditation" : "dhyanbhaari", practice, status: "registered", ...clean, createdAt: now, updatedAt: now });
     return "registered";
   },
 });

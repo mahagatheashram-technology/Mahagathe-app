@@ -258,3 +258,11 @@ export function useContactPrefill(): import('./types').ContactPrefill | undefine
     return { fullName: profile?.displayName ?? user?.fullName ?? '', mobile: digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits.length === 10 ? digits : '', email: user?.primaryEmailAddress?.emailAddress ?? '' };
   }, [profile, isLoaded, user]);
 }
+
+/** NEW-01 / NEW-03: Sangha forms reach the team, tagged by form. */
+export function useSubmitSanghaForm() {
+  const submit = useMutation(api.sangha.submitForm);
+  return useCallback(async (tag: 'sangha-programme' | 'sangha-community', form: import('./types').SanghaFormInput, programmeId?: string) => {
+    await submit({ tag, form, consent: true, ...(programmeId ? { programmeId } : {}) });
+  }, [submit]);
+}

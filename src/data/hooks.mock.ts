@@ -685,3 +685,8 @@ export function useContactPrefill(): import('./types').ContactPrefill | undefine
     return { fullName: profile?.displayName ?? '', mobile, email };
   }, [session, profile, identifier]);
 }
+
+/** Sangha forms are kept on the phone in the zero-key demo (v17/sangha.ts); nothing is sent. */
+export function useSubmitSanghaForm() {
+  return useCallback(async (_tag: 'sangha-programme' | 'sangha-community', _form: import('./types').SanghaFormInput, _programmeId?: string) => { await personalDelay(300); }, []);
+}

@@ -96,7 +96,7 @@ export async function toVakyam(
 
 type UserTable =
   | "yakshaAnswers" | "seriesAccess" | "practiceUnlocks"
-  | "meditationAccess" | "meditationAccessAudit" | "reflectionNotes"
+  | "meditationAccess" | "meditationAccessAudit" | "reflectionNotes" | "sanghaForms"
   | "profiles"
   | "guardianConsentRequests"
   | "guardianConsents"

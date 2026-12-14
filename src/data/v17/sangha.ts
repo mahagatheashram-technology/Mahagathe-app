@@ -9,8 +9,8 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
-import { useEvents } from '../hooks';
-import type { EventItem, PhotoKey } from '../types';
+import { useEvents, useSubmitSanghaForm } from '../hooks';
+import type { EventItem, PhotoKey, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
 
@@ -242,22 +242,33 @@ export type ContactForm = {
 };
 export const emptyContactForm: ContactForm = { fullName: '', age: '', mobile: '', email: '', city: '', guardianName: '', guardianMobile: '', consent: false };
 
+/** The form as the server takes it: age as a number, and either the Bandhu's mobile or a guardian's. */
+const toInput = (form: ContactForm): SanghaFormInput => ({
+  fullName: form.fullName, age: Number(form.age), city: form.city,
+  ...(form.mobile ? { mobile: form.mobile } : {}), ...(form.email ? { email: form.email } : {}),
+  ...(form.guardianName ? { guardianName: form.guardianName } : {}), ...(form.guardianMobile ? { guardianMobile: form.guardianMobile } : {}),
+});
+
+/** Tagged `sangha-programme` on the server. */
 export function useProgrammeRegistration(programmeId: string | undefined) {
   const s = useStore();
   const key = programmeKey(programmeId);
-  const submit = useCallback(async (_form: ContactForm) => {
-    await pause();
+  const send = useSubmitSanghaForm();
+  const submit = useCallback(async (form: ContactForm) => {
+    await send('sangha-programme', toInput(form), key);
     update(st => ({ programmeForms: { ...st.programmeForms, [key]: new Date().toISOString() } }));
-  }, [key]);
+  }, [key, send]);
   return { submitted: !!s.programmeForms[key], submit };
 }
 
+/** Tagged `sangha-community` on the server. */
 export function useCommunityApplication() {
   const s = useStore();
-  const submit = useCallback(async (_form: ContactForm) => {
-    await pause();
+  const send = useSubmitSanghaForm();
+  const submit = useCallback(async (form: ContactForm) => {
+    await send('sangha-community', toInput(form));
     update(() => ({ communityForm: new Date().toISOString() }));
-  }, []);
+  }, [send]);
   return { submitted: !!s.communityForm, submit };
 }
 

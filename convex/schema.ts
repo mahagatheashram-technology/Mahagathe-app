@@ -11,6 +11,8 @@ export default defineSchema({
   practiceUnlocks: defineTable({ userId: v.id('users'), dhyanbhaari: v.boolean() }).index('by_user', ['userId']),
   meditationAccess: defineTable({
     userId: v.id("users"),
+    /** "samatha-meditation" or "dhyanbhaari": the form this registration came from. Optional for rows made before tags. */
+    tag: v.optional(V.formTag),
     practice: V.meditationPractice,
     status: V.meditationStatus,
     ...V.meditationRegistration.fields,
@@ -33,6 +35,18 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_actor", ["actorId"]),
+  /** Sangha programme registrations and community applications, tagged by form. */
+  sanghaForms: defineTable({
+    userId: v.id("users"),
+    tag: V.formTag,
+    programmeId: v.optional(v.string()),
+    ...V.sanghaForm.fields,
+    consent: v.literal(true),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_tag_programme", ["userId", "tag", "programmeId"])
+    .index("by_tag", ["tag"]),
   reflectionNotes: defineTable({
     userId: v.id("users"),
     episodeId: v.id("episodes"),

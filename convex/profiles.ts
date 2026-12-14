@@ -265,7 +265,7 @@ export const requestDataExport = query({
       "contentReports",
       "savedVakyams",
       "volunteerApplications",
-      "meditationAccess", "meditationAccessAudit", "reflectionNotes",
+      "meditationAccess", "meditationAccessAudit", "reflectionNotes", "sanghaForms",
     ] as const;
     const entries = await Promise.all(
       tables.map(async (table) => [

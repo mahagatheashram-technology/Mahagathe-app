@@ -1337,3 +1337,20 @@ void test("round 2: reflection notes are private to each Bandhu and blank notes 
   assert.equal((await b.query(api.itihasa.reflectionNote, { episodeId }))?.text, "B's own thought");
   assert.ok(await a.query(api.itihasa.episode, { id: episodeId }));
 });
+
+void test("round 2: every registration carries its form tag, and Sangha forms are validated on the server", async () => {
+  const t = await setup();
+  const { client } = await account(t, "tagged");
+  await client.mutation(api.meditation.register, { practice: "samatha", form: { name: "Asha", phone: "9845012345", city: "Pune" } });
+  assert.equal((await t.run(ctx => ctx.db.query("meditationAccess").first()))?.tag, "samatha-meditation");
+  const form = { fullName: "Asha", age: 30, mobile: "9845012345", city: "Pune" };
+  await assert.rejects(client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form: { ...form, city: "  " }, consent: true }), /city/);
+  await assert.rejects(client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form, consent: false }), /Consent/);
+  await assert.rejects(client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form: { ...form, age: 15 }, consent: true }), /guardian/);
+  await assert.rejects(t.mutation(api.sangha.submitForm, { tag: "sangha-community", form, consent: true }), /Sign in/);
+  const first = await client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form, consent: true });
+  assert.equal(await client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form, consent: true }), first);
+  await client.mutation(api.sangha.submitForm, { tag: "sangha-community", form, consent: true });
+  const rows = await t.run(ctx => ctx.db.query("sanghaForms").collect());
+  assert.deepEqual(rows.map(r => [r.tag, r.programmeId ?? null]).sort(), [["sangha-community", null], ["sangha-programme", "yuva"]]);
+});

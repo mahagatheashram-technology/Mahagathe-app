@@ -10,7 +10,7 @@ export function ProgrammeRegisterScreen({ programmeId }: { programmeId: string }
   const { submitted, submit } = useProgrammeRegistration(programmeId);
   if (!programme) return <Redirect href="/(tabs)/sangha" />;
   const back = () => router.canGoBack() ? router.back() : router.replace({ pathname: '/programme/[id]', params: { id: programme.id } });
-  return <ContactFormScreen title={`Register for ${programme.name}`} intro={programme.parentNote} submitLabel="Register"
+  return <ContactFormScreen tag={`Sangha · ${programme.name}`} title={`Register for ${programme.name}`} intro={programme.parentNote} submitLabel="Register"
     thanks="Thank you, Bandhu. We have received your registration. Our Mahagathe team will contact you with further details."
     backLabel={programme.name} onBack={back} forChild={programme.kind === 'enrol'} submitted={submitted} onSubmit={submit} />;
 }
@@ -20,7 +20,7 @@ export function JoinCommunityScreen() {
   const router = useRouter();
   const { submitted, submit } = useCommunityApplication();
   const back = () => router.canGoBack() ? router.back() : router.replace('/(tabs)/sangha');
-  return <ContactFormScreen title="Join the Mahagathe Community"
+  return <ContactFormScreen tag="Sangha · Community" title="Join the Mahagathe Community"
     intro="Be part of a community committed to learning, practising and living Dharma. Grow together through knowledge, meditation, meaningful relationships and Seva."
     submitLabel="Apply to Join the Community"
     thanks="Thank you, Bandhu. We have received your application. Our team will connect with you regarding the next steps."

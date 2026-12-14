@@ -33,6 +33,25 @@ export const meditationStatus = v.union(
   v.literal("awaitingApproval"),
   v.literal("approved"),
 );
+/**
+ * Which form a registration came from, stored on every row so the team can tell them apart in the dashboard:
+ * the two practice registrations and the two Sangha forms.
+ */
+export const formTag = v.union(
+  v.literal("samatha-meditation"),
+  v.literal("dhyanbhaari"),
+  v.literal("sangha-programme"),
+  v.literal("sangha-community"),
+);
+export const sanghaForm = v.object({
+  fullName: v.string(),
+  age: v.number(),
+  mobile: v.optional(v.string()),
+  email: v.optional(v.string()),
+  city: v.string(),
+  guardianName: v.optional(v.string()),
+  guardianMobile: v.optional(v.string()),
+});
 export const meditationRegistration = v.object({
   name: v.string(),
   phone: v.string(),

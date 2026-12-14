@@ -104,6 +104,13 @@ export function TimePill({ children, onPress, disabled = false, accessibilityLab
   const content = <View style={[styles.time, { backgroundColor: colors.fill, opacity: disabled ? Z.mutedOpacity : 1 }]}><T variant="meta" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>{children}</T></View>;
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `Change time, ${children}`} disabled={disabled} accessibilityState={{ disabled }} aria-disabled={disabled} onPress={onPress} style={[styles.timeTarget, style]}>{content}</Pressable> : <View style={style}>{content}</View>;
 }
+/** A small read-only label in a place's soft colour, e.g. which form a screen is ("Practice · Samatha Meditation"). Never colour alone: the text says it. */
+export function Tag({ label, place = 'none', style }: Styled & { label: string; place?: Place }) {
+  const theme = useTheme(); const p = theme.place(place);
+  return <View accessibilityRole="text" accessibilityLabel={label} style={[styles.tag, { backgroundColor: p.soft }, style]}>
+    <T variant="caption" color={p.accent} style={{ fontFamily: fonts.uiSemibold }}>{label}</T>
+  </View>;
+}
 export function DateTile({ month, day, weekday, place = 'sangha', style }: Styled & { month: string; day: string | number; weekday: string; place?: Place }) {
   const theme = useTheme(); const p = theme.place(place);
   return <View accessibilityLabel={`${weekday}, ${month} ${day}`} style={[styles.date, { backgroundColor: p.soft }, style]}>
@@ -189,6 +196,7 @@ const styles = StyleSheet.create({
   toggleTarget: { minWidth: Z.toggleWidth, minHeight: Z.touch, justifyContent: 'center', alignItems: 'center' },
   toggle: { width: Z.toggleWidth, height: Z.toggleHeight, borderRadius: Z.toggleHeight / 2 },
   thumb: { position: 'absolute', top: Z.toggleInset, width: Z.toggleThumb, height: Z.toggleThumb, borderRadius: R.pill, shadowOpacity: .25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  tag: { alignSelf: 'flex-start', paddingHorizontal: S.row, paddingVertical: S.xs, borderRadius: R.time },
   timeTarget: { minHeight: Z.touch, justifyContent: 'center' }, time: { minHeight: Z.avatar, paddingHorizontal: S.row, borderRadius: R.time, justifyContent: 'center', alignSelf: 'flex-start' },
   date: { width: Z.dateWidth, borderRadius: R.control, paddingVertical: S.sm, alignItems: 'center', flexShrink: 0 },
   round: { borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },

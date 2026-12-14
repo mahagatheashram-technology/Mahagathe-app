@@ -232,6 +232,8 @@ export const run = internalMutation({
           tagline: item.tagline,
         }),
       );
+      // R2-DAN-01: renamed causes reach deployments seeded earlier.
+      await refreshDemo(ctx, "donationPurposes", item.id, { name: item.name, tagline: item.tagline });
     }
     await ensure(ctx, "appSettings", "default", () =>
       ctx.db.insert("appSettings", {

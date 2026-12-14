@@ -317,3 +317,35 @@ export const contactInfo = query({
   args: {}, returns: v.union(V.contactInfo, v.null()),
   handler: async ctx => (await publishedBySlug(ctx, "appSettings", "default"))?.contact ?? null,
 });
+
+/**
+ * Programme registration (NEW-03) and the community application (NEW-01), tagged `sangha-programme` or
+ * `sangha-community`. Validated again here (R2-REG-02); a second submission for the same form returns the first.
+ */
+export const submitForm = mutation({
+  args: { tag: v.union(v.literal("sangha-programme"), v.literal("sangha-community")), programmeId: v.optional(v.string()), form: V.sanghaForm, consent: v.boolean() },
+  returns: v.id("sanghaForms"),
+  handler: async (ctx, { tag, programmeId, form, consent }) => {
+    const now = await observeClock(ctx);
+    const user = await requireConsentedUser(ctx);
+    if (!consent) throw new ConvexError("Consent to contact is required.");
+    if (tag === "sangha-programme" && !programmeId) throw new ConvexError("Choose a programme.");
+    const key = tag === "sangha-programme" ? programmeId : undefined;
+    const existing = await ctx.db.query("sanghaForms").withIndex("by_user_tag_programme", q => q.eq("userId", user._id).eq("tag", tag).eq("programmeId", key)).first();
+    if (existing) return existing._id;
+    const fullName = form.fullName.trim(); const city = form.city.trim();
+    if (fullName.length < 2 || fullName.length > 80) throw new ConvexError("Enter a name between 2 and 80 characters.");
+    if (!city || city.length > 60) throw new ConvexError("Enter your city.");
+    if (!Number.isInteger(form.age) || form.age < 1 || form.age > 120) throw new ConvexError("Enter an age between 1 and 120.");
+    const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
+    const minor = form.age < 18;
+    const mobile = digits(form.mobile); const guardianMobile = digits(form.guardianMobile); const guardianName = form.guardianName?.trim() ?? "";
+    if (minor ? !guardianName || guardianMobile.length !== 10 : mobile.length !== 10) throw new ConvexError(minor ? "Enter a parent or guardian's name and 10-digit mobile." : "Enter a 10-digit mobile number.");
+    const email = form.email?.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ConvexError("Enter a valid email, or leave it blank.");
+    return ctx.db.insert("sanghaForms", {
+      userId: user._id, tag, programmeId: key, fullName, age: form.age, city, consent: true, createdAt: now,
+      ...(minor ? { guardianName, guardianMobile } : { mobile }), ...(email ? { email } : {}),
+    });
+  },
+});
