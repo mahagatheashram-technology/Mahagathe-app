@@ -4,7 +4,6 @@ import { Alert, Platform, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { ShareVakyamCard } from '@/features/riddle/ShareCards';
-import { v17Area } from '@/theme/tokens';
 
 /**
  * R2-GV-02: shares a Guru Vākyam as a 9:16 image, the same way the riddle is shared: drawn off screen, captured,
@@ -19,7 +18,7 @@ export function useShareVakyam(vakyam: { text: string; attribution: string } | n
       let sent = false;
       if (Platform.OS !== 'web' && ref.current && (await Sharing.isAvailableAsync())) {
         try {
-          const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile', ...v17Area.share.capture });
+          const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
           await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share Mahamuni’s words' });
           sent = true;
         } catch { sent = false; }

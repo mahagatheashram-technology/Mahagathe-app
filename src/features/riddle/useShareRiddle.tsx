@@ -4,7 +4,6 @@ import { Alert, Platform, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { riddleShareText, type Riddle } from '@/data';
-import { v17Area } from '@/theme/tokens';
 import { ShareAnswerCard, ShareQuestionCard } from './ShareCards';
 
 /**
@@ -22,7 +21,7 @@ export function useShareRiddle(riddle: Riddle | null | undefined): { share: () =
       let sent = false;
       if (Platform.OS !== 'web' && ref.current && (await Sharing.isAvailableAsync())) {
         try {
-          const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile', ...v17Area.share.capture });
+          const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
           await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: answered ? 'Share the answer' : 'Challenge a friend' });
           sent = true;
         } catch { sent = false; }

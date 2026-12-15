@@ -8,7 +8,7 @@
  *
  * Query hooks return `undefined` while loading and `null` for none.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
@@ -93,6 +93,22 @@ export async function requestGuardianConsent(phone: string): Promise<void> {
 
 // ───────────────────────────── Signing in ─────────────────────────────
 
+/** Set by a sign-in; cleared once the onboarding answers have been copied into the new account. */
+let carryPending = false;
+/**
+ * Mounted once at the root. Right after sign-in the account is still being created (profiles.upsertFromIdentity),
+ * so writing to it then fails. This waits until the profile exists, then copies the onboarding name and age over, once.
+ */
+export function useOnboardingCarryOver() {
+  const profile = useProfile(); const updateProfile = useUpdateProfile(); const onboarding = useOnboarding();
+  useEffect(() => {
+    if (!carryPending || !profile || !onboarding) return;
+    carryPending = false;
+    const patch = { ...(onboarding.name ? { displayName: onboarding.name } : {}), ...(onboarding.ageBand ? { ageBand: profileAgeBand(onboarding.ageBand) } : {}) };
+    if (Object.keys(patch).length) void updateProfile(patch).catch(() => { /* Best effort; Profile can correct it. */ });
+  }, [profile, onboarding, updateProfile]);
+}
+
 export const MOCK_WRONG_CODE = '000000';
 export type VerifyResult = 'ok' | 'wrong' | 'merge';
 export type MergeChoice = 'account' | 'guest';
@@ -106,16 +122,13 @@ export type SignInFlow = {
 };
 export function useSignInFlow(): SignInFlow {
   const { sendOtp, sendEmailCode: sendEmail, verifyOtp, signInWithProvider } = useSession();
-  const updateProfile = useUpdateProfile();
-  /** After any successful sign-in: carry the onboarding name and age over, once. */
+  /** After any successful sign-in: the onboarding name and age are carried over once the account exists (see useOnboardingCarryOver). */
   const afterSignIn = useCallback(async (identifier: string): Promise<VerifyResult> => {
-    if (snapshot?.name || snapshot?.ageBand) {
-      try { await updateProfile({ ...(snapshot.name ? { displayName: snapshot.name } : {}), ...(snapshot.ageBand ? { ageBand: profileAgeBand(snapshot.ageBand) } : {}) }); } catch { /* Profile sync is best effort. */ }
-    }
+    carryPending = true;
     setters.setSeen(true);
     // Mock: a phone ending in 0, or an email whose name ends in 0, already has lamps.
     return !isLiveBackend && /0(@|$)/.test(identifier.replace(/\s/g, '')) ? 'merge' : 'ok';
-  }, [updateProfile]);
+  }, []);
   const sendCode = useCallback(async (phone: string) => { await sendOtp(`+91${tenDigits(phone)}`); }, [sendOtp]);
   const sendEmailCode = useCallback(async (email: string) => { await sendEmail(normaliseEmail(email)); }, [sendEmail]);
   const verifyCode = useCallback(async (code: string, identifier: string): Promise<VerifyResult> => {

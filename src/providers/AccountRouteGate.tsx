@@ -2,7 +2,7 @@ import { Redirect, useSegments } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { useOnboarding, useProfile, useSession } from '@/data';
+import { useOnboarding, useOnboardingCarryOver, useProfile, useSession } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** Routes a first-time visitor may open before onboarding has been seen. */
@@ -14,6 +14,7 @@ const OPEN = ['welcome', 'onboarding', 'sign-in', 'riddle', 'about', 'lineage', 
 export function AccountRouteGate({ children }: { children: ReactNode }) {
   const { status } = useSession(); const profile = useProfile(); const onboarding = useOnboarding();
   const segments = useSegments(); const { colors } = useTheme();
+  useOnboardingCarryOver();
   if (status === 'loading' || !onboarding) return <View style={{ flex: 1, backgroundColor: colors.ground, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel="Loading" color={colors.actionRed} /></View>;
   const top = (segments[0] as string | undefined) ?? '';
   if (!onboarding.seen && status === 'signedOut' && top && !OPEN.includes(top)) return <Redirect href="/welcome" />;
