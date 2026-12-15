@@ -318,7 +318,7 @@ export const v17ThirdParty = { googleBlue: '#4285F4', googleGreen: '#34A853', go
 export const v17Area = {
   dimOpacity: .5, riddleTimeout: 6000, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
   codeBox: 56, codeText: 24, mergeRadio: 26, homeRing: 84, loadingFeature: 180, loadingMeta: 12, loadingQuote: 22, loadingTitle: 24,
-  avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
+  avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineagePortrait: 56, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
   share: { width: 330, height: 587, padTop: 28, padX: 26, padBottom: 22, answer: 48, option: 44, qr: 56, qrCells: 21, linkIcon: 16,
     ask: 18, eyebrowTop: 22, haloRx: 420, haloRy: 300, haloTop: -60, haloAlpha: .14, haloEnd: .7, backdrop: '#2B2622', capture: { width: 1080, height: 1920 } },
 } as const;

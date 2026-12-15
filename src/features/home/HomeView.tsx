@@ -75,13 +75,12 @@ export function HomeView({ loading = false, name, lamps, word, riddle, onAnswer,
     <RiddleCard riddle={riddle} onAnswer={onAnswer} />
     <CardRows style={styles.rows}>
       {readingRow}
-      {/* R2-HOM-03: no subtitle under this title. */}
-      <ListRow title="Meet the Most Venerable Mahamuni" lead={<Portrait size={v17Area.avatarPhoto} />} onPress={() => router.push('/lineage')} />
     </CardRows>
     {/* R2-HOM-06 / R2-ABT-01: About Mahagathe and Our Lineage are reached from Home. */}
     <CardRows style={styles.rows}>
       <ListRow lead={<Emblem size={Z.tick} />} title="About Mahagathe" meta="We make authenticity popular." onPress={() => router.push('/about')} />
-      <ListRow lead={<Portrait size={Z.lead} />} title="Our Lineage" meta="The Guru Paramparā of the Rudra Sampradāya" onPress={() => router.push('/lineage')} />
+      {/* One row and one page for Mahamuni and the Paramparā (owner decision, 14 Dec 2026). */}
+      <ListRow lead={<Portrait size={v17Area.avatarPhoto} />} title="Mahamuni and Our Lineage" meta="The Guru Paramparā of the Rudra Sampradāya" onPress={() => router.push('/lineage')} />
     </CardRows>
   </Screen>;
 }
