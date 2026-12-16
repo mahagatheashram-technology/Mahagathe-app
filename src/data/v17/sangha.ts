@@ -10,7 +10,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
 import { useEvents, useSubmitSanghaForm } from '../hooks';
-import type { EventItem, PhotoKey, SanghaFormInput } from '../types';
+import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
 
@@ -21,7 +21,7 @@ export type Registration = RegistrationInput & { registeredAt: string };
 export type Programme = {
   id: string; name: string; titleDev: string; mark: string; line: string; tagline: string; ageRange?: string;
   /** 'member' programmes are joined and left; 'enrol' programmes enrol a child through a parent. */
-  kind: 'member' | 'enrol'; heroPhoto?: PhotoKey;
+  kind: 'member' | 'enrol'; heroPhoto?: AppPhotoKey;
   /** Delivered copy from the pathway fixture: "What is it?", "What we do" and the parent note. */
   about?: string; whatWeDo?: string; parentNote?: string;
 };
@@ -132,9 +132,9 @@ export function useRegistration(eventId: string | undefined) {
 
 const programmeMeta: Record<string, Pick<Programme, 'mark' | 'line' | 'kind' | 'heroPhoto'>> = {
   // PRG-01 / D06: no age shown; any eligibility rule stays with the team.
-  yuva: { mark: 'युवा', line: 'For young people.', kind: 'member' },
-  bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'adhyaya' },
-  dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member' },
+  yuva: { mark: 'युवा', line: 'For young people.', kind: 'member', heroPhoto: 'yuva' },
+  bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'bala' },
+  dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member', heroPhoto: 'dhyanodaya' },
 };
 const programmeAlias: Record<string, string> = { 'yuva-chetana': 'yuva', 'bala-chetana': 'bala' };
 export const programmeKey = (id: string | undefined) => (id ? programmeAlias[id] ?? id : '');

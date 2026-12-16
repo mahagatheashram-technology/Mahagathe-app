@@ -5,6 +5,7 @@
  * Fees are handled by the team outside the app.
  */
 import { v, ConvexError } from "convex/values";
+import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -55,7 +56,8 @@ export const register = mutation({
       throw new ConvexError("Complete the Samatha Mandala before registering for Dhyanbhaari.");
     const existing = await row(ctx, user._id, practice);
     if (existing) return existing.status;
-    await ctx.db.insert("meditationAccess", { userId: user._id, tag: practice === "samatha" ? "samatha-meditation" : "dhyanbhaari", practice, status: "registered", ...clean, createdAt: now, updatedAt: now });
+    const id = await ctx.db.insert("meditationAccess", { userId: user._id, tag: practice === "samatha" ? "samatha-meditation" : "dhyanbhaari", practice, status: "registered", ...clean, createdAt: now, updatedAt: now });
+    await ctx.scheduler.runAfter(0, internal.alerts.formSubmitted, { form: `${practice === "samatha" ? "Samatha" : "Dhyanbhaari"} registration`, name: clean.name, city: clean.city, id });
     return "registered";
   },
 });

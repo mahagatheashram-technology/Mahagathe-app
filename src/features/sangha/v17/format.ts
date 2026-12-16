@@ -71,3 +71,8 @@ export const giftDay = () => Math.min(28, istDate(new Date().toISOString()).day)
 
 /** S54.09 (pending): 80G is displayed only once the Trust confirms it. Until then no 80G option, line or note shows. */
 export const EIGHTY_G_CONFIRMED = false;
+/**
+ * Online giving stays closed until Razorpay is live for the Trust: live keys, and a payment webhook registered in
+ * the Razorpay dashboard so a gift is only recorded once it is paid. Until then Give shows "Coming soon".
+ */
+export const ONLINE_GIVING_OPEN = false;

@@ -192,6 +192,8 @@ export type EventItem = {
 };
 
 export type PhotoKey = 'abhyudaya' | 'adhyaya' | 'ayuri' | 'bhandara' | 'samriddhi';
+/** Photos bundled in the app only (programme heroes, About cover); not stored in Convex. */
+export type AppPhotoKey = PhotoKey | 'yuva' | 'bala' | 'dhyanodaya' | 'gathering';
 
 export type Vibhaga = { id: Id; name: string; tagline: string; photo: PhotoKey; about: string; vibhaga: string; /** "Our contribution" line (qualitative purpose, not verified impact). */ contribution?: string };
 export type Pathway = { id: Id; name: string; about: string };

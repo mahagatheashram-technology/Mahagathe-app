@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/Icon';
 import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, T } from '@/components/ui/v17';
 import { formatDay, retakeGunometer, useGunaFullResult } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Guna, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+import { fonts, v17GunaText, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 /** `/gunometer/result`: first run ends in "Continue to Home"; `?from=profile|wisdom` is the returning view. */
 export function GunaResult() {
@@ -21,13 +21,13 @@ export function GunaResult() {
   const card = useRef<ComponentRef<typeof View>>(null); const lock = useRef(false);
   if (!result) return <Redirect href="/gunometer/intro" />;
   const returning = from === 'profile' || from === 'wisdom';
-  const strand = v17Guna[mode][result.dominant]; const { meaning, shows } = gunaMeaning(result.dominant);
+  const strand = v17GunaText[mode][result.dominant]; const { meaning, shows } = gunaMeaning(result.dominant);
   const share = async () => {
     if (lock.current) return; lock.current = true; setSharing(true); setMessage(null);
     let uri: string | undefined;
     try {
       if (Platform.OS !== 'web' && await Sharing.isAvailableAsync()) {
-        uri = await captureRef(card, { format: 'png', quality: 1, result: 'tmpfile', width: W.shareCaptureWidth, height: W.shareCaptureHeight });
+        uri = await captureRef(card, { format: 'png', quality: 1, result: 'tmpfile' });
         await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share your guna' });
       } else {
         // Browsers cannot hand an image to a share sheet here: share the words instead.

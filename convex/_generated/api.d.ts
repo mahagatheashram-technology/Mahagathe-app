@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as alerts from "../alerts.js";
 import type * as clock from "../clock.js";
 import type * as cms from "../cms.js";
 import type * as crons from "../crons.js";
@@ -37,6 +38,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  alerts: typeof alerts;
   clock: typeof clock;
   cms: typeof cms;
   crons: typeof crons;

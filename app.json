@@ -15,7 +15,9 @@
       "package": "org.mahagathe.app",
       "adaptiveIcon": {
         "backgroundColor": "#FFFBF5",
-        "foregroundImage": "./assets/brand/mahagathe-emblem.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [

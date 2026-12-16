@@ -1,6 +1,7 @@
 export * from './hooks';
 export * from './types';
 export { photos, brand } from './assets';
+export * from './v17/videos';
 
 export { isLiveBackend } from './backend';
 export { looksLikeEmail, maskEmail } from './email';

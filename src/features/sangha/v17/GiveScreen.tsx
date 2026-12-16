@@ -7,7 +7,7 @@ import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Scree
 import { photos, useDonationOptions, useGive, type PhotoKey } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { formatRupees, giftDay, ordinal, EIGHTY_G_CONFIRMED } from './format';
+import { formatRupees, giftDay, ordinal, EIGHTY_G_CONFIRMED, ONLINE_GIVING_OPEN } from './format';
 import { Field, Foot, TitleBlock } from './parts';
 import { UpiSheet } from './UpiSheet';
 import { useAccountGate } from './useAccountGate';
@@ -62,10 +62,10 @@ export function GiveScreen() {
       router.replace({ pathname: '/give/result', params: { id: outcome.id } });
     } finally { setBusy(false); }
   };
-  const start = () => { if (!ready) return; if (repeat && !gate()) return; setSheet(true); };
+  const start = () => { if (!ONLINE_GIVING_OPEN || !ready) return; if (repeat && !gate()) return; setSheet(true); };
 
-  return <Screen place="sangha" footer={<Foot note="Paid securely through your UPI app.">
-    <Button label={label} disabled={!ready} onPress={start} />
+  return <Screen place="sangha" footer={<Foot note={ONLINE_GIVING_OPEN ? 'Paid securely through your UPI app.' : 'Online giving opens soon. Thank you for your patience.'}>
+    {ONLINE_GIVING_OPEN ? <Button label={label} disabled={!ready} onPress={start} /> : <Button label="Coming soon" disabled />}
     <Button kind="tertiary" tone="dim" icon="globe" label="Giving from outside India" onPress={() => setAbroad(true)} />
   </Foot>}>
     <DetailHeader backLabel="Sangha" onBack={back} />

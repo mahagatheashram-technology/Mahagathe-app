@@ -1,0 +1,18 @@
+/**
+ * The most-watched videos on the Mahagathe YouTube channel (@Mahagathe), by view count on 16 Dec 2026.
+ * Titles are shortened from YouTube's. Refresh this list by hand until a backend feed exists.
+ */
+export type ChannelVideo = { id: string; title: string; minutes: number };
+export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Mahagathe';
+export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+export const youtubeThumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const TOP_VIDEOS: ChannelVideo[] = [
+  { id: '74Hyq1g5qzU', title: 'Sri Kamakhya Stotram, Veda Vyasa Virachita', minutes: 6 },
+  { id: '2i_Qq6dEKLc', title: 'Yuva Approach towards Dharma', minutes: 28 },
+  { id: 'CAfF-A00lW4', title: 'Rukmini, Draupadi: the facts you were never told', minutes: 54 },
+  { id: 'gOqZmG9d4bM', title: 'Yuva Approach towards Dharma, Episode 2', minutes: 19 },
+  { id: '5itHfcCTiBw', title: 'Seven scientific secrets in Sanatana Dharma', minutes: 47 },
+  { id: 'iE0aki0C4RI', title: 'Parameshwara Stotram', minutes: 4 },
+  { id: 'aG6Lw1Sia6s', title: 'Do Hindus know about the Itihasas?', minutes: 53 },
+  { id: 'CG9E3QSmWJ4', title: 'Sanskrit and Dharma, with Udaya Shreyas', minutes: 52 },
+];

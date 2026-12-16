@@ -1,5 +1,6 @@
 import { observeClock } from "./lib/time";
 import { v, ConvexError } from "convex/values";
+import { internal } from "./_generated/api";
 import { query, mutation } from "./_generated/server";
 import {
   getUser,
@@ -237,7 +238,7 @@ export const volunteerApply = mutation({
     if (existing) return existing._id;
     const phone = args.phone.replace(/[\s()-]/g, "");
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new ConvexError("Enter a phone number with country code.");
-    return ctx.db.insert("volunteerApplications", {
+    const id = await ctx.db.insert("volunteerApplications", {
       name: boundedText(args.name, "Name", 120),
       phone,
       userId: user._id,
@@ -247,6 +248,8 @@ export const volunteerApply = mutation({
       message: args.message.trim() ? boundedText(args.message, "Message") : "",
       createdAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.alerts.formSubmitted, { form: `volunteer application (${vibhaga.name})`, name: args.name.trim(), id });
+    return id;
   },
 });
 
@@ -343,9 +346,11 @@ export const submitForm = mutation({
     if (minor ? !guardianName || guardianMobile.length !== 10 : mobile.length !== 10) throw new ConvexError(minor ? "Enter a parent or guardian's name and 10-digit mobile." : "Enter a 10-digit mobile number.");
     const email = form.email?.trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ConvexError("Enter a valid email, or leave it blank.");
-    return ctx.db.insert("sanghaForms", {
+    const id = await ctx.db.insert("sanghaForms", {
       userId: user._id, tag, programmeId: key, fullName, age: form.age, city, consent: true, createdAt: now,
       ...(minor ? { guardianName, guardianMobile } : { mobile }), ...(email ? { email } : {}),
     });
+    await ctx.scheduler.runAfter(0, internal.alerts.formSubmitted, { form: tag === "sangha-programme" ? `programme registration (${key})` : "community application", name: fullName, city, id });
+    return id;
   },
 });
