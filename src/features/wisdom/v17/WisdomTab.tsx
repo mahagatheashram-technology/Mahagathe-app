@@ -3,10 +3,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { ImageSlot, ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
+import { ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
 import { HELP_TOPICS, formatDay, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useSession, useTodayVakyam, type HelpTopic } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
+import { SeriesCover } from './SeriesCover';
 import { VideoCarousel } from './VideoCarousel';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -51,7 +52,7 @@ export function WisdomTab() {
           : 'Coming soon';
         return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${s.title}, ${state}`} onPress={() => router.push(`/series/${s.id}`)} style={styles.flex}>
           <Card>
-            <ImageSlot compact place="wisdom" icon="bookText" radius="control" caption={`Cover · ${s.title}`} style={styles.cover} />
+            <SeriesCover compact id={s.id} title={s.title} style={styles.cover} />
             <T variant="devanagari" color={wisdom.accent} style={styles.devanagari}>{s.titleDev}</T>
             <T variant="item" style={styles.seriesTitle}>{s.title}</T>
             <T variant="meta" color={active ? wisdom.accent : undefined} style={active ? semibold : undefined}>{state}</T>

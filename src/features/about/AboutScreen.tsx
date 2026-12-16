@@ -27,7 +27,7 @@ export default function AboutScreen() {
     <DetailHeader />
     {/* R2-ABT-01: About begins with the updated motto, exactly. */}
     <T variant="section" style={styles.motto}>We make authenticity popular.</T>
-    <View style={styles.cover}><Image source={photos.gathering} accessibilityLabel="Members of the Mahagathe Sangha together" accessibilityIgnoresInvertColors resizeMode="cover" style={StyleSheet.absoluteFill} /></View>
+    <View style={styles.cover}><Image source={photos.gathering} accessibilityLabel="Members of the Mahagathe Sangha together" accessibilityIgnoresInvertColors resizeMode="cover" style={fill} /></View>
     <View style={styles.title}><Emblem size={v17Area.aboutEmblem} /><T variant="title" style={{ flex: 1 }}>Mahagathe Foundation</T></View>
     <T variant="lead" style={styles.lead}>Mahagathe is committed to bringing the authentic understanding of Sanātana Dharma into everyday life through knowledge, meditation, community and Seva.</T>
     <SectionTitle style={styles.head}>Vision</SectionTitle>
@@ -85,3 +85,5 @@ const styles = StyleSheet.create({
   rows: { marginHorizontal: S.gutter, marginTop: S.gutter },
   contact: { minHeight: Z.touch, justifyContent: 'center', paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },
 });
+/** Explicit size: on web an absolute-fill Image keeps the asset's own pixel size. */
+const fill = { width: '100%', height: '100%' } as const;

@@ -3,8 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Gutter, YuvaInvitation, semibold, useWisdomBack } from './parts';
-import { Button, CardRows, DetailHeader, ImageSlot, ListRow, NumDot, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
+import { Button, CardRows, DetailHeader, ListRow, NumDot, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
 import { openToExplorers, useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, useSession, type Season, type Series } from '@/data';
+import { SeriesCover } from './SeriesCover';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -25,7 +26,7 @@ function Mahabharata({ series }: { series: Series }) {
   const coming = (seasons ?? []).filter(s => s.status === 'coming').map(s => `${s.roman} ${s.title}`);
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />
-    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${series.title}`} style={styles.cover} />
+    <SeriesCover id={series.id} title={series.title} style={styles.cover} />
     <View style={styles.hero}>
       <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
       <T variant="title" style={styles.heroTitle}>{series.title}</T>
@@ -63,7 +64,7 @@ function OtherSeries({ series }: { series: Series }) {
   const back = useWisdomBack(); const { colors } = useTheme();
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />
-    <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${series.title}`} style={styles.cover} />
+    <SeriesCover id={series.id} title={series.title} style={styles.cover} />
     <View style={styles.hero}>
       <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
       <T variant="title" style={styles.heroTitle}>{series.title}</T>

@@ -18,3 +18,11 @@ export const photos: Record<AppPhotoKey, number> = {
   dhyanodaya: require('@/assets/photos/dhyanodaya.jpg'),
   gathering: require('@/assets/photos/sangha-gathering.jpg'),
 };
+
+/** Series cover illustrations (generated for the app, Dec 2026; symbols and landscapes only). Keyed by series id. */
+export const seriesCovers: Record<string, number> = {
+  mahabharata: require('@/assets/covers/mahabharata.jpg'),
+  ramayana: require('@/assets/covers/ramayana.jpg'),
+  pashupata: require('@/assets/covers/pashupata.jpg'),
+  iks: require('@/assets/covers/iks.jpg'),
+};
