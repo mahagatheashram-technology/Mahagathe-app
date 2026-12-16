@@ -16,7 +16,7 @@ export function SeriesCover({ id, title, compact = false, style }: { id: string;
 }
 const styles = StyleSheet.create({
   compact: { aspectRatio: 3 / 2, borderRadius: R.control, overflow: 'hidden' },
-  wide: { aspectRatio: Z.imageWide, borderRadius: R.card, overflow: 'hidden' },
+  wide: { alignSelf: 'stretch', aspectRatio: Z.imageWide, borderRadius: R.card, overflow: 'hidden' },
 });
 /** Explicit size: on web an absolute-fill Image keeps the asset's own pixel size. */
 const fill = { width: '100%', height: '100%' } as const;

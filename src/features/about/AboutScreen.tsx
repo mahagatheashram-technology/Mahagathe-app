@@ -3,21 +3,23 @@ import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Portrait } from '@/components/ui/Portrait';
 
-import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ListRow, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
+import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ListRow, Screen, SectionTitle, T } from '@/components/ui/v17';
 import { FAQ, photos } from '@/data';
 import { v17Area, v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /**
  * About Mahagathe ("What is Mahagathe?"): the Foundation, its values, how to find it online and how to volunteer.
  * ABT-01 – ABT-04: the website, social links, WhatsApp, email and address are the ones published on mahagathe.org
- * (Dec 2026). LinkedIn and a phone number are not published there, so they stay as dashed slots for the team.
+ * (Dec 2026). The phone number is the WhatsApp number. There is no LinkedIn page.
  */
 const LINKS = {
   website: 'https://mahagathe.org',
   youtube: 'https://www.youtube.com/@Mahagathe',
   instagram: 'https://www.instagram.com/mahagathe',
   facebook: 'https://www.facebook.com/voiceofmahagathe/',
-  whatsapp: 'https://api.whatsapp.com/send?phone=916364066004&text=Namaste%2C%20I%20would%20like%20to%20know%20more%20about%20volunteering.',
+  // wa.me opens a chat with this number in WhatsApp, with the greeting typed in.
+  whatsapp: 'https://wa.me/916364066004?text=Namaste%2C%20I%20would%20like%20to%20know%20more%20about%20volunteering.',
+  phone: 'tel:+916364066004',
   email: 'mailto:contact@mahagathe.org',
 };
 const open = (url: string) => () => { void Linking.openURL(url); };
@@ -62,14 +64,13 @@ export default function AboutScreen() {
       <ListRow icon="video" title="YouTube" meta="@Mahagathe" onPress={open(LINKS.youtube)} />
       <ListRow icon="image" title="Instagram" meta="@mahagathe" onPress={open(LINKS.instagram)} />
       <ListRow icon="people" title="Facebook" meta="Voice of Mahagathe" onPress={open(LINKS.facebook)} />
-      <ListRow icon="users" title="LinkedIn" meta={<Slot label="page link, to confirm" />} right="none" />
     </CardRows>
     <SectionTitle>Volunteer with us</SectionTitle>
     <T variant="body" style={styles.copy}>Offer your time, knowledge and abilities towards creating a caring and compassionate environment.</T>
     <CardRows style={styles.rows}>
-      <ListRow icon="message" title="WhatsApp" meta="+91 63640 66004" onPress={open(LINKS.whatsapp)} />
+      <ListRow icon="message" title="WhatsApp" meta="Chat with us on +91 63640 66004" onPress={open(LINKS.whatsapp)} />
       <ListRow icon="mail" title="Email" meta="contact@mahagathe.org" onPress={open(LINKS.email)} />
-      <ListRow icon="phone" title="Phone" meta={<Slot label="number, to confirm" />} right="none" />
+      <ListRow icon="phone" title="Phone" meta="+91 63640 66004" onPress={open(LINKS.phone)} />
     </CardRows>
     <Pressable accessibilityRole="link" accessibilityLabel="Questions? Write to contact@mahagathe.org" onPress={open(LINKS.email)} style={styles.contact}>
       <FlowText parts={['Questions? Write to', { strong: 'contact@mahagathe.org' }]} />
@@ -77,7 +78,7 @@ export default function AboutScreen() {
   </Screen>;
 }
 const styles = StyleSheet.create({
-  cover: { marginHorizontal: S.gutter, marginTop: S.header, aspectRatio: Z.imageWide, borderRadius: R.card, overflow: 'hidden' },
+  cover: { alignSelf: 'stretch', marginHorizontal: S.gutter, marginTop: S.header, aspectRatio: Z.imageWide, borderRadius: R.card, overflow: 'hidden' },
   title: { paddingTop: S.gutter, paddingHorizontal: S.gutter + S.xs, flexDirection: 'row', alignItems: 'center', gap: S.input },
   head: { marginTop: S.gutter }, copy: { paddingHorizontal: S.gutter + S.xs }, motto: { paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },
   faq: { paddingVertical: S.row, paddingHorizontal: S.cardPad, gap: S.xs },
