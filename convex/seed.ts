@@ -81,7 +81,7 @@ export const run = internalMutation({
       // Demo rows seeded before the content delivery held four sample sayings we wrote ourselves.
       // Replace a demo row's text with the delivered Vākyam. Editorial (non-demo) rows are never touched.
       const old = await bySlug(ctx, "vakyams", item.id);
-      if (old && old.demo === true && (old.text !== item.text || old.publishDate !== item.date)) {
+      if (old && old.demo === true && (old.text !== item.text || old.publishDate !== item.date || old.attribution !== item.attribution)) {
         await ctx.db.patch(old._id, { sourceId: ownSource, text: item.text, meaning: item.meaning, theme: item.theme, verbatim: item.verbatim, attribution: item.attribution, publishDate: item.date, day: item.day, helpTopic: item.helpTopic, practiceMinutes: item.practiceMinutes, reviewStatus: item.reviewStatus });
       }
       await ensure(ctx, "vakyams", item.id, () =>
