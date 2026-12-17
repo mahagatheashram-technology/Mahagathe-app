@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Portrait } from '@/components/ui/Portrait';
 
@@ -24,12 +24,14 @@ const LINKS = {
 };
 const open = (url: string) => () => { void Linking.openURL(url); };
 export default function AboutScreen() {
-  const router = useRouter();
+  const router = useRouter(); const { width } = useWindowDimensions();
+  // Explicit size: on Android an aspect-ratio box with only side margins came out narrower than the screen.
+  const coverWidth = width - 2 * S.gutter;
   return <Screen place="none" contentStyle={{ paddingBottom: S.actionBottom }}>
     <DetailHeader />
     {/* R2-ABT-01: About begins with the updated motto, exactly. */}
     <T variant="section" style={styles.motto}>We make authenticity popular.</T>
-    <View style={styles.cover}><Image source={photos.gathering} accessibilityLabel="Members of the Mahagathe Sangha together" accessibilityIgnoresInvertColors resizeMode="cover" style={fill} /></View>
+    <View style={[styles.cover, { width: coverWidth, height: coverWidth / Z.imageWide }]}><Image source={photos.gathering} accessibilityLabel="Members of the Mahagathe Sangha together" accessibilityIgnoresInvertColors resizeMode="cover" style={fill} /></View>
     <View style={styles.title}><Emblem size={v17Area.aboutEmblem} /><T variant="title" style={{ flex: 1 }}>Mahagathe Foundation</T></View>
     <T variant="lead" style={styles.lead}>Mahagathe is committed to bringing the authentic understanding of Sanātana Dharma into everyday life through knowledge, meditation, community and Seva.</T>
     <SectionTitle style={styles.head}>Vision</SectionTitle>
@@ -78,7 +80,7 @@ export default function AboutScreen() {
   </Screen>;
 }
 const styles = StyleSheet.create({
-  cover: { alignSelf: 'stretch', marginHorizontal: S.gutter, marginTop: S.header, aspectRatio: Z.imageWide, borderRadius: R.card, overflow: 'hidden' },
+  cover: { marginHorizontal: S.gutter, marginTop: S.header, borderRadius: R.card, overflow: 'hidden' },
   title: { paddingTop: S.gutter, paddingHorizontal: S.gutter + S.xs, flexDirection: 'row', alignItems: 'center', gap: S.input },
   head: { marginTop: S.gutter }, copy: { paddingHorizontal: S.gutter + S.xs }, motto: { paddingTop: S.header, paddingHorizontal: S.gutter + S.xs },
   faq: { paddingVertical: S.row, paddingHorizontal: S.cardPad, gap: S.xs },

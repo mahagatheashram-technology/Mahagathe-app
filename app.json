@@ -36,9 +36,14 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#CC0000",
-          "image": "./assets/brand/mahagathe-emblem.png",
-          "imageWidth": 120
+          "backgroundColor": "#FFFBF5",
+          "image": "./assets/images/splash-emblem.png",
+          "imageWidth": 150,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#000000",
+            "image": "./assets/images/splash-emblem.png"
+          }
         }
       ],
       "expo-font",
