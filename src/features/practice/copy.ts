@@ -1,4 +1,4 @@
-import type { MeditationPractice, MeditationStatus } from '@/data';
+import { MEDITATION_REGISTRATION_ONLY, type MeditationPractice, type MeditationStatus } from '@/data';
 
 const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const tens = ['', '', 'twenty', 'thirty', 'forty'];
@@ -19,8 +19,8 @@ export const SAMATHA_INTRO = 'Samatha Meditation is a practice of being present 
 /** PRA-08. */
 export const CURRENT_PHASE = 'Current phase: Samatha Meditation';
 /** ACC-03 (brief §06). */
-export const SIGN_IN_TO_PRACTISE = 'Sign in to begin your Samatha practice.';
-export const SIGN_IN_TO_BEGIN = 'Sign In to Begin';
+export const SIGN_IN_TO_PRACTISE = MEDITATION_REGISTRATION_ONLY ? 'Sign in to register for Samatha Meditation.' : 'Sign in to begin your Samatha practice.';
+export const SIGN_IN_TO_BEGIN = MEDITATION_REGISTRATION_ONLY ? 'Sign In to Register' : 'Sign In to Begin';
 /** PRA-04: ending before 15 minutes leaves today's lamp unlit. */
 export const EARLY_END = 'Your lamp lights after 15 minutes of practice. End now without lighting today’s lamp?';
 /** S27.07 / S32.05. */
@@ -41,10 +41,12 @@ export const PRACTICE_NAME: Record<MeditationPractice, string> = { samatha: 'Sam
 export const REGISTER_FOR: Record<MeditationPractice, string> = { samatha: 'Register for Samatha Meditation', dhyanbhaari: 'Register for Dhyanbhaari' };
 /** R2-MED-01: what happens after registering. No fee or schedule is stated in the app. */
 export const REGISTER_INTRO: Record<MeditationPractice, string> = {
-  samatha: 'Samatha Meditation begins with an introductory session. Register here, and the Mahagathe team will contact you about the session. After you attend, your practice opens in the app.',
+  // Alpha: nothing opens in the app after the session, so the line does not promise it.
+  samatha: `Samatha Meditation begins with an introductory session. Register here, and the Mahagathe team will contact you about the session.${MEDITATION_REGISTRATION_ONLY ? '' : ' After you attend, your practice opens in the app.'}`,
   dhyanbhaari: 'Dhyanbhaari is taught in person. Register here, and the Mahagathe team will call you about the session. After you attend, your practice opens in the app.',
 };
-export const REGISTERED_THANKS = 'Thank you, Bandhu. Our team will contact you regarding the session.';
+/** Final handover §3, exact. */
+export const REGISTERED_THANKS = 'Thank you, Bandhu. The Mahagathe team will contact you.';
 /** R2-MED access states → the line shown in place of Begin Practice. */
 export const ACCESS_LINE: Record<Exclude<MeditationStatus, 'none' | 'approved'>, string> = {
   registered: REGISTERED_THANKS,

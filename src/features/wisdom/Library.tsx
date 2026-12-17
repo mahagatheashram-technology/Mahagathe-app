@@ -61,7 +61,7 @@ export function LibraryHeader({
   );
 }
 export function Attribution({
-  children = 'Mahamuni’s word for today',
+  children = 'Venerable Mahamuni’s word for today',
   color = c.darkLeaf,
 }: {
   children?: ReactNode;

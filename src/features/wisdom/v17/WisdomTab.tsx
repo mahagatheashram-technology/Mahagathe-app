@@ -40,7 +40,7 @@ export function WisdomTab() {
         <Card padded={false} style={styles.tile}><Icon name={TOPIC_ICONS[topic.id]} size={Z.icon} color={wisdom.accent} strokeWidth={1.8} /><T variant="item">{topic.label}</T></Card>
       </Pressable>)}
     </ScrollView>
-    {recent.length ? <><SectionTitle>Mahamuni’s words</SectionTitle>
+    {recent.length ? <><SectionTitle>Venerable Mahamuni’s words</SectionTitle>
     <Gutter><QuoteCard>
       {recent.map(({ vakyam, meta }, i) => <QuoteRow key={vakyam.id} first={!i} quote={`“${vakyam.text}”`} meta={meta} onPress={() => router.push(`/vakyam/${vakyam.id}`)} />)}
     </QuoteCard></Gutter></> : null}
@@ -65,7 +65,7 @@ export function WisdomTab() {
       <ListRow tint={wisdom.accent} mark="गुण" title={guna ? `Your guna: ${cap(guna.strand)}` : 'Understand Your Nature'} meta={guna ? `From the Gunometer · ${formatDay(guna.date)}` : 'The Gunometer'}
         onPress={() => router.push(guna ? '/gunometer/result?from=wisdom' : '/gunometer/intro')} />
       <ListRow tint={wisdom.accent} mark="७" title="Saptagita" meta="Seven verses of the Gita a day. Opens the Saptagita app." onPress={saptagita.open} />
-      <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to the Most Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
+      <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
       {/* R2-ABT-01: About Mahagathe moved from here to Home and the first screens. */}
     </CardRows>
     {saptagita.message ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.message}>{saptagita.message}</T> : null}</Gutter>

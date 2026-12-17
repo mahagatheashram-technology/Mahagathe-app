@@ -19,7 +19,7 @@ export function useShareVakyam(vakyam: { text: string; attribution: string } | n
       if (Platform.OS !== 'web' && ref.current && (await Sharing.isAvailableAsync())) {
         try {
           const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
-          await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share Mahamuni’s words' });
+          await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share Venerable Mahamuni’s words' });
           sent = true;
         } catch { sent = false; }
       }

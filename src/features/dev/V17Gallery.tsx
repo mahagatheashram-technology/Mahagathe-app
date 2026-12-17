@@ -15,7 +15,7 @@ import { v17Hall, v17Radii as R, v17Size as Z, v17Space as S, type Place } from 
 const noop = () => {};
 const typeSamples: [TVariant, string][] = [
   ['display', 'Display'], ['title', 'Page title'], ['section', 'Section and card title'],
-  ['quote', '“Mahamuni’s word”'], ['lead', 'Lead text · 18'], ['body', 'Body text · 16'],
+  ['quote', '“Venerable Mahamuni’s word”'], ['lead', 'Lead text · 18'], ['body', 'Body text · 16'],
   ['item', 'List item title · 16'], ['meta', 'Meta and supporting text · 14'],
   ['caption', 'Caption · 12.5'], ['eyebrow', 'Eyebrow · 12.5'],
   ['reading', '[Reading text · 18 / 1.72]'], ['devanagari', 'आदि'],

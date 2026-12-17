@@ -24,7 +24,7 @@ Rules:
 - A place shows through its accent only: Home red, Practice indigo, Wisdom saffron, Sangha green. Never recolour buttons per place.
 - Home's main button looks the same in both modes. No all-caps eyebrows. No date line on Home.
 - Use only the shared parts in `src/components/ui`. No one-off sizes, radii or colours in screens.
-- Naming is binding: never "Gurudev" (use "Mahamuni"; "Most Venerable Mahamuni" on first introduction), never "Mahagate" (use "Mahagathe Ashram").
+- Naming is binding: never "Gurudev" (use "Venerable Mahamuni" everywhere in app text, "Venerable Mahamuni Sritha Mahagatha" for the full name; never "Most Venerable"; quoted originals stay unchanged), never "Mahagate" (use "Mahagathe Ashram").
 
 v17 (`docs/design/v17/`), v14, v12 and the v3 notes are kept for history and layout reference.
 

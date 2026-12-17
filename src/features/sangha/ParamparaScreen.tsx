@@ -22,7 +22,7 @@ export function ParamparaScreen() {
               Seventieth Mahādhibhū of the Rudra Sampradāya
             </LibraryText>
             <LibraryHeading size={34} style={{ marginTop: 2, color: c.white, lineHeight: 37.4 }}>
-              Most Venerable Mahamuni
+              Venerable Mahamuni
             </LibraryHeading>
           </>
         }
@@ -86,7 +86,7 @@ export function ParamparaScreen() {
                       }}
                     >
                       {person.present
-                        ? 'Mahamuni'
+                        ? 'Venerable Mahamuni'
                         : person.label.startsWith('Founding')
                           ? '[The founding ācārya]'
                           : person.name}

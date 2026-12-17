@@ -29,9 +29,9 @@ import { deliveredRiddles } from './content/riddles';
 import { PARVAS, deliveredEpisodes } from './content/mahabharata';
 import { splitIntoParagraphs } from './paragraphs';
 
-const MAHAMUNI = 'Mahamuni';
+const MAHAMUNI = 'Venerable Mahamuni';
 /** Attribution line as delivered (copy S11.06 / S17.11 / S37.03). */
-export const MAHAMUNI_ATTRIBUTION = 'Most Venerable Mahamuni Sritha Mahagatha';
+export const MAHAMUNI_ATTRIBUTION = 'Venerable Mahamuni Sritha Mahagatha';
 
 /** Day 1 of the daily cycles. The launch date is not decided; change it here when it is. */
 export const CONTENT_DAY_ONE = '2026-12-01';
@@ -162,7 +162,7 @@ export const parampara: Parampara = {
     name: MAHAMUNI_ATTRIBUTION,
     title: 'Seventieth Mahādhibhū',
     lineage: '70th Mahādhibhū · Rudra Sampradāya',
-    bio: '[A short introduction to Mahamuni, as approved.]',
+    bio: '[A short introduction to Venerable Mahamuni, as approved.]',
   },
   lineage: [
     { label: 'Founding ācārya', name: '[Name, as approved]' },

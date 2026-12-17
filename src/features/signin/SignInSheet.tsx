@@ -10,14 +10,14 @@ import { ProviderMark } from './ProviderMark';
 import { useFinishSignIn } from './useSignInNav';
 
 const copy = {
-  register: { title: 'Sign in to register', body: 'So the ashram can hold your place and reach you if plans change. Your lamps and saved words come with you.' },
+  register: { title: 'Sign in to register', body: 'So the ashram can hold your place and reach you if plans change. Your saved words come with you.' },
   // Release 1 feedback: episodes past the third (MHB-10) and Samatha practice (ACC-03) need an account.
   read: { title: 'Sign in to continue reading', body: 'Sign in to continue learning from the lives, actions and choices presented in the Mahābhārata. Your reading place comes with you.' },
   // Round 2 (R2-MED-01): signing in leads to registration; practice opens after the team approves access.
-  practice: { title: 'Sign in to begin', body: 'Sign in to register for Samatha Meditation. The Mahagathe team will contact you about the introductory session.' },
+  practice: { title: 'Sign in to register', body: 'Sign in to register for Samatha Meditation. The Mahagathe team will contact you about the introductory session.' },
   // R2-MHB-02.
   reflect: { title: 'Sign in to save your reflection', body: 'Your reflection notes are private to you and kept in your account.' },
-  other: { title: 'Sign in', body: 'Your lamps and saved words come with you.' },
+  other: { title: 'Sign in', body: 'Your saved words come with you.' },
 };
 const providerLabel: Record<AuthProvider, string> = { google: 'Continue with Google', apple: 'Continue with Apple' };
 // This build offers Google and a code by email. Apple stays in the contract: the App Store asks for it next to

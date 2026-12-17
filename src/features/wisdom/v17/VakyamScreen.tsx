@@ -26,7 +26,7 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
   return <Screen place="wisdom">
     {header}
     <View style={styles.head}>
-      <T variant="meta" style={semibold}>{today?.id === vakyam.id ? `Mahamuni’s Words for Today · ${theme}` : `${theme} · ${dayLabel(vakyam.date)}`}</T>
+      <T variant="meta" style={semibold}>{today?.id === vakyam.id ? `Venerable Mahamuni’s Words for Today · ${theme}` : `${theme} · ${dayLabel(vakyam.date)}`}</T>
       <T variant="display" style={[serifMedium, styles.quote]}>“{vakyam.text}”</T>
       <View style={styles.by}><Portrait size={Z.lead} /><T variant="meta" style={styles.byText}>{vakyam.verbatim ? vakyam.attribution : `Paraphrase of the teaching of ${vakyam.attribution}`}</T></View>
     </View>
@@ -46,7 +46,7 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
         {doc.signOff.map(line => <T key={line} variant="item" style={styles.signOff}>{line}</T>)}
       </View>
     </View> : null}
-    {more.length ? <><SectionTitle>More from Mahamuni</SectionTitle><Gutter><QuoteCard>
+    {more.length ? <><SectionTitle>More from Venerable Mahamuni</SectionTitle><Gutter><QuoteCard>
       {more.map(({ vakyam: v }, i) => <QuoteRow key={v.id} first={!i} quote={`“${v.text}”`} meta={`${THEME_LABELS[v.theme]}, ${dayLabel(v.date)}`} onPress={() => router.replace(`/vakyam/${v.id}`)} />)}
     </QuoteCard></Gutter></> : null}
     <View style={{ height: S.actionBottom }} />

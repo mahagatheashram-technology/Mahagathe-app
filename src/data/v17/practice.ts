@@ -76,6 +76,12 @@ if (demo.reminder) device = { ...device, reminderTime: demo.reminder };
  * R2-MED / R2-HOM-02: one place that says what Home and Practice may offer. `guest` has no account;
  * the other states come from the server. `loading` while either is unknown, so no screen flashes the wrong state.
  */
+/**
+ * Round 2 final handover §3 (17 Dec 2026): Alpha shows the meditation information and registration only. While true, no
+ * one reaches the player, the lamps, the Mandala, Dhyanbhaari or the practice reminder, whatever the server holds.
+ * Set to false for the version that brings guided audio, attendance approval and the 40-day Mandala.
+ */
+export const MEDITATION_REGISTRATION_ONLY = true;
 export type PracticeAccessState = 'loading' | 'guest' | MeditationStatus;
 export type PracticeAccessSummary = { samatha: PracticeAccessState; dhyanbhaari: PracticeAccessState; dhyanbhaariEligible: boolean };
 export function usePracticeAccess(): PracticeAccessSummary {
@@ -85,6 +91,7 @@ export function usePracticeAccess(): PracticeAccessSummary {
     if (status === 'loading') return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
     if (!canUsePersonalFeatures) return { samatha: 'guest', dhyanbhaari: 'guest', dhyanbhaariEligible: false };
     if (!access) return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
+    if (MEDITATION_REGISTRATION_ONLY) return { samatha: access.samatha === 'none' ? 'none' : 'registered', dhyanbhaari: 'none', dhyanbhaariEligible: false };
     return access;
   }, [status, canUsePersonalFeatures, access]);
 }

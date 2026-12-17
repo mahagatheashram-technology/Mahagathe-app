@@ -11,6 +11,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate, plainTime } from '../format';
 import { audience } from './format';
+import { openVolunteerGroup } from '../volunteer';
 import { CalRow } from './parts';
 
 /**
@@ -98,8 +99,10 @@ export function SanghaScreen() {
         {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
         {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. */}
         <Slot label="actual impact, verified figures" />
-        <Button label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
-        <Button kind="secondary" label="Close" onPress={() => setSeva(null)} />
+        <Button label="Register to volunteer" onPress={() => { setSeva(null); void openVolunteerGroup(); }} />
+        <T variant="meta" style={styles.volunteerNote}>Opens our sevaks’ WhatsApp group.</T>
+        <Button kind="secondary" label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
+        <Button kind="tertiary" label="Close" onPress={() => setSeva(null)} />
       </> : null}
     </Sheet>
   </Screen>;
@@ -115,6 +118,7 @@ const styles = StyleSheet.create({
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },
   sevaCell: { width: '47.5%', flexGrow: 1 }, sevaCard: { overflow: 'hidden', flex: 1 },
   sevaPhoto: { height: G.cardPhoto, width: '100%' }, sevaBody: { padding: S.row, gap: S.xxs },
+  volunteerNote: { textAlign: 'center' },
   help: { marginTop: S.sm, flexDirection: 'row', alignItems: 'center', gap: S.xxs },
   give: { marginHorizontal: S.gutter, marginTop: S.row, marginBottom: S.sectionTop - S.xs },
 });

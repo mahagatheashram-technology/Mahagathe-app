@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { isLiveBackend, useDailyReminder, useDemoAdvanceMeditation, usePracticeAccess, usePracticeCount, useTodayPractice, type MeditationPractice, type PracticeAccessState } from '@/data';
+import { MEDITATION_REGISTRATION_ONLY, isLiveBackend, useDailyReminder, useDemoAdvanceMeditation, usePracticeAccess, usePracticeCount, useTodayPractice, type MeditationPractice, type PracticeAccessState } from '@/data';
 import { formatReminder } from '@/features/sadhana/format';
 import {
   Button, CardRows, ListRow, LampRing, LockDot, MoreLink, NumDot, Screen, SectionTitle,
@@ -20,7 +20,7 @@ function AccessStatus({ practice, state }: { practice: MeditationPractice; state
   return <View style={styles.status} accessibilityLiveRegion="polite">
     <T variant="item">{ACCESS_TITLE[state]}</T>
     <T variant="body" tone="meta">{ACCESS_LINE[state]}</T>
-    {isLiveBackend ? null : <Button kind="secondary" size="small" label="Demo only: next step" style={styles.demo}
+    {isLiveBackend || MEDITATION_REGISTRATION_ONLY ? null : <Button kind="secondary" size="small" label="Demo only: next step" style={styles.demo}
       accessibilityLabel={`Demo only. Move ${practice === 'samatha' ? 'Samatha' : 'Dhyanbhaari'} access to the next step, as the Mahagathe team would.`} onPress={() => { void advance(practice); }} />}
   </View>;
 }
@@ -28,7 +28,7 @@ function AccessStatus({ practice, state }: { practice: MeditationPractice; state
 /**
  * Practice tab: lamps, begin, the path of practice, the daily reminder. Explorers get the information and a sign-in
  * (ACC-02 / ACC-03). Round 2 (R2-MED-01): members register, attend the introductory session and are approved by
- * Mahagathe before the lamps and Begin Practice appear.
+ * Mahagathe before the lamps and Begin Practice appear. Alpha (MEDITATION_REGISTRATION_ONLY) stops at registration.
  */
 export function PracticeScreen() {
   const router = useRouter();
@@ -93,15 +93,15 @@ export function PracticeScreen() {
                 <T variant="meta">{eligible ? DHYANBHAARI_ELIGIBLE : DHYANBHAARI_LOCKED}</T>
                 {eligible
                   ? <Button kind="secondary" size="small" label={REGISTER_FOR.dhyanbhaari} onPress={() => router.push({ pathname: '/practice/register', params: { practice: 'dhyanbhaari' } })} style={styles.classes} />
-                  : <Button kind="secondary" size="small" label={DHYANBHAARI_CTA} onPress={() => router.push('/programme/dhyanodaya')} style={styles.classes} />}
+                  : MEDITATION_REGISTRATION_ONLY ? null : <Button kind="secondary" size="small" label={DHYANBHAARI_CTA} onPress={() => router.push('/programme/dhyanodaya')} style={styles.classes} />}
               </>}
         </View>
       </View>
     </CardRows>
-    <CardRows style={styles.reminder}>
+    {MEDITATION_REGISTRATION_ONLY ? <View style={styles.end} /> : <CardRows style={styles.reminder}>
       <ListRow icon="bell" tint={accent} title="Daily reminder" meta={reminder === undefined ? undefined : reminder.time ? `${formatReminder(reminder.time)} · change in Profile` : 'Off · set it in Profile'}
         accessibilityLabel={reminder?.time ? `Daily reminder, ${formatReminder(reminder.time)}. Change in Profile` : 'Daily reminder, off. Set it in Profile'} onPress={() => router.push('/profile')} />
-    </CardRows>
+    </CardRows>}
   </Screen>;
 }
 const styles = StyleSheet.create({
@@ -117,5 +117,6 @@ const styles = StyleSheet.create({
   classes: { marginTop: S.lg },
   status: { gap: S.xs, marginTop: S.md },
   demo: { alignSelf: 'flex-start', marginTop: S.sm },
+  end: { height: S.actionTop + S.xs },
   reminder: { marginHorizontal: S.gutter, marginTop: S.cardGap, marginBottom: S.actionTop + S.xs },
 });

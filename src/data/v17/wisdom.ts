@@ -104,7 +104,7 @@ export const totalVakyams = () => fx.themeSummaries.reduce((sum, t) => sum + t.c
 export const SEARCH_TOPICS = ['Self', 'Work', 'Relationships', 'Dharma'] as const;
 /** "Looking for help with…" tiles (copy S17.06, approved). Each opens a search for its words. */
 export const HELP_TOPICS: { id: HelpTopic; label: string }[] = (Object.keys(HELP_TOPIC_LABELS) as HelpTopic[]).map(id => ({ id, label: HELP_TOPIC_LABELS[id] }));
-export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
+export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Venerable Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
 
 /** The topic a query names, if any (spelling-tolerant). */
 export function topicOf(query: string): string | undefined {

@@ -7,7 +7,7 @@ import {
   T, TimePill, Toggle,
 } from '@/components/ui/v17';
 import {
-  formatReminderTime, formatRupees, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
   useUpdateProfile, type OnboardingAgeBand,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -55,12 +55,13 @@ export default function ProfileScreen() {
   const remove = async () => { await account.deleteAccount(); close(); router.replace('/welcome'); };
 
   const reminderRows = <Group>
-    <ListRow icon="bell" title="Daily practice" meta={daily.on ? 'Tap the time to change it' : daily.time ? undefined : 'Off until you choose a time'} right={<View style={styles.control}>
+    {/* Alpha has no practice in the app, so there is nothing to be reminded of. */}
+    {MEDITATION_REGISTRATION_ONLY ? null : <ListRow icon="bell" title="Daily practice" meta={daily.on ? 'Tap the time to change it' : daily.time ? undefined : 'Off until you choose a time'} right={<View style={styles.control}>
       {daily.time ? <TimePill disabled={!daily.on} onPress={() => setSheet('daily')}>{formatReminderTime(daily.time)}</TimePill> : null}
-      <Toggle accessibilityLabel="Daily practice reminder" value={daily.on} onValueChange={on => { if (on && !daily.time) setSheet('daily'); else reminders.setDaily({ on }); }} /></View>} />
-    <ListRow icon="leafi" title="Mahamuni’s word" right={<View style={styles.control}>
+      <Toggle accessibilityLabel="Daily practice reminder" value={daily.on} onValueChange={on => { if (on && !daily.time) setSheet('daily'); else reminders.setDaily({ on }); }} /></View>} />}
+    <ListRow icon="leafi" title="Venerable Mahamuni’s word" right={<View style={styles.control}>
       {word.time ? <TimePill disabled={!word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
-      <Toggle accessibilityLabel="Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
+      <Toggle accessibilityLabel="Venerable Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
     {/* NOT-01 / D05: one reading reminder a day; it opens the next episode (NOT-04). */}
     <ListRow icon="bookText" title="Mahābhārata reading" right={<View style={styles.control}>
       {readingReminder.time ? <TimePill disabled={!readingReminder.on} onPress={() => setSheet('reading')}>{formatReminderTime(readingReminder.time)}</TimePill> : null}
@@ -82,15 +83,15 @@ export default function ProfileScreen() {
       <IdentityHeader initial={identity.initial} name={identity.name} sub={identity.phone ?? 'On this phone only'} onEdit={() => setSheet('name')} />
       <T variant="meta" style={styles.about}>Your practice, learning and participation in Mahagathe.</T>
       {guest ? <View style={[styles.group, { marginTop: S.gutter - S.xs }]}><Card>
-        <T variant="section">Keep your lamps safe</T>
-        <T variant="body" color={colors.meta} style={{ marginTop: S.xs }}>Sign in to retain your practice progress and saved teachings.</T>
+        <T variant="section">{MEDITATION_REGISTRATION_ONLY ? 'Keep your teachings safe' : 'Keep your lamps safe'}</T>
+        <T variant="body" color={colors.meta} style={{ marginTop: S.xs }}>{MEDITATION_REGISTRATION_ONLY ? 'Sign in to retain your saved teachings.' : 'Sign in to retain your practice progress and saved teachings.'}</T>
         <Button label="Sign in" kind="secondary" size="small" style={{ marginTop: S.row }} onPress={() => go('/sign-in')} />
       </Card></View> : null}
 
       <SectionTitle style={{ marginTop: S.gutter + S.xs }}>Your part in Mahagathe</SectionTitle>
       <Group>
         {/* ACC-04: Explorers have no Mandala to show. */}
-        {guest ? null : practiceRow}
+        {guest || MEDITATION_REGISTRATION_ONLY ? null : practiceRow}
         {reading ? <ListRow mark={reading.mark} title={reading.title} meta={`Reading · episode ${reading.number} of ${reading.total}`} onPress={() => go(`/episode/${reading.episodeId}`)} /> : null}
         {seva ? <ListRow icon="people" title="Seva with" titleAfter={<Slot label={seva.vibhaga ?? 'vibhāga'} />}
           meta={<View style={styles.inline}><T variant="meta">Volunteering since</T><Slot label={seva.since ?? 'month'} /></View>}
@@ -139,7 +140,7 @@ export default function ProfileScreen() {
 
     <TimeSheet visible={sheet === 'daily'} title="Daily practice reminder" time={daily.time} defaultTime={DEFAULT_DAILY} on={daily.on}
       onSave={time => reminders.setDaily({ time, on: true })} onTurnOff={() => reminders.setDaily({ on: false })} onClose={close} />
-    <TimeSheet visible={sheet === 'word'} title="Mahamuni’s word" time={word.time} defaultTime={DEFAULT_WORD} on={word.on}
+    <TimeSheet visible={sheet === 'word'} title="Venerable Mahamuni’s word" time={word.time} defaultTime={DEFAULT_WORD} on={word.on}
       onSave={time => reminders.setWord({ time, on: true })} onTurnOff={() => reminders.setWord({ on: false })} onClose={close} />
     <TimeSheet visible={sheet === 'reading'} title="Mahābhārata reading" time={readingReminder.time} defaultTime={DEFAULT_READING} on={readingReminder.on}
       onSave={time => reminders.setReading({ time, on: true })} onTurnOff={() => reminders.setReading({ on: false })} onClose={close} />

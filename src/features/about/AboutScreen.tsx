@@ -5,6 +5,7 @@ import { Portrait } from '@/components/ui/Portrait';
 
 import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ListRow, Screen, SectionTitle, T } from '@/components/ui/v17';
 import { FAQ, photos } from '@/data';
+import { openVolunteerGroup } from '@/features/sangha/volunteer';
 import { v17Area, v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /**
@@ -44,12 +45,12 @@ export default function AboutScreen() {
     </CardRows>
     <SectionTitle>Impact</SectionTitle>
     <CardRows style={styles.rows}>
-      <ListRow icon="globe" title="6+ countries reached" right="none" />
+      <ListRow icon="globe" title="6+ countries impacted" right="none" />
       <ListRow icon="users" title="20,000+ youth trained" right="none" />
       <ListRow icon="people" title="1,500+ faculty trained" right="none" />
     </CardRows>
     <CardRows style={styles.rows}>
-      <FactRow icon="person" title="Who runs it" body="The Mahagathe Foundation Public Charitable Trust. The teachings come from the Mahamuni and the teachers of the ashram." />
+      <FactRow icon="person" title="Who runs it" body="The Mahagathe Foundation Public Charitable Trust. The teachings come from Venerable Mahamuni and the teachers of the ashram." />
       <FactRow icon="pin" title="Where to find us" body="Dharmalaya, 5-156, PJR Colony, Miyapur, Hyderabad, Telangana 500050" />
     </CardRows>
     {/* R2-ABT-02: lineage and Guru Paramparā. */}
@@ -70,6 +71,7 @@ export default function AboutScreen() {
     <SectionTitle>Volunteer with us</SectionTitle>
     <T variant="body" style={styles.copy}>Offer your time, knowledge and abilities towards creating a caring and compassionate environment.</T>
     <CardRows style={styles.rows}>
+      <ListRow icon="people" title="Register to volunteer" meta="Join our sevaks’ WhatsApp group" onPress={openVolunteerGroup} />
       <ListRow icon="message" title="WhatsApp" meta="Chat with us on +91 63640 66004" onPress={open(LINKS.whatsapp)} />
       <ListRow icon="mail" title="Email" meta="contact@mahagathe.org" onPress={open(LINKS.email)} />
       <ListRow icon="phone" title="Phone" meta="+91 63640 66004" onPress={open(LINKS.phone)} />

@@ -43,13 +43,13 @@ export function HomeView({ loading = false, name, lamps, word, riddle, onAnswer,
     onPress={() => router.push(`/episode/${reading ? reading.id : 'adi-e1'}`)} />;
   // R2-HOM-05: Mahamuni's Words for Today, one daily Vākyam in its own card, opening the full teaching.
   const wordCard = <Card style={styles.card}>
-    <T variant="eyebrow">Mahamuni’s Words for Today</T>
+    <T variant="eyebrow">Venerable Mahamuni’s Words for Today</T>
     {word === undefined ? <>
       <Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
     </> : word ? <>
       <T variant="quote" style={{ marginTop: S.sm }}>“{word.text}”</T>
       <MoreLink onPress={() => router.push(`/vakyam/${word.id}`)}>Read the full teaching</MoreLink>
-    </> : <T variant="meta" style={{ marginTop: S.sm }}>Mahamuni’s words for today will appear here when they are ready.</T>}
+    </> : <T variant="meta" style={{ marginTop: S.sm }}>Venerable Mahamuni’s words for today will appear here when they are ready.</T>}
   </Card>;
   // R2-HOM-06 / R2-GUN-01: the Gunometer near the top of Home.
   const gunometer = <CardRows style={styles.rows}>
@@ -80,7 +80,7 @@ export function HomeView({ loading = false, name, lamps, word, riddle, onAnswer,
     <CardRows style={styles.rows}>
       <ListRow lead={<Emblem size={Z.tick} />} title="About Mahagathe" meta="We make authenticity popular." onPress={() => router.push('/about')} />
       {/* One row and one page for Mahamuni and the Paramparā (owner decision, 14 Dec 2026). */}
-      <ListRow lead={<Portrait size={v17Area.avatarPhoto} />} title="Mahamuni and Our Lineage" meta="The Guru Paramparā of the Rudra Sampradāya" onPress={() => router.push('/lineage')} />
+      <ListRow lead={<Portrait size={v17Area.avatarPhoto} />} title="Venerable Mahamuni and Our Lineage" meta="The Guru Paramparā of the Rudra Sampradāya" onPress={() => router.push('/lineage')} />
     </CardRows>
   </Screen>;
 }

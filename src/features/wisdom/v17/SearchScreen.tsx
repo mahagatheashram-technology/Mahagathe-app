@@ -33,7 +33,7 @@ export function SearchScreen() {
       <SectionTitle>Or ask in your own words</SectionTitle>
       <Gutter><CardRows>{SEARCH_EXAMPLES.map(q => <ListRow key={q} icon="search" title={q} right="none" onPress={() => run(q)} />)}</CardRows></Gutter>
       <View style={{ flexGrow: 1 }} />
-      <T variant="meta" style={styles.footnote}>Search looks for meaning across Mahamuni’s approved Vākyams and the published series. Nothing is written by AI.</T>
+      <T variant="meta" style={styles.footnote}>Search looks for meaning across Venerable Mahamuni’s approved Vākyams and the published series. Nothing is written by AI.</T>
     </> : outcome.state === 'results' ? <>
       {outcome.topic ? <View style={[styles.chips, { paddingTop: S.input }]}>{[outcome.topic, ...relatedTopics(outcome.topic)].map(t => <Chip key={t} label={t} selected={t === outcome.topic} onPress={() => run(t === outcome.topic ? '' : t)} />)}</View> : null}
       <T variant="meta" style={[styles.label, semibold]}>{helpTopic ? 'Guru Vākyams on this' : 'Closest in meaning'}</T>
@@ -42,7 +42,7 @@ export function SearchScreen() {
     </> : <>
       <View style={styles.none}>
         <T variant="section">{helpTopic ? 'No Vākyams on this yet' : 'No close match yet'}</T>
-        <T variant="body" color={colors.meta} style={styles.noneBody}>{helpTopic ? 'Mahamuni’s words on this topic will appear here as they are added.' : 'Mahamuni hasn’t spoken on this in the app yet. Try other words, or one of these topics.'}</T>
+        <T variant="body" color={colors.meta} style={styles.noneBody}>{helpTopic ? 'Venerable Mahamuni’s words on this topic will appear here as they are added.' : 'Venerable Mahamuni hasn’t spoken on this in the app yet. Try other words, or one of these topics.'}</T>
       </View>
       {topics(SEARCH_TOPICS.slice(0, 5))}
       {outcome.nearest ? <>

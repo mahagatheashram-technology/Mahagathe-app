@@ -59,13 +59,13 @@ function AnswerBody({ riddle }: { riddle: Riddle }) {
 }
 /**
  * R2-GV-02: 9:16 image for sharing a Guru Vākyam, in the riddle card's pattern: the original Vākyam in full,
- * attributed to the Most Venerable Mahamuni, with Mahagathe branding. Long sayings step down a size instead of clipping.
+ * attributed to the Venerable Mahamuni, with Mahagathe branding. Long sayings step down a size instead of clipping.
  */
 export function ShareVakyamCard({ text, attribution }: { text: string; attribution: string }) { return <LightSurface><VakyamBody text={text} attribution={attribution} /></LightSurface>; }
 function VakyamBody({ text, attribution }: { text: string; attribution: string }) {
   const long = text.length > 110;
   return <Frame>
-    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>Mahamuni’s Words</T>
+    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>Venerable Mahamuni’s Words</T>
     <T variant={long ? 'title' : 'display'} style={{ marginTop: S.sm }}>“{text}”</T>
     <View style={styles.by}><Portrait size={Z.lead} /><T variant="meta" style={{ flex: 1 }}>{attribution}</T></View>
   </Frame>;

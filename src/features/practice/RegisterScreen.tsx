@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
 
-import { useMeditationAccess, useRegisterForMeditation, type MeditationPractice } from '@/data';
+import { MEDITATION_REGISTRATION_ONLY, useMeditationAccess, useRegisterForMeditation, type MeditationPractice } from '@/data';
 import { ContactFormScreen } from '@/features/sangha/v17/ContactFormScreen';
 import { PRACTICE_NAME, REGISTER_FOR, REGISTER_INTRO, REGISTERED_THANKS } from './copy';
 
@@ -12,6 +12,8 @@ export function MeditationRegisterScreen({ practice }: { practice: MeditationPra
   const router = useRouter();
   const access = useMeditationAccess();
   const register = useRegisterForMeditation();
+  // Alpha registers for Samatha only.
+  if (practice === 'dhyanbhaari' && MEDITATION_REGISTRATION_ONLY) return <Redirect href="/(tabs)/practice" />;
   // Dhyanbhaari opens only after the Samatha Mandala is complete.
   if (practice === 'dhyanbhaari' && access && !access.dhyanbhaariEligible && access.dhyanbhaari === 'none') return <Redirect href="/(tabs)/practice" />;
   const back = () => router.canGoBack() ? router.back() : router.replace('/(tabs)/practice');

@@ -1,25 +1,23 @@
 # Round 2: questions for the Mahagathe team
 
-Open questions raised while building Round 2. Each one needs an answer from the content team before release.
+Updated 17 December 2026, after the "Round 2 Final Content and Alpha Handover".
 
-## Content
+## Still open
 
-1. **Episode reflection question.** Each Mahābhārata episode shows a "To reflect on" question above the Reflection Notes box. The question comes from the "Reflection question" column of `04_Mahagathe_Mahabharata_100.xlsx`, and R2-MHB-02 places the notes box under it. Should the app keep the question, or show only the notes box? All 100 episodes are marked "Draft • verify chapter and verse".
-2. **Guru Vākyam "In simple words".** This text is the "App meaning" column of `02_Mahagathe_Guru_Vakyams_40.xlsx`, described as a "Mananam-derived summary". All 40 are "Editorially approved; reviewer pending", and "Reviewed by" is blank. Who signs these off before release?
-3. **Riddle "Think about it".** This is the "Think about it" column of `03_Mahagathe_Daily_Riddles_60.xlsx`. All 60 are "Editorially approved; source check pending". Who confirms the source check?
+1. **Traditional review of the lineage text.** The 21 Guru Paramparā answers are in the app word for word. The handover asks for a review of the exact meanings of Agra and Prārambhapīṭha, and of why the five sages are honoured.
+2. **Samaya or Saamya.** The handover says "Our Ācaraṇa is Samaya". The earlier Guru Paramparā PDF says "Saamya". The app now shows Samaya. Which is right?
+3. **Spelling of the seventy names.** The handover uses Sutāra and Śritaḥ. The other names still use the PDF's spelling (Sutaara, Taarana, Suhotra and so on). Can you send all seventy with diacritics?
+4. **"Apply to Join the Community".** Should this open the same "Dharma sevaks" WhatsApp group as volunteering, a different group, or keep its form? It keeps its form for now.
+5. **Episode reflection question.** The question above the Reflection Notes box stays, pending your confirmation.
+6. **Exact sources** for the Mahābhārata episodes and the riddles.
+7. **Photograph and symbols.** The Dhyanodaya photograph, and the Mahābhārata and Rāmāyaṇa symbols.
+8. **Impact figures for each Seva initiative.** Each Seva card still has a placeholder. The approved figures are for the whole Foundation and are shown on About.
 
-## Our Lineage
+## Answered by the handover
 
-The Guru Paramparā PDF gives names and terms only. A first-time reader needs short plain explanations, which only the team can write:
-
-4. Two or three sentences on what a Guru Paramparā is and why it matters.
-5. A short introduction to the Most Venerable Mahamuni.
-6. A line or two for each stage: the source of the Divine Order, the Divine Line of Command (what "Preceptor" and "Initiator" mean), the Vedic Pre-eminence (why these five sages), and the Line of Succession (what a Mahādhibhū is).
-7. A plain gloss for each Divine Order term: Mata, Marga, Aacharana, Sannyaasa Paddhati, Sannyaasa Sampradaayam, Prarambhapiitha, Agra, Abhyaarambha.
-8. Is it right to present the four groups as one line, read from where it begins to today?
-
-## Already pending
-
-- Who approves meditation access, and through which tool.
-- Which impact figures About should show.
-- WhatsApp invitation link, official contacts and social links, the Dhyanodaya photograph, scripture icons and the Dhyanbhaari audio.
+- Guru Vākyam meanings, and riddles with their reflections: content approved.
+- Lineage introduction, explanations and terms: supplied.
+- The four lineage groups: keep the original structure, with the five sages shown as a group.
+- Impact figures: 6+ countries impacted, 20,000+ youth trained, 1,500+ faculty trained.
+- Meditation in Alpha: information and registration only. The approval tool and Dhyanbhaari audio move to the next version.
+- WhatsApp volunteering group: supplied.

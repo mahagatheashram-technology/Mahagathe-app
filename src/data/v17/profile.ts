@@ -6,6 +6,7 @@
  */
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
+import { isLiveBackend } from '../backend';
 import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
 import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
@@ -106,7 +107,8 @@ export function useInvolvement(): Involvement | undefined {
       practice: { title: mandala?.practiceTitle ?? null, lit: mandala?.sittingsDone ?? 0, total: 40 },
       reading: signedIn && reading && season ? { episodeId: reading.episode.id, title: reading.episode.title, mark: season.devanagari, number: reading.episode.number, total: season.episodeCount } : null,
       seva: signedIn ? { vibhaga: null, since: null } : null,
-      dana: signedIn ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
+      // A demo gift only: monthly giving is closed, so a real account has none.
+      dana: signedIn && !isLiveBackend ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
       // PRG: programmes take a registration, not a membership; the team follows up (NEW-03.04).
       membership: null,
       guna: guna && taken ? { name: gunaName[guna.dominant], takenOn: `${taken.day} ${taken.month}` } : null,
