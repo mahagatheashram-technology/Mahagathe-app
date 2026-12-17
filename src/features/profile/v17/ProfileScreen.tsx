@@ -1,13 +1,13 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import {
   Button, Card, CardRows, DetailHeader, IdentityHeader, LampRing, ListRow, Screen, SectionTitle, Skeleton, Slot,
   T, TimePill, Toggle,
 } from '@/components/ui/v17';
 import {
-  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, askNotificationPermission, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
   useUpdateProfile, type OnboardingAgeBand,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,6 +18,14 @@ type Sheet = null | 'daily' | 'word' | 'reading' | 'appearance' | 'name' | 'age'
 const DEFAULT_DAILY = '06:00';
 const DEFAULT_WORD = '07:00';
 const DEFAULT_READING = '19:00';
+
+/** After a reminder is turned on. When the phone no longer asks, only its settings can allow notifications. */
+async function allowReminders() {
+  if (await askNotificationPermission() !== 'blocked') return;
+  Alert.alert('Notifications are off', 'Allow notifications for Mahagathe in your phone’s settings to receive this reminder.', [
+    { text: 'Not now', style: 'cancel' }, { text: 'Open settings', onPress: () => { void Linking.openSettings(); } },
+  ]);
+}
 
 function Group({ children, style }: { children: React.ReactNode; style?: object }) {
   return <View style={[styles.group, style]}><CardRows>{children}</CardRows></View>;
@@ -42,6 +50,8 @@ export default function ProfileScreen() {
   const { practice, reading, seva, dana, membership, guna } = involvement;
   const guest = !identity.signedIn;
   const { daily, word, reading: readingReminder } = reminders;
+  // NOT-05: a switch shows on only when the phone will really deliver the reminder.
+  const delivered = reminders.permission === 'granted' || reminders.permission === 'unavailable';
   const savedMeta = saved === undefined ? undefined : saved === 0 ? 'Nothing saved yet' : saved === 1 ? '1 word or episode' : `${saved} words and episodes`;
   // PRO-03 / PRO-04 / PRO-05: saved on this phone and, signed in, on the account; a minor goes on to guardian consent.
   const saveAge = async (band: OnboardingAgeBand) => {
@@ -60,12 +70,12 @@ export default function ProfileScreen() {
       {daily.time ? <TimePill disabled={!daily.on} onPress={() => setSheet('daily')}>{formatReminderTime(daily.time)}</TimePill> : null}
       <Toggle accessibilityLabel="Daily practice reminder" value={daily.on} onValueChange={on => { if (on && !daily.time) setSheet('daily'); else reminders.setDaily({ on }); }} /></View>} />}
     <ListRow icon="leafi" title="Venerable Mahamuni’s word" right={<View style={styles.control}>
-      {word.time ? <TimePill disabled={!word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
-      <Toggle accessibilityLabel="Venerable Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
+      {word.time ? <TimePill disabled={!delivered || !word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
+      <Toggle accessibilityLabel="Venerable Mahamuni’s word reminder" value={delivered && word.on} onValueChange={on => { reminders.setWord({ on }); if (on) void allowReminders(); }} /></View>} />
     {/* NOT-01 / D05: one reading reminder a day; it opens the next episode (NOT-04). */}
     <ListRow icon="bookText" title="Mahābhārata reading" right={<View style={styles.control}>
-      {readingReminder.time ? <TimePill disabled={!readingReminder.on} onPress={() => setSheet('reading')}>{formatReminderTime(readingReminder.time)}</TimePill> : null}
-      <Toggle accessibilityLabel="Mahābhārata reading reminder" value={readingReminder.on} onValueChange={on => reminders.setReading({ on })} /></View>} />
+      {readingReminder.time ? <TimePill disabled={!delivered || !readingReminder.on} onPress={() => setSheet('reading')}>{formatReminderTime(readingReminder.time)}</TimePill> : null}
+      <Toggle accessibilityLabel="Mahābhārata reading reminder" value={delivered && readingReminder.on} onValueChange={on => { reminders.setReading({ on }); if (on) void allowReminders(); }} /></View>} />
     {/* S-REG: no RSVP, so there are no "gatherings I’m going to" to remind about. */}
   </Group>;
 
@@ -112,6 +122,7 @@ export default function ProfileScreen() {
 
       <SectionTitle>Reminders</SectionTitle>
       {reminderRows}
+      {reminders.permission === 'blocked' ? <T variant="meta" style={styles.about}>Notifications are off for Mahagathe in your phone’s settings. Turn on a reminder to open them.</T> : null}
 
       <Group style={styles.next}>
         {/* D03: saving is for signed-in readers. */}
@@ -141,9 +152,9 @@ export default function ProfileScreen() {
     <TimeSheet visible={sheet === 'daily'} title="Daily practice reminder" time={daily.time} defaultTime={DEFAULT_DAILY} on={daily.on}
       onSave={time => reminders.setDaily({ time, on: true })} onTurnOff={() => reminders.setDaily({ on: false })} onClose={close} />
     <TimeSheet visible={sheet === 'word'} title="Venerable Mahamuni’s word" time={word.time} defaultTime={DEFAULT_WORD} on={word.on}
-      onSave={time => reminders.setWord({ time, on: true })} onTurnOff={() => reminders.setWord({ on: false })} onClose={close} />
+      onSave={time => { reminders.setWord({ time, on: true }); void allowReminders(); }} onTurnOff={() => reminders.setWord({ on: false })} onClose={close} />
     <TimeSheet visible={sheet === 'reading'} title="Mahābhārata reading" time={readingReminder.time} defaultTime={DEFAULT_READING} on={readingReminder.on}
-      onSave={time => reminders.setReading({ time, on: true })} onTurnOff={() => reminders.setReading({ on: false })} onClose={close} />
+      onSave={time => { reminders.setReading({ time, on: true }); void allowReminders(); }} onTurnOff={() => reminders.setReading({ on: false })} onClose={close} />
     <AgeSheet visible={sheet === 'age'} value={onboarding?.ageBand} onSave={saveAge} onClose={close} />
     <AppearanceSheet visible={sheet === 'appearance'} onClose={close} />
     <NameSheet visible={sheet === 'name'} name={identity.name} onSave={identity.setName} onClose={close} />

@@ -5,7 +5,7 @@ import { Portrait } from '@/components/ui/Portrait';
 
 import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ListRow, Screen, SectionTitle, T } from '@/components/ui/v17';
 import { FAQ, photos } from '@/data';
-import { openVolunteerGroup } from '@/features/sangha/volunteer';
+import { openWhatsAppGroup } from '@/features/sangha/whatsappGroup';
 import { v17Area, v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 /**
@@ -71,7 +71,7 @@ export default function AboutScreen() {
     <SectionTitle>Volunteer with us</SectionTitle>
     <T variant="body" style={styles.copy}>Offer your time, knowledge and abilities towards creating a caring and compassionate environment.</T>
     <CardRows style={styles.rows}>
-      <ListRow icon="people" title="Register to volunteer" meta="Join our sevaks’ WhatsApp group" onPress={openVolunteerGroup} />
+      <ListRow icon="people" title="Register to volunteer" meta="Join our sevaks’ WhatsApp group" onPress={openWhatsAppGroup} />
       <ListRow icon="message" title="WhatsApp" meta="Chat with us on +91 63640 66004" onPress={open(LINKS.whatsapp)} />
       <ListRow icon="mail" title="Email" meta="contact@mahagathe.org" onPress={open(LINKS.email)} />
       <ListRow icon="phone" title="Phone" meta="+91 63640 66004" onPress={open(LINKS.phone)} />

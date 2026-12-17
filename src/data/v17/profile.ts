@@ -4,13 +4,14 @@
  * still applies to everything they read. Reminder times and the guest name are device-local here;
  * the backend thread mirrors them in Convex.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { isLiveBackend } from '../backend';
 import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
 import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
-import { READING_REMINDER_DEFAULT } from '../readingReminder';
+import { useNotificationPermission, type NotificationPermission } from '../notifications';
+import { patchReminder, resetReminders, useReminderState, type Reminder, type ReminderState } from '../reminderStore';
 
 // ───────────────────────────── Small formatting helpers ─────────────────────────────
 
@@ -133,34 +134,23 @@ export function usePlans(): Plan[] | undefined {
 
 // ───────────────────────────── Reminders ─────────────────────────────
 
-export type Reminder = { /** "HH:mm" 24-hour; null until a time is chosen. */ time: string | null; on: boolean };
-export type Reminders = {
-  daily: Reminder; word: Reminder; gatherings: { on: boolean };
-  /** NOT-01 / D05: the daily Mahābhārata reading reminder, 7 PM unless the person picks another time. */
-  reading: Reminder;
+export type { Reminder } from '../reminderStore';
+export type Reminders = ReminderState & {
+  /** Undefined while it is being read. `unavailable` on the web. */
+  permission: NotificationPermission | undefined;
   setReading: (patch: Partial<Reminder>) => void;
   setDaily: (patch: Partial<Reminder>) => void;
   setWord: (patch: Partial<Reminder>) => void;
-  setGatherings: (on: boolean) => void;
 };
-type ReminderState = Pick<Reminders, 'daily' | 'word' | 'gatherings' | 'reading'>;
-const initialReminders = (): ReminderState => ({ daily: { time: null, on: false }, word: { time: '07:00', on: false }, gatherings: { on: true }, reading: { time: READING_REMINDER_DEFAULT, on: true } });
-let reminders = initialReminders();
-const reminderListeners = new Set<() => void>();
-const subscribeReminders = (l: () => void) => { reminderListeners.add(l); return () => { reminderListeners.delete(l); }; };
-const getReminders = () => reminders;
-function patchReminders(next: Partial<ReminderState>) { reminders = { ...reminders, ...next }; reminderListeners.forEach(l => l()); }
-const setDaily = (patch: Partial<Reminder>) => patchReminders({ daily: { ...reminders.daily, ...patch } });
-const setWord = (patch: Partial<Reminder>) => patchReminders({ word: { ...reminders.word, ...patch } });
-const setGatherings = (on: boolean) => patchReminders({ gatherings: { on } });
-const setReading = (patch: Partial<Reminder>) => patchReminders({ reading: { ...reminders.reading, ...patch } });
-/** Signing out or deleting the account forgets this phone's reminders. */
-const resetReminders = () => patchReminders(initialReminders());
+const setDaily = (patch: Partial<Reminder>) => { void patchReminder('daily', patch); };
+const setWord = (patch: Partial<Reminder>) => { void patchReminder('word', patch); };
+const setReading = (patch: Partial<Reminder>) => { void patchReminder('reading', patch); };
 
-/** Works for guests too (reminders live on the phone). Notification permission is asked elsewhere. */
+/** Works for guests too (reminders live on the phone). `ReminderSync` schedules whatever is chosen here. */
 export function useReminders(): Reminders {
-  const state = useSyncExternalStore(subscribeReminders, getReminders, getReminders);
-  return useMemo(() => ({ ...state, setDaily, setWord, setGatherings, setReading }), [state]);
+  const state = useReminderState();
+  const permission = useNotificationPermission();
+  return useMemo(() => ({ ...state, permission, setDaily, setWord, setReading }), [state, permission]);
 }
 
 // ───────────────────────────── Saved ─────────────────────────────
@@ -176,8 +166,8 @@ export function useAccount(): AccountActions {
   const session = useSession();
   const { deleteAccount: remove } = useAccountActions();
   const signOutSession = session.signOut;
-  const signOut = useCallback(async () => { await signOutSession(); resetReminders(); }, [signOutSession]);
-  const deleteAccount = useCallback(async () => { await remove(); resetReminders(); }, [remove]);
+  const signOut = useCallback(async () => { await signOutSession(); await resetReminders(); }, [signOutSession]);
+  const deleteAccount = useCallback(async () => { await remove(); await resetReminders(); }, [remove]);
   const changePhone = useCallback(async () => { /* The OTP flow in /sign-in confirms the new number. */ }, []);
   return useMemo(() => ({ signOut, deleteAccount, changePhone }), [signOut, deleteAccount, changePhone]);
 }

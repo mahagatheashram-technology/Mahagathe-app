@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { isLiveBackend } from '../backend';
+import { askNotificationPermission, type NotificationPermission } from '../notifications';
 import {
   useCompleteMandalaDay, useCurrentTime, useMandala, useMeditationAccess, useNotificationPrefs, usePracticeAudio, useProfile,
   useSession, useSetNotificationPref, useStartMandala, useTodayPractice, useUpdateProfile,
@@ -145,9 +146,7 @@ export function useChecklist(): Checklist {
 
 // ───────────────────────────── reminder ─────────────────────────────
 const pad = (n: number) => String(n).padStart(2, '0');
-export type ReminderPermission = 'granted' | 'denied' | 'unavailable';
-/** expo-notifications is not part of this milestone, so the choice is stored and no system prompt appears. */
-async function requestReminderPermission(): Promise<ReminderPermission> { return 'unavailable'; }
+export type ReminderPermission = NotificationPermission;
 
 export type ReminderOffer = {
   /** True until the person has answered once. */
@@ -170,7 +169,8 @@ export function useReminderOffer(): ReminderOffer {
     await patchDevice({ reminderAsked: true, reminderTime: time });
     // Signed-in people also get it on their profile. Guests keep the device-only choice.
     try { await updateProfile({ reminderTime: time }); await setPref('practiceReminder', true); } catch { /* Needs an account. */ }
-    return requestReminderPermission();
+    // The next version, when practice opens, must also add this reminder to reminderPlan.ts.
+    return askNotificationPermission();
   }, [time, updateProfile, setPref]);
   const decline = useCallback(() => { setAnswer('no'); void patchDevice({ reminderAsked: true }); }, []);
   return { pending: d.ready && !d.reminderAsked, answer, time, accept, decline };

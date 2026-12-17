@@ -11,11 +11,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate, plainTime } from '../format';
 import { audience } from './format';
-import { openVolunteerGroup } from '../volunteer';
+import { openWhatsAppGroup } from '../whatsappGroup';
 import { CalRow } from './parts';
 
 /**
- * Sangha (green): the community application, actual upcoming gatherings (hidden when there are none, S42.04),
+ * Sangha (green): the community WhatsApp group, actual upcoming gatherings (hidden when there are none, S42.04),
  * programmes, seva and giving. Gatherings are informational: no registration or RSVP (S-REG).
  */
 export function SanghaScreen() {
@@ -33,7 +33,7 @@ export function SanghaScreen() {
   return <Screen place="sangha">
     <TabHeader title="Sangha" />
     <T variant="body" color={colors.meta} style={styles.intro}>Grow in understanding through learning, practice and participation in the larger community. Recognise the value of others and contribute to a caring and compassionate environment.</T>
-    <Button label="Apply to Join the Community" style={styles.apply} onPress={() => router.push('/join')} />
+    <Button label="Apply to Join the Community" style={styles.apply} accessibilityLabel="Apply to Join the Community, opens WhatsApp" onPress={() => { void openWhatsAppGroup(); }} />
     {next === undefined ? <Card style={styles.card}>
       <View style={styles.next}>
         <Skeleton width={Z.dateWidth} height={Z.badge} />
@@ -99,7 +99,7 @@ export function SanghaScreen() {
         {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
         {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. */}
         <Slot label="actual impact, verified figures" />
-        <Button label="Register to volunteer" onPress={() => { setSeva(null); void openVolunteerGroup(); }} />
+        <Button label="Register to volunteer" onPress={() => { setSeva(null); void openWhatsAppGroup(); }} />
         <T variant="meta" style={styles.volunteerNote}>Opens our sevaks’ WhatsApp group.</T>
         <Button kind="secondary" label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
         <Button kind="tertiary" label="Close" onPress={() => setSeva(null)} />

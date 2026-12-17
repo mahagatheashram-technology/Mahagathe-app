@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { AccountRouteGate } from '@/providers/AccountRouteGate';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAppFonts } from '@/theme/fonts';
@@ -44,6 +45,7 @@ export default function RootLayout() {
         <AppProviders>
           <AccountRouteGate>
             <RootStack />
+            <ReminderSync />
           </AccountRouteGate>
         </AppProviders>
       </SafeAreaProvider>

@@ -10,7 +10,7 @@ import { CloseCircle, DoneHead, Field, Foot, TitleBlock } from './parts';
 import { useAccountGate } from './useAccountGate';
 
 /**
- * The one form behind "Register" on a programme (NEW-03) and "Apply to Join the Community" (NEW-01).
+ * The form behind "Register" on a programme (NEW-03).
  * Fields are NEW-01.05 / NEW-03.02, "new copy for review": full name, age, mobile, email, city, parent or guardian
  * details where applicable, and consent to contact. `forChild` (Bala Chetana) asks for the child's name and age and
  * the parent's details (S50.07); otherwise guardian details appear when the age given is under 18.
