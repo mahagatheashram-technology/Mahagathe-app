@@ -9,7 +9,8 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
-import { useEvents, useSubmitSanghaForm } from '../hooks';
+import * as WebBrowser from 'expo-web-browser';
+import { useDonationStatus, useEvents, usePayDonation, useSubmitSanghaForm } from '../hooks';
 import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -42,7 +43,8 @@ export type ComingUpItem = {
 
 export type GiveInput = { amount: number; causeId: string; repeat: boolean; pan?: string; app?: string };
 export type GiveOutcome = {
-  id: string; status: 'success' | 'failed'; amount: number; causeId: string; causeName: string; repeat: boolean;
+  /** 'pending': paid through Razorpay but not confirmed yet. */
+  id: string; status: 'success' | 'failed' | 'pending'; amount: number; causeId: string; causeName: string; repeat: boolean;
   date: string; ref: string; upiRef?: string; panLast4?: string; nextDate?: string; dayOfMonth?: number;
 };
 export type Gift = {
@@ -282,9 +284,26 @@ const nextMonthDate = (from: Date, day: number) => {
 const causeName = (id: string) => fx.donationPurposes.find(p => p.id === id)?.name ?? '';
 
 /** Pay a gift. Mock: the UPI app "approves" after a short pause; `fail` simulates a payment that did not go through. */
+/** The page Razorpay returns to after paying (see convex/http.ts). */
+const PAYMENT_RETURN = 'mahagathe://give/result';
+const receiptFor = (outcome: GiveOutcome, input: GiveInput): Receipt => ({ id: outcome.id, title: outcome.causeName, amount: input.amount, date: outcome.date, ref: outcome.ref, causeName: outcome.causeName,
+  repeat: false, has80G: !!input.pan, panLast4: outcome.panLast4 });
+
 export function useGive() {
   const s = useStore();
+  const pay = usePayDonation();
   const give = useCallback(async (input: GiveInput, opts?: { fail?: boolean }): Promise<GiveOutcome> => {
+    if (pay) {
+      // Live: a one-time gift through a Razorpay payment page. Monthly giving is not offered yet.
+      if (input.repeat) throw new Error('Monthly giving is coming soon.');
+      const { donationId, url } = await pay.start({ amount: input.amount, causeId: input.causeId });
+      await WebBrowser.openAuthSessionAsync(url, PAYMENT_RETURN);
+      const status = await pay.check(donationId).catch(() => 'pending' as const);
+      const outcome: GiveOutcome = { id: donationId, status, amount: input.amount, causeId: input.causeId, causeName: causeName(input.causeId), repeat: false,
+        date: new Date().toISOString(), ref: `MGF-${donationId.slice(-8).toUpperCase()}` };
+      update(st => ({ outcomes: { ...st.outcomes, [outcome.id]: outcome }, lastGive: input, ...(status === 'success' ? { receipts: [receiptFor(outcome, input), ...st.receipts] } : {}) }));
+      return outcome;
+    }
     await pause(900);
     const ist = new Date(Date.now() + IST);
     const ref = `MGF-${ist.getUTCFullYear()}-${pad(ist.getUTCMonth() + 1)}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
@@ -307,15 +326,22 @@ export function useGive() {
       return next;
     });
     return outcome;
-  }, []);
+  }, [pay]);
   return { give, lastInput: s.lastGive };
 }
 
 /** null = not found. */
-export function useGiveOutcome(id: string | undefined): GiveOutcome | null {
+export function useGiveOutcome(id: string | undefined): GiveOutcome | null | undefined {
   const s = useStore();
-  return id ? s.outcomes[id] ?? null : null;
+  const server = useDonationStatus(id);
+  const local = id ? s.outcomes[id] : undefined;
+  // Live: the server's status wins, so a webhook or a later check moves "pending" on by itself.
+  if (server) return { ...(local ?? { id: server.id, amount: server.amount, causeId: '', causeName: server.purposeName, repeat: false, date: new Date().toISOString(), ref: `MGF-${server.id.slice(-8).toUpperCase()}` }), status: server.status };
+  if (local) return local;
+  return server === undefined && isServerId(id) ? undefined : null;
 }
+/** A Razorpay donation id (not a mock `give-…` id) may still be loading from the server. */
+const isServerId = (id: string | undefined) => !!id && !id.startsWith('give-');
 
 /** The monthly gift. `gift` is null when the person has none. */
 export function useGift() {

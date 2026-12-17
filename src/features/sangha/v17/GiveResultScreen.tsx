@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
-import { Button, Card, FocusHeader, Screen, Slot, T } from '@/components/ui/v17';
-import { useGiveOutcome, useReceipts, type GiveOutcome } from '@/data';
+import { Button, Card, FocusHeader, Screen, T } from '@/components/ui/v17';
+import { isLiveBackend, useGiveOutcome, usePayDonation, useReceipts, type GiveOutcome } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { EIGHTY_G_CONFIRMED, dayMonth, formatRupees, fullDate, ordinal, timeOfDay } from './format';
@@ -15,8 +15,9 @@ import { saveReceipts } from './receiptFile';
 export function GiveResultScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const outcome = useGiveOutcome(id);
+  if (outcome === undefined) return <Screen place="sangha"><View style={styles.failed}><T variant="body" style={styles.centre}>Checking your payment…</T></View></Screen>;
   if (!outcome) return <Redirect href="/give" />;
-  return outcome.status === 'success' ? <Thanks outcome={outcome} /> : <Failed outcome={outcome} />;
+  return outcome.status === 'success' ? <Thanks outcome={outcome} /> : outcome.status === 'pending' ? <Pending outcome={outcome} /> : <Failed outcome={outcome} />;
 }
 
 function useLeave() {
@@ -30,12 +31,12 @@ function Thanks({ outcome }: { outcome: GiveOutcome }) {
   const leave = useLeave();
   const { download } = useReceipts();
   const [message, setMessage] = useState('');
-  const rows: [string, string | null][] = [
+  const rows: [string, string][] = [
     ['Amount', formatRupees(outcome.amount)],
     ['To', `Mahagathe Foundation, for ${outcome.causeName}`],
     ['Date', `${fullDate(outcome.date)}, ${timeOfDay(outcome.date)}`],
     ['Receipt no.', outcome.ref],
-    ['UPI reference', null],
+    ...(outcome.upiRef ? [['UPI reference', outcome.upiRef] as [string, string]] : []),
     ...(outcome.repeat && outcome.dayOfMonth ? [['Repeats', `Monthly, on the ${ordinal(outcome.dayOfMonth)}`] as [string, string]] : []),
     ...(EIGHTY_G_CONFIRMED ? [['80G receipt', outcome.panLast4 ? `Yes, PAN ending ${outcome.panLast4}` : 'No'] as [string, string]] : []),
   ];
@@ -56,9 +57,36 @@ function Thanks({ outcome }: { outcome: GiveOutcome }) {
       <View style={styles.receiptHead}><T variant="section">Receipt</T></View>
       {rows.map(([k, v]) => <View key={k} style={[styles.kv, { borderTopColor: colors.hairline }]}>
         <T variant="meta" style={{ fontSize: Z.smallText }}>{k}</T>
-        {v === null ? <Slot label="UPI reference" /> : <T variant="item" style={{ fontSize: Z.smallText, textAlign: 'right', flexShrink: 1 }}>{v}</T>}
+        <T variant="item" style={{ fontSize: Z.smallText, textAlign: 'right', flexShrink: 1 }}>{v}</T>
       </View>)}
     </Card>
+  </Screen>;
+}
+
+/** Razorpay has not confirmed the payment yet (the donor closed the page, or the bank is slow). */
+function Pending({ outcome }: { outcome: GiveOutcome }) {
+  const { colors } = useTheme();
+  const leave = useLeave();
+  const pay = usePayDonation();
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  const again = async () => {
+    if (!pay || busy) return; setBusy(true); setMessage('');
+    try { if (await pay.check(outcome.id) === 'pending') setMessage('Not confirmed yet. If you paid, it can take a few minutes.'); }
+    catch { setMessage('We could not check just now. Please try again.'); }
+    finally { setBusy(false); }
+  };
+  return <Screen place="sangha" footer={<Foot>
+    <Button label="Check again" disabled={busy} onPress={again} />
+    {message ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.centre}>{message}</T> : null}
+    <Button kind="tertiary" tone="dim" label="Done" onPress={leave} />
+  </Foot>}>
+    <FocusHeader left="none" right={<CloseCircle onPress={leave} />} />
+    <View style={styles.failed}>
+      <View style={[styles.badge, { backgroundColor: colors.skeleton }]}><Icon name="clock" size={G.thumb / 2} color={colors.meta} strokeWidth={2.2} /></View>
+      <T variant="title" style={styles.centre}>Confirming your payment</T>
+      <T variant="body" color={colors.meta} style={styles.centre}>If you completed the payment, it will be confirmed here shortly. If you did not, nothing has been charged.</T>
+    </View>
+    <Card style={styles.card}><Note icon="info">{`Your reference is ${outcome.ref} if you need to ask us.`}</Note></Card>
   </Screen>;
 }
 
@@ -68,7 +96,7 @@ function Failed({ outcome }: { outcome: GiveOutcome }) {
   const leave = useLeave();
   return <Screen place="sangha" footer={<Foot>
     <Button label="Try again" onPress={() => router.replace('/give')} />
-    <Button kind="secondary" label="Use another UPI app" onPress={() => router.replace({ pathname: '/give', params: { upi: '1' } })} />
+    {isLiveBackend ? null : <Button kind="secondary" label="Use another UPI app" onPress={() => router.replace({ pathname: '/give', params: { upi: '1' } })} />}
     <Button kind="tertiary" tone="dim" label="Not now" onPress={leave} />
   </Foot>}>
     <FocusHeader left="none" right={<CloseCircle onPress={leave} />} />

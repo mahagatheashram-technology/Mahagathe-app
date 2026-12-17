@@ -534,6 +534,9 @@ export function useDonationOptions() {
 }
 
 /** G-07: mock resolves success after a short delay. Real: UPI intent via payment provider. */
+/** Mock mode has no payment provider: Give keeps its demo UPI flow. */
+export function usePayDonation(): null { return null; }
+export function useDonationStatus(_id: string | undefined): undefined { return undefined; }
 export function useCreateDonation() {
   return useCallback(async (input: { amount: number; purposeId: string }): Promise<DonationResult> => {
     await personalDelay(900);

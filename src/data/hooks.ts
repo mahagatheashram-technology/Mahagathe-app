@@ -45,6 +45,8 @@ export const useContactInfo = live?.useContactInfo ?? mock.useContactInfo;
 export const useParampara = live?.useParampara ?? mock.useParampara;
 export const useDonationOptions = live?.useDonationOptions ?? mock.useDonationOptions;
 export const useCreateDonation = live?.useCreateDonation ?? mock.useCreateDonation;
+export const usePayDonation: () => ReturnType<typeof import('./hooks.live').usePayDonation> = live?.usePayDonation ?? mock.usePayDonation;
+export const useDonationStatus: (id: string | undefined) => ReturnType<typeof import('./hooks.live').useDonationStatus> = live?.useDonationStatus ?? mock.useDonationStatus;
 export const usePracticeAudio = live?.usePracticeAudio ?? mock.usePracticeAudio;
 export const useExternalLinks = live?.useExternalLinks ?? mock.useExternalLinks;
 export const useOpenWhatsApp = live?.useOpenWhatsApp ?? mock.useOpenWhatsApp;

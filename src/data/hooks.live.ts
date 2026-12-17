@@ -1,6 +1,6 @@
 /** Live implementation of the screen data contract. Never imports mock fixtures. */
 import { useUser } from '@clerk/clerk-expo';
-import { useConvex, useMutation, useQuery } from 'convex/react';
+import { useAction, useConvex, useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useRef, useEffect, useState } from 'react';
 import { Linking, Platform, Share } from 'react-native';
 
@@ -164,6 +164,19 @@ export function useVolunteerSignup() {
 export function useContactInfo() { return useQuery(api.sangha.contactInfo, {}); }
 export function useParampara() { return useQuery(api.sangha.parampara, {}); }
 export function useDonationOptions() { return useQuery(api.dana.purposes, {}); }
+/** Razorpay one-time gift: `start` returns the payment page; `check` asks Razorpay and settles the donation. */
+export type PaymentStatus = 'pending' | 'success' | 'failed';
+export function usePayDonation(): { start: (input: { amount: number; causeId: string }) => Promise<{ donationId: string; url: string }>; check: (id: string) => Promise<PaymentStatus> } | null {
+  const start = useAction(api.payments.startDonation); const check = useAction(api.payments.checkDonation);
+  return useMemo(() => ({
+    start: (input: { amount: number; causeId: string }) => start(input),
+    check: (id: string) => check({ id: id as Id<'donations'> }),
+  }), [start, check]);
+}
+/** Server state of one gift (reactive, so a webhook settling it updates the screen). undefined while loading. */
+export function useDonationStatus(id: string | undefined) {
+  return useQuery(api.dana.donation, id && !id.startsWith('give-') ? { id: id as Id<'donations'> } : 'skip');
+}
 export function useCreateDonation() {
   const create = useMutation(api.dana.createDonation);
   const attempt = useRef<{ key: string; id: string } | null>(null);
