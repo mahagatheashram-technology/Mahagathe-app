@@ -139,7 +139,7 @@ export const vibhagas = query({
       id: v.string(),
       name: v.string(),
       tagline: v.string(),
-      photo: V.photo,
+      photo: v.optional(V.photo),
       vibhaga: v.string(),
       about: v.string(),
       contribution: v.optional(v.string()),
@@ -153,11 +153,12 @@ export const vibhagas = query({
       .collect();
     return rows
       .filter((row) => isPublished(row))
+      .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
       .map((row) => ({
         id: row.slug,
         name: row.name,
         tagline: row.tagline,
-        photo: row.photo,
+        ...(row.photo === undefined ? {} : { photo: row.photo }),
         vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]",
         about: row.about,
         ...(row.contribution === undefined ? {} : { contribution: row.contribution }),
@@ -303,10 +304,10 @@ export const eventRegistrations = query({
 
 export const vibhaga = query({
   args: { id: v.string() },
-  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: V.photo, about: v.string(), vibhaga: v.string(), contribution: v.optional(v.string()) }), v.null()),
+  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: v.optional(V.photo), about: v.string(), vibhaga: v.string(), contribution: v.optional(v.string()) }), v.null()),
   handler: async (ctx, { id }) => {
     const row = await publishedBySlug(ctx, "vibhagas", id);
-    return row ? { id: row.slug, name: row.name, tagline: row.tagline, photo: row.photo, about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]", ...(row.contribution === undefined ? {} : { contribution: row.contribution }) } : null;
+    return row ? { id: row.slug, name: row.name, tagline: row.tagline, ...(row.photo === undefined ? {} : { photo: row.photo }), about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]", ...(row.contribution === undefined ? {} : { contribution: row.contribution }) } : null;
   },
 });
 export const pathway = query({

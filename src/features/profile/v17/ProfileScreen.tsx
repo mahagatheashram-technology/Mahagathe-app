@@ -7,7 +7,7 @@ import {
   T, TimePill, Toggle,
 } from '@/components/ui/v17';
 import {
-  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, askNotificationPermission, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, askExactAlarms, askNotificationPermission, exactAlarmsAllowed, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
   useUpdateProfile, type OnboardingAgeBand,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -21,7 +21,15 @@ const DEFAULT_READING = '19:00';
 
 /** After a reminder is turned on. When the phone no longer asks, only its settings can allow notifications. */
 async function allowReminders() {
-  if (await askNotificationPermission() !== 'blocked') return;
+  const permission = await askNotificationPermission();
+  if (permission === 'granted') {
+    if (await exactAlarmsAllowed()) return;
+    Alert.alert('Reminders on time', 'To receive reminders at the exact time, allow Mahagathe to set alarms and reminders on the next screen. Without it, a reminder can come a few minutes late.', [
+      { text: 'Not now', style: 'cancel' }, { text: 'Continue', onPress: () => { void askExactAlarms(); } },
+    ]);
+    return;
+  }
+  if (permission !== 'blocked') return;
   Alert.alert('Notifications are off', 'Allow notifications for Mahagathe in your phone’s settings to receive this reminder.', [
     { text: 'Not now', style: 'cancel' }, { text: 'Open settings', onPress: () => { void Linking.openSettings(); } },
   ]);

@@ -1,7 +1,7 @@
 import { useRootNavigationState, useRouter, useSegments, type Href } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 
-import { Notifications, REMINDER_CHANNEL, askNotificationPermission, ensureReminderChannel, patchReminders, planReminders, useContinueReading, useNotificationPermission, useOnboarding, useReminderState, useSession, type ReminderPlan } from '@/data';
+import { Notifications, REMINDER_CHANNEL, askNotificationPermission, ensureReminderChannel, patchReminders, useExactAlarms, planReminders, useContinueReading, useNotificationPermission, useOnboarding, useReminderState, useSession, type ReminderPlan } from '@/data';
 
 /** Long enough for Home to settle before the phone's own question covers it. */
 const ASK_AFTER_MS = 1500;
@@ -28,7 +28,7 @@ function apply(plan: ReminderPlan) {
 }
 
 function Sync() {
-  const state = useReminderState(); const permission = useNotificationPermission();
+  const state = useReminderState(); const permission = useNotificationPermission(); const exact = useExactAlarms();
   const { canUsePersonalFeatures: member } = useSession(); const resume = useContinueReading();
   const onboarding = useOnboarding(); const segments = useSegments();
   const { ready, asked, reading, word } = state;
@@ -44,7 +44,8 @@ function Sync() {
   const episode = resume ? resume.episode : resume;
   const plan = useMemo(() => ready && permission ? JSON.stringify(planReminders({ allowed: permission === 'granted', reading, word, resume: episode, member })) : null,
     [ready, permission, reading, word, episode, member]);
-  useEffect(() => { if (plan) apply(JSON.parse(plan) as ReminderPlan); }, [plan]);
+  // Scheduled again once exact alarms are allowed: Android fixes how an alarm is timed when it is set.
+  useEffect(() => { if (plan && exact !== undefined) apply(JSON.parse(plan) as ReminderPlan); }, [plan, exact]);
   return null;
 }
 

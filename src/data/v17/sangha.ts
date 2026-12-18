@@ -81,13 +81,13 @@ const demo = process.env.EXPO_PUBLIC_MG_DEMO === '1';
 const emptyDraft: EnrolDraft = { childName: '', birthYear: '', parentName: '', relationship: '', consent: false, email: '', notes: '' };
 
 const demoReceipts: Receipt[] = [
-  { id: 'rc-2', title: 'Bhaṇḍāra, monthly', amount: 1001, date: '2026-11-18T14:22:00.000Z', ref: 'MGF-2026-11-04817', causeName: 'Bhaṇḍāra', repeat: true, has80G: true, panLast4: '234K' },
+  { id: 'rc-2', title: 'Bhandara, monthly', amount: 1001, date: '2026-11-18T14:22:00.000Z', ref: 'MGF-2026-11-04817', causeName: 'Bhandara', repeat: true, has80G: true, panLast4: '234K' },
   { id: 'rc-1', title: 'Adhyaya', amount: 501, date: '2026-10-02T09:00:00.000Z', ref: 'MGF-2026-10-02231', causeName: 'Adhyaya', repeat: false, has80G: false },
 ];
 let state: State = {
   registrations: {}, going: {}, members: {},
   enrolments: {}, drafts: {}, outcomes: {}, lastGive: null, programmeForms: {}, communityForm: null,
-  gift: demo ? { amount: 1001, causeId: 'bhandara', causeName: 'Bhaṇḍāra', dayOfMonth: 18, nextDate: '2026-12-18', skipped: false, has80G: true, since: '2026-11-18' } : null,
+  gift: demo ? { amount: 1001, causeId: 'bhandara', causeName: 'Bhandara', dayOfMonth: 18, nextDate: '2026-12-18', skipped: false, has80G: true, since: '2026-11-18' } : null,
   receipts: demo ? demoReceipts : [],
 };
 const listeners = new Set<() => void>();

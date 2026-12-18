@@ -75,11 +75,12 @@ export function SanghaScreen() {
     </View>
 
     <SectionTitle>Our seva</SectionTitle>
-    <T variant="meta" style={styles.sevaIntro}>Four kinds of service the sangha does each week.</T>
+    <T variant="meta" style={styles.sevaIntro}>Eight programmes of care in action.</T>
     <View style={styles.sevaGrid}>
       {(vibhagas ?? []).map(v => <Pressable key={v.id} accessibilityRole="button" accessibilityLabel={`${v.name}, ${v.tagline}. How to help`} onPress={() => setSeva(v)} style={styles.sevaCell}>
         <Card padded={false} style={styles.sevaCard}>
-          <Image source={photos[v.photo]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
+          {v.photo ? <Image source={photos[v.photo]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
+            : <ImageSlot place="sangha" icon="people" radius="none" height={G.cardPhoto} caption={`Photo · ${v.name}`} compact />}
           <View style={styles.sevaBody}>
             <T variant="item">{v.name}</T>
             <T variant="meta">{v.tagline}</T>

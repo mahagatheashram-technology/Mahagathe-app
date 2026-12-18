@@ -10,7 +10,7 @@ export { gunaResultFromAnswers } from './v14';
 export { EXPLORER_EPISODE_LIMIT, openToExplorers } from './paragraphs';
 export { READING_REMINDER_DEFAULT, readingReminderMessage, type ReadingReminderMessage } from './readingReminder';
 
-export { Notifications, REMINDER_CHANNEL, askNotificationPermission, ensureReminderChannel, useNotificationPermission, type NotificationPermission } from './notifications';
+export { Notifications, REMINDER_CHANNEL, askExactAlarms, askNotificationPermission, ensureReminderChannel, exactAlarmsAllowed, useExactAlarms, useNotificationPermission, type NotificationPermission } from './notifications';
 export { planReminders, type ReminderPlan } from './reminderPlan';
 export { patchReminders, useReminderState } from './reminderStore';
 

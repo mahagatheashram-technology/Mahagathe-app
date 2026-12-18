@@ -223,8 +223,10 @@ export const eventFields = {
 export const vibhagaFields = {
   name: v.string(),
   tagline: v.string(),
-  photo,
+  photo: v.optional(photo),
   about: v.string(),
+  /** Position in the app, as on ayuri.org. */
+  order: v.optional(v.number()),
   vibhaga: v.optional(v.string()),
   headId: v.optional(v.id("users")),
   contribution: v.optional(v.string()),
@@ -248,7 +250,7 @@ export const paramparaFields = {
   milestones: v.array(v.object({ year: v.string(), text: v.string() })),
   sourceId: v.optional(v.id("sources")),
 };
-export const purposeFields = { name: v.string(), tagline: v.string() };
+export const purposeFields = { name: v.string(), tagline: v.string(), order: v.optional(v.number()) };
 export const contactInfo = v.object({ legalName: v.string(), address: v.string(), phone: v.string(), email: v.string() });
 export const settingsFields = {
   contact: v.optional(contactInfo),

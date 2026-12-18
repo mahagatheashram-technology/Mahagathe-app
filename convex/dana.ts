@@ -23,6 +23,7 @@ export const purposes = query({
     return {
       purposes: rows
         .filter((row) => isPublished(row))
+        .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
         .map((row) => ({ id: row.slug, name: row.name, tagline: row.tagline })),
       presets: settings?.donationPresets ?? [],
       currency: "INR" as const,

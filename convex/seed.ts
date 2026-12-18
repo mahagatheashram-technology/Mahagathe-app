@@ -157,7 +157,7 @@ export const run = internalMutation({
       );
       await refreshDemo(ctx, "episodes", item.id, { number: item.number, title: item.title, readMinutes: item.readMinutes, boriRange: item.boriRange, paragraphs: item.paragraphs, reflection: item.reflection, questions: item.questions, paragraphRanges: item.paragraphs.map(() => item.boriRange), reviewStatus: item.reviewStatus });
     }
-    for (const item of fixtures.vibhagas) {
+    for (const [order, item] of fixtures.vibhagas.entries()) {
       await ensure(ctx, "vibhagas", item.id, () =>
         ctx.db.insert("vibhagas", {
           ...meta,
@@ -167,10 +167,11 @@ export const run = internalMutation({
           photo: item.photo,
           vibhaga: item.vibhaga,
           about: item.about,
-          contribution: item.contribution,
+          order,
         }),
       );
-      await refreshDemo(ctx, "vibhagas", item.id, { about: item.about, contribution: item.contribution });
+      // 18 Dec 2026: the ayuri.org names and words reach deployments seeded earlier; the old "Our contribution" line goes.
+      await refreshDemo(ctx, "vibhagas", item.id, { name: item.name, tagline: item.tagline, photo: item.photo, about: item.about, contribution: undefined, order });
     }
     for (const item of fixtures.events) {
       await ensure(ctx, "events", item.id, () =>
@@ -223,17 +224,18 @@ export const run = internalMutation({
       }),
     );
     await refreshDemo(ctx, "parampara", "default", { guru: fixtures.parampara.guru });
-    for (const item of fixtures.donationPurposes) {
+    for (const [order, item] of fixtures.donationPurposes.entries()) {
       await ensure(ctx, "donationPurposes", item.id, () =>
         ctx.db.insert("donationPurposes", {
           ...meta,
           slug: item.id,
           name: item.name,
           tagline: item.tagline,
+          order,
         }),
       );
       // R2-DAN-01: renamed causes reach deployments seeded earlier.
-      await refreshDemo(ctx, "donationPurposes", item.id, { name: item.name, tagline: item.tagline });
+      await refreshDemo(ctx, "donationPurposes", item.id, { name: item.name, tagline: item.tagline, order });
     }
     await ensure(ctx, "appSettings", "default", () =>
       ctx.db.insert("appSettings", {

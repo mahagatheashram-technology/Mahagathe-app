@@ -85,7 +85,7 @@ export function GiveScreen() {
     <Card style={styles.cause}>
       <View style={styles.causeRow}>
         <Image source={photos[photoKey]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.thumb} />
-        <View style={styles.flex}><T variant="meta">Your gift goes to</T><T variant="item">{cause ? `${cause.name}, ${cause.tagline.charAt(0).toLowerCase()}${cause.tagline.slice(1)}` : ''}</T></View>
+        <View style={styles.flex}><T variant="meta">Your gift goes to</T><T variant="item">{cause ? `${cause.name} · ${cause.tagline}` : ''}</T></View>
         <Button kind="tertiary" size="small" label="Change" accessibilityLabel="Change where your gift goes" style={styles.change} onPress={() => setPicking(true)} />
       </View>
     </Card>

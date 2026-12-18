@@ -191,12 +191,12 @@ export function SanghaScreen() {
                 accessibilityLabel={`${v.name}, ${v.tagline}`}
                 onPress={() => router.push({ pathname: '/vibhaga/[id]', params: { id: v.id } })}
                 style={{ width: 200 }}>
-                <Image
+                {v.photo ? <Image
                   source={photos[v.photo]}
                   accessibilityIgnoresInvertColors
                   style={{ width: 200, height: 130, borderRadius: 12 }}
                   resizeMode="cover"
-                />
+                /> : <View style={{ width: 200, height: 130 }} />}
                 <AppText style={{ fontFamily: fonts.uiSemibold, fontSize: 13, lineHeight: 20.15, marginTop: 10, color: village.laterite }}>{v.vibhaga}</AppText>
                 <AppText style={{ fontFamily: fonts.displaySemibold, fontSize: 19, lineHeight: 22.8, color: village.ink }}>{v.name}</AppText>
                 <AppText style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 21.7, color: village.text2 }}>{v.tagline}</AppText>
