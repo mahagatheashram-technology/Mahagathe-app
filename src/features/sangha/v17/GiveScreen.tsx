@@ -4,7 +4,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Screen, SectionTitle, Sheet, T, Toggle } from '@/components/ui/v17';
-import { isLiveBackend, photos, useDonationOptions, useGive, type PhotoKey } from '@/data';
+import { isLiveBackend, photos, sevaCovers, useDonationOptions, useGive, type PhotoKey } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { formatRupees, giftDay, ordinal, EIGHTY_G_CONFIRMED, MONTHLY_GIVING_OPEN } from './format';
@@ -84,7 +84,7 @@ export function GiveScreen() {
     <TitleBlock wide title="Dāna" sub="Express your gratitude through giving. Participate in Mahagathe's efforts to create a caring and compassionate environment." />
     <Card style={styles.cause}>
       <View style={styles.causeRow}>
-        <Image source={photos[photoKey]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.thumb} />
+        <Image source={(cause && sevaCovers[cause.id]) ?? photos[photoKey]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.thumb} />
         <View style={styles.flex}><T variant="meta">Your gift goes to</T><T variant="item">{cause ? `${cause.name} · ${cause.tagline}` : ''}</T></View>
         <Button kind="tertiary" size="small" label="Change" accessibilityLabel="Change where your gift goes" style={styles.change} onPress={() => setPicking(true)} />
       </View>

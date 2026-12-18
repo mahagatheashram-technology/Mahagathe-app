@@ -107,7 +107,8 @@ export function useInvolvement(): Involvement | undefined {
     return {
       practice: { title: mandala?.practiceTitle ?? null, lit: mandala?.sittingsDone ?? 0, total: 40 },
       reading: signedIn && reading && season ? { episodeId: reading.episode.id, title: reading.episode.title, mark: season.devanagari, number: reading.episode.number, total: season.episodeCount } : null,
-      seva: signedIn ? { vibhaga: null, since: null } : null,
+      // Volunteering is through the WhatsApp group; the app has no record of anyone's seva to show.
+      seva: null,
       // A demo gift only: monthly giving is closed, so a real account has none.
       dana: signedIn && !isLiveBackend ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
       // PRG: programmes take a registration, not a membership; the team follows up (NEW-03.04).

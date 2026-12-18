@@ -26,10 +26,11 @@ async function refreshDemo<T extends ContentTable>(ctx: MutationCtx, table: T, s
   if (row && (row as { demo?: boolean }).demo === true) await ctx.db.patch(row._id, patch as never);
 }
 
+/** `production: true` seeds the approved content only: none of the sample gatherings. Run it once on the prod deployment. */
 export const run = internalMutation({
-  args: {},
+  args: { production: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx) => {
+  handler: async (ctx, { production = false }) => {
     const clock = await ctx.db.query("serverClock").withIndex("by_key", q => q.eq("key", "clock")).unique();
     if (!clock) await ctx.db.insert("serverClock", { key: "clock", updatedAt: Date.now() });
     // This explicit demo-only exception is required by the zero-key milestone.
@@ -173,7 +174,7 @@ export const run = internalMutation({
       // 18 Dec 2026: the ayuri.org names and words reach deployments seeded earlier; the old "Our contribution" line goes.
       await refreshDemo(ctx, "vibhagas", item.id, { name: item.name, tagline: item.tagline, photo: item.photo, about: item.about, contribution: undefined, order });
     }
-    for (const item of fixtures.events) {
+    for (const item of production ? [] : fixtures.events) {
       await ensure(ctx, "events", item.id, () =>
         ctx.db.insert("events", {
           ...meta,

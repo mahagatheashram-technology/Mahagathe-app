@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
-import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
+import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, T, TabHeader } from '@/components/ui/v17';
 import {
-  photos, useComingUp, useNextGathering, useProgrammes, useVibhagas, type Vibhaga,
+  photos, sevaCovers, useComingUp, useNextGathering, useProgrammes, useVibhagas, type Vibhaga,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
@@ -79,8 +79,8 @@ export function SanghaScreen() {
     <View style={styles.sevaGrid}>
       {(vibhagas ?? []).map(v => <Pressable key={v.id} accessibilityRole="button" accessibilityLabel={`${v.name}, ${v.tagline}. How to help`} onPress={() => setSeva(v)} style={styles.sevaCell}>
         <Card padded={false} style={styles.sevaCard}>
-          {v.photo ? <Image source={photos[v.photo]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
-            : <ImageSlot place="sangha" icon="people" radius="none" height={G.cardPhoto} caption={`Photo · ${v.name}`} compact />}
+          {sevaCovers[v.id] ?? (v.photo && photos[v.photo]) ? <Image source={sevaCovers[v.id] ?? photos[v.photo!]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
+            : <View style={[styles.sevaPhoto, { backgroundColor: place('sangha').soft }]} />}
           <View style={styles.sevaBody}>
             <T variant="item">{v.name}</T>
             <T variant="meta">{v.tagline}</T>
@@ -98,8 +98,7 @@ export function SanghaScreen() {
         <T variant="item">{seva.tagline}</T>
         <T variant="body">{seva.about}</T>
         {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
-        {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. */}
-        <Slot label="actual impact, verified figures" />
+        {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. Impact figures per programme: still with the team. */}
         <Button label="Register to volunteer" onPress={() => { setSeva(null); void openWhatsAppGroup(); }} />
         <T variant="meta" style={styles.volunteerNote}>Opens our sevaks’ WhatsApp group.</T>
         <Button kind="secondary" label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />

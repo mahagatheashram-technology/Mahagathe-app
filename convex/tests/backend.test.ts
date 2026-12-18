@@ -1354,3 +1354,15 @@ void test("round 2: every registration carries its form tag, and Sangha forms ar
   const rows = await t.run(ctx => ctx.db.query("sanghaForms").collect());
   assert.deepEqual(rows.map(r => [r.tag, r.programmeId ?? null]).sort(), [["sangha-community", null], ["sangha-programme", "yuva"]]);
 });
+
+test("the production seed adds the content and the eight Seva programmes in order, but no sample gatherings", async () => {
+  const t = convexTest(schema, modules);
+  await t.mutation(internal.seed.run, { production: true });
+  const events = await t.run(ctx => ctx.db.query("events").collect());
+  assert.equal(events.length, 0);
+  const programmes = await t.query(api.sangha.vibhagas, {});
+  assert.deepEqual(programmes.map(p => p.name), fixtures.vibhagas.map(p => p.name));
+  const { purposes } = await t.query(api.dana.purposes, {});
+  assert.deepEqual(purposes.map(p => p.name), fixtures.donationPurposes.map(p => p.name));
+  assert.ok((await t.run(ctx => ctx.db.query("vakyams").collect())).length >= 40);
+});

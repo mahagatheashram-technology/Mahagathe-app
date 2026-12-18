@@ -1,6 +1,6 @@
 export * from './hooks';
 export * from './types';
-export { photos, brand, seriesCovers } from './assets';
+export { photos, brand, seriesCovers, sevaCovers } from './assets';
 export * from './v17/videos';
 
 export { isLiveBackend } from './backend';

@@ -26,3 +26,15 @@ export const seriesCovers: Record<string, number> = {
   pashupata: require('@/assets/covers/pashupata.jpg'),
   iks: require('@/assets/covers/iks.jpg'),
 };
+
+/** Seva programme covers (generated for the app, Dec 2026; objects and places, no people), keyed by programme id. */
+export const sevaCovers: Record<string, number> = {
+  bhandara: require('@/assets/covers/seva-bhandara.jpg'),
+  prayus: require('@/assets/covers/seva-prayus.jpg'),
+  samriddhi: require('@/assets/covers/seva-samriti.jpg'),
+  sampanna: require('@/assets/covers/seva-sampanna.jpg'),
+  adhyaya: require('@/assets/covers/seva-adhyaya.jpg'),
+  samveshti: require('@/assets/covers/seva-samveshti.jpg'),
+  ayuri: require('@/assets/covers/seva-aspadam.jpg'),
+  ashlesha: require('@/assets/covers/seva-ashlesha.jpg'),
+};

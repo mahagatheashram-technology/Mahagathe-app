@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Gutter, YuvaInvitation, semibold, useWisdomBack } from './parts';
-import { Button, CardRows, DetailHeader, ListRow, NumDot, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
+import { Button, CardRows, DetailHeader, ListRow, NumDot, Screen, SectionTitle, T } from '@/components/ui/v17';
 import { openToExplorers, useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, useSession, type Season, type Series } from '@/data';
 import { SeriesCover } from './SeriesCover';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -62,6 +62,8 @@ function SeasonSection({ season, targetId, resuming }: { season: Season; targetI
 }
 function OtherSeries({ series }: { series: Series }) {
   const back = useWisdomBack(); const { colors } = useTheme();
+  // Part titles not yet delivered are not shown.
+  const parts = series.parts.filter(part => !part.title.startsWith('['));
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />
     <SeriesCover id={series.id} title={series.title} style={styles.cover} />
@@ -69,11 +71,11 @@ function OtherSeries({ series }: { series: Series }) {
       <T variant="devanagari" style={styles.dev}>{series.titleDev}</T>
       <T variant="title" style={styles.heroTitle}>{series.title}</T>
       <T variant="item" style={styles.lede}>Coming soon</T>
-      {series.description.startsWith('[') ? <Slot label="description" style={styles.lede} /> : <T variant="body" color={colors.meta} style={styles.lede}>{series.description}</T>}
+      {series.description && !series.description.startsWith('[') ? <T variant="body" color={colors.meta} style={styles.lede}>{series.description}</T> : null}
     </View>
-    {series.parts.length ? <><SectionTitle>Parts</SectionTitle>
+    {parts.length ? <><SectionTitle>Parts</SectionTitle>
     <Gutter><CardRows>
-      {series.parts.map(part => <ListRow key={part.number} title={part.title} meta={part.when ? part.when : part.free ? 'Free' : undefined}
+      {parts.map(part => <ListRow key={part.number} title={part.title} meta={part.when ? part.when : part.free ? 'Free' : undefined}
         lead={<NumDot place="wisdom" filled={false}>{part.number}</NumDot>}
         right={part.locked && !part.free ? <Icon name="lock" size={Z.smallIcon} color={colors.faint} /> : 'none'} />)}
     </CardRows></Gutter></> : null}
