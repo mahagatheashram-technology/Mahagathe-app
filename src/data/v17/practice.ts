@@ -99,10 +99,11 @@ export function useRecordPractice() {
 }
 
 // ───────────────────────────── checklist ─────────────────────────────
-/** `text` is null until the teachers supply it; screens then show a Slot. */
+/** `text` may be null if a line is withdrawn; screens then show a Slot. */
 export type ChecklistItem = { id: string; text: string | null };
 export type Checklist = { ready: boolean; items: ChecklistItem[]; skipNextTime: boolean; setSkipNextTime: (skip: boolean) => void };
-const checklistItems: ChecklistItem[] = [1, 2, 3, 4].map(n => ({ id: `item-${n}`, text: null }));
+/** Approved copy S25.07–09 (P-CHECK: three items). */
+const checklistItems: ChecklistItem[] = ['I am seated comfortably.', 'My phone is on silent.', 'I am ready to practise.'].map((text, i) => ({ id: `item-${i + 1}`, text }));
 export function useChecklist(): Checklist {
   const d = useDevice();
   const setSkipNextTime = useCallback((skip: boolean) => { void patchDevice({ skipChecklist: skip }); }, []);

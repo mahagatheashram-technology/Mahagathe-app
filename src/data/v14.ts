@@ -2,6 +2,17 @@
 import type { GunaResult, Vakyam, VakyamMonth } from './types';
 import { computeResult } from '../features/gunometer/lib/scoring';
 import { coreQuestions } from '../features/gunometer/lib/questions';
+/** Days from Day 1 of the content cycle (fixtures.CONTENT_DAY_ONE) to `dayKey`, both YYYY-MM-DD. */
+export function daysSince(dayOne: string, dayKey: string): number {
+  return Math.round((Date.parse(`${dayKey}T00:00:00Z`) - Date.parse(`${dayOne}T00:00:00Z`)) / 86_400_000);
+}
+/** The riddle for a day: the delivered Day 1…N cycle, repeating. Rows sort by `dayNumber`, then id. */
+export function riddleForDay<T extends { id: string; dayNumber?: number }>(rows: T[], dayOne: string, dayKey: string): T | undefined {
+  if (!rows.length) return undefined;
+  const sorted = [...rows].sort((a, b) => (a.dayNumber ?? 0) - (b.dayNumber ?? 0) || a.id.localeCompare(b.id));
+  const n = sorted.length;
+  return sorted[((daysSince(dayOne, dayKey) % n) + n) % n];
+}
 export function groupVakyams(items: Vakyam[]): VakyamMonth[] {
   const groups = new Map<string, VakyamMonth>();
   for (const item of [...items].sort((a, b) => b.date.localeCompare(a.date))) {

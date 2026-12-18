@@ -10,7 +10,7 @@ import { formatPhone } from './useSignInNav';
 
 const copy = {
   register: { title: 'Sign in to register', body: 'So the ashram can hold your place and message you if plans change. Your lamps and saved words come with you.' },
-  other: { title: 'Sign in', body: 'Your lamps and saved words come with you.' },
+  other: { title: 'Sign in', body: 'Sign in to retain your practice progress and saved teachings.' },
 };
 /** The /sign-in sheet over whichever screen needed an account. */
 export default function SignInSheet() {

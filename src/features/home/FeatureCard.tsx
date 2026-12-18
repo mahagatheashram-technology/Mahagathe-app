@@ -26,7 +26,7 @@ export function FeatureCard({ lamps, loading = false }: { lamps: HomeLamps; load
   </FeatureBlock>;
   if (lamps.firstDay) return <FeatureBlock style={styles.block}>
     <View><T variant="meta">Your first practice</T><T variant="section">{lamps.practiceTitle}</T>
-      <FlowText parts={['A calm, guided meditation with the breath. About', { slot: 'N' }, 'min.']} /></View>
+      <FlowText parts={['Dedicate time to understanding yourself and being present to existence. About', { slot: 'N' }, 'min.']} /></View>
     {begin('Begin your first practice')}
   </FeatureBlock>;
   return <FeatureBlock style={styles.block}>

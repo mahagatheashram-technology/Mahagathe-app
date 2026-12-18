@@ -39,7 +39,7 @@ export default function ProfileScreen() {
   }
   const { practice, reading, seva, dana, membership, guna } = involvement;
   const guest = !identity.signedIn;
-  const { daily, word, gatherings } = reminders;
+  const { daily, word } = reminders;
   const savedMeta = saved === undefined ? undefined : saved === 0 ? 'Nothing saved yet' : saved === 1 ? '1 word or episode' : `${saved} words and episodes`;
   const signOut = async () => { await account.signOut(); router.replace('/welcome'); };
   const remove = async () => { await account.deleteAccount(); close(); router.replace('/welcome'); };
@@ -51,7 +51,7 @@ export default function ProfileScreen() {
     <ListRow icon="leafi" title="Mahamuni’s word" right={<View style={styles.control}>
       {word.time ? <TimePill disabled={!word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
       <Toggle accessibilityLabel="Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
-    <ListRow icon="cal" title="Gatherings I’m going to" meta="The day before" right={<Toggle accessibilityLabel="Gatherings I’m going to reminder" value={gatherings.on} onValueChange={reminders.setGatherings} />} />
+    {/* S-REG: no RSVP, so there are no "gatherings I’m going to" to remind about. */}
   </Group>;
 
   const practiceRow = <ListRow lead={<LampRing lit={practice.lit} size={34} count={false} />} onPress={() => go('/mandala')}
@@ -60,15 +60,16 @@ export default function ProfileScreen() {
     accessibilityLabel={practice.lit > 0 ? `${practice.title ?? 'Practice'}, ${practice.lit} of ${practice.total} lamps lit` : 'No lamps lit yet, see your Mandala'} />;
   const gunaRow = guna
     ? <ListRow mark="गुण" title={`Your guna: ${guna.name}`} meta={`Gunometer · ${guna.takenOn} · View or take it again`} onPress={() => go('/gunometer/result?from=profile')} />
-    : <ListRow mark="गुण" title="Find your guna" meta="You haven’t taken the Gunometer yet. About five minutes, private." onPress={() => go('/gunometer/intro')} />;
+    : <ListRow mark="गुण" title="Understand Your Nature" meta="You haven’t taken the Gunometer yet. About five minutes, private." onPress={() => go('/gunometer/intro')} />;
 
   return <>
     <Screen place="none">
       <DetailHeader backLabel="Home" />
       <IdentityHeader initial={identity.initial} name={identity.name} sub={identity.phone ?? 'On this phone only'} onEdit={() => setSheet('name')} />
+      <T variant="meta" style={styles.about}>Your practice, learning and participation in Mahagathe.</T>
       {guest ? <View style={[styles.group, { marginTop: S.gutter - S.xs }]}><Card>
         <T variant="section">Keep your lamps safe</T>
-        <T variant="body" color={colors.meta} style={{ marginTop: S.xs }}>Sign in with your mobile number to keep your progress if you change phones. Optional.</T>
+        <T variant="body" color={colors.meta} style={{ marginTop: S.xs }}>Sign in to retain your practice progress and saved teachings.</T>
         <Button label="Sign in" kind="secondary" size="small" style={{ marginTop: S.row }} onPress={() => go('/sign-in')} />
       </Card></View> : null}
 
@@ -98,7 +99,7 @@ export default function ProfileScreen() {
 
       <Group style={styles.next}>
         <ListRow icon="save" title="Saved" meta={savedMeta} onPress={() => go('/saved')} />
-        {guest ? <ListRow icon="gift" title="Give dāna" onPress={() => go('/give')} /> : <ListRow icon="receipt" title="Receipts" onPress={() => go('/receipts')} />}
+        {guest ? <ListRow icon="gift" title="Give dāna" onPress={() => go('/give')} /> : <ListRow icon="receipt" title="Donation receipts" onPress={() => go('/receipts')} />}
         <ListRow icon="info" title="About Mahagathe" onPress={() => go('/about')} />
         {guest ? <ListRow icon="moon" title="Appearance" right={<T variant="meta">{appearanceLabel(appearance)}</T>} onPress={() => setSheet('appearance')} accessibilityLabel={`Appearance, ${appearanceLabel(appearance)}`} /> : null}
         {guest ? <ListRow icon="users" title="Your age band" right={<T variant="meta">{identity.ageBandLabel ?? 'Not set'}</T>} /> : null}
@@ -114,7 +115,7 @@ export default function ProfileScreen() {
         <SectionTitle>Account</SectionTitle>
         <Group style={styles.last}>
           <ListRow icon="phone" title="Change phone number" onPress={() => { void account.changePhone(); go('/sign-in'); }} />
-          <ListRow icon="back" title="Sign out" right="none" onPress={signOut} />
+          <ListRow icon="back" title="Sign out" meta="Sign out of your account." right="none" onPress={signOut} />
           <ListRow icon="close" title="Delete account" right="none" titleColor={colors.redText} onPress={() => setSheet('delete')} />
         </Group>
       </> : <View style={{ height: S.actionBottom }} />}
@@ -131,6 +132,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  about: { marginHorizontal: S.gutter, marginTop: S.sm },
   group: { marginHorizontal: S.gutter },
   next: { marginTop: S.cardGap },
   last: { marginBottom: S.actionBottom },

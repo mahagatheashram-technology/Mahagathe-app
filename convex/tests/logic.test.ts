@@ -98,14 +98,14 @@ void test("v12/D-23: one sitting per IST date, no expiry, and forty counted sitt
     40,
   );
 });
-void test("v12: progress counts sittings beyond the first forty calendar dates", () => {
+void test("D-23: a missed day starts the Mandala again; duplicates add nothing", () => {
   const progress = mandalaProgress("2020-01-01", "2026-11-07", [
     "2026-10-01",
     "2026-11-07",
     "2026-11-07",
   ]);
-  assert.equal(progress.sittingsDone, 2);
-  assert.equal(progress.daysSat, 2);
+  assert.equal(progress.sittingsDone, 1);
+  assert.equal(progress.daysSat, 1);
   assert.equal(progress.todayComplete, true);
 });
 void test("S-10: 40-day grid and streak handle missed days and duplicate inputs", () => {
@@ -122,8 +122,17 @@ void test("S-10: 40-day grid and streak handle missed days and duplicate inputs"
     "today",
     "future",
   ]);
-  assert.equal(result.daysSat, 2);
+  // Day 2 was missed, so only the run from day 3 counts (D-23).
+  assert.equal(result.daysSat, 1);
   assert.equal(result.streak, 1);
   assert.equal(result.currentDay, 4);
   assert.equal(result.todayComplete, false);
+});
+
+void test("D-23: forty consecutive days complete the Mandala and it stays complete", () => {
+  const days = Array.from({ length: 40 }, (_, i) => new Date(Date.parse("2026-01-01T00:00:00Z") + i * 86_400_000).toISOString().slice(0, 10));
+  assert.equal(mandalaRule("2026-01-01", "2026-02-09", days).complete, true);
+  assert.equal(mandalaRule("2026-01-01", "2026-03-01", days).sittingsDone, 40);
+  assert.equal(mandalaRule("2026-01-01", "2026-02-08", days.slice(0, 39)).sittingsDone, 39);
+  assert.equal(mandalaRule("2026-01-01", "2026-02-10", days.slice(0, 39)).sittingsDone, 0);
 });

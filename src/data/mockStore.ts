@@ -37,17 +37,19 @@ export type MockState = {
   donations: DonationResult[];
 };
 
+// The demo run is dated back from today so the zero-key app always shows a live, unbroken Mandala.
+const demoDay = (offset: number) => new Date(Date.now() + 330 * 60_000 + offset * 86400000).toISOString().slice(0, 10);
 const initialMandala: Mandala = {
   id: 'mandala-1',
   practiceId: 'intro-samatha',
-  practiceTitle: 'Samatha meditation',
-  startDate: '2026-10-26',
+  practiceTitle: 'Samatha Meditation',
+  startDate: demoDay(-11),
   currentDay: 12,
   days: fx.mandalaDays,
   daysSat: fx.mandalaDays.filter((d) => d === 'sat').length,
   sittingsDone: fx.mandalaDays.filter((d) => d === 'sat').length,
-  lastSittingAt: '2026-11-05',
-  streak: 5,
+  lastSittingAt: demoDay(-1),
+  streak: 11,
   todayComplete: false,
 };
 

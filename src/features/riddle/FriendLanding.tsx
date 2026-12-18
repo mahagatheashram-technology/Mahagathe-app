@@ -26,11 +26,11 @@ export default function FriendLanding() {
     <FocusHeader left="none" />
     <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {friend ? <T variant="meta" color={colors.meta} style={{ fontFamily: fonts.uiSemibold }}>{friend} challenged you</T> : null}
-      <T variant="eyebrow" style={{ marginTop: S.input }}>Today’s riddle from the Mahabharata</T>
+      <T variant="eyebrow" style={{ marginTop: S.input }}>Today’s riddle from the Mahābhārata</T>
       {riddle === undefined ? <T variant="meta" style={styles.top}>Loading today’s riddle…</T>
         : riddle === null ? <T variant="body" color={colors.meta} style={styles.top}>Today’s riddle will appear here when it is ready.</T>
         : !revealed ? <>
-          <T variant="meta" style={{ marginTop: S.xs, fontSize: Z.smallText }}>A Yakṣa tested Prince Yudhiṣṭhira with riddles. Here is one.</T>
+          {riddle.yaksha !== false ? <T variant="meta" style={{ marginTop: S.xs, fontSize: Z.smallText }}>A Yakṣa tested Prince Yudhiṣṭhira with riddles. Here is one.</T> : null}
           <T variant="display" style={{ marginTop: S.row }}>{riddle.question}</T>
         </> : <>
           <T variant="item" color={colors.meta} style={{ marginTop: S.md }}>{riddle.question}</T>

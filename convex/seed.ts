@@ -19,6 +19,13 @@ async function ensure<T extends ContentTable>(
   return existing ? (existing._id as Id<T>) : insert();
 }
 
+/** Content delivered after a deployment was first seeded: update demo rows in place, like events below.
+ * Rows an editor has published (non-demo) are never touched. */
+async function refreshDemo<T extends ContentTable>(ctx: MutationCtx, table: T, slug: string, patch: Record<string, unknown>) {
+  const row = await bySlug(ctx, table, slug);
+  if (row && (row as { demo?: boolean }).demo === true) await ctx.db.patch(row._id, patch as never);
+}
+
 export const run = internalMutation({
   args: {},
   returns: v.null(),
@@ -56,6 +63,27 @@ export const run = internalMutation({
       }),
     );
     for (const item of fixtures.vakyams) {
+      // Each delivered Vākyam has its own source document and date, so each gets its own source row.
+      const sourceSlug = `demo-wisdom-source-${item.id}`;
+      const ownSource = await ensure(ctx, "sources", sourceSlug, () =>
+        ctx.db.insert("sources", {
+          ...meta,
+          slug: sourceSlug,
+          book: item.source.title,
+          edition: "[Edition pending approval]",
+          range: "[Talk title, date]",
+          licenceStatus: "pending",
+          reviewDate: "[date]",
+          detail: item.source.detail,
+          canon: "teaching",
+        }),
+      );
+      // Demo rows seeded before the content delivery held four sample sayings we wrote ourselves.
+      // Replace a demo row's text with the delivered Vākyam. Editorial (non-demo) rows are never touched.
+      const old = await bySlug(ctx, "vakyams", item.id);
+      if (old && old.demo === true && (old.text !== item.text || old.publishDate !== item.date)) {
+        await ctx.db.patch(old._id, { sourceId: ownSource, text: item.text, meaning: item.meaning, theme: item.theme, verbatim: item.verbatim, attribution: item.attribution, publishDate: item.date, day: item.day, helpTopic: item.helpTopic, practiceMinutes: item.practiceMinutes, reviewStatus: item.reviewStatus });
+      }
       await ensure(ctx, "vakyams", item.id, () =>
         ctx.db.insert("vakyams", {
           ...meta,
@@ -65,8 +93,9 @@ export const run = internalMutation({
           theme: item.theme,
           verbatim: item.verbatim,
           attribution: item.attribution,
-          sourceId: teaching,
+          sourceId: ownSource,
           publishDate: item.date,
+          day: item.day, helpTopic: item.helpTopic, practiceMinutes: item.practiceMinutes, reviewStatus: item.reviewStatus,
         }),
       );
     }
@@ -86,6 +115,7 @@ export const run = internalMutation({
           sourceId: teaching,
         }),
       );
+      await refreshDemo(ctx, "practices", item.id, { title: item.title, subtitle: item.subtitle, description: item.description, preparation: item.preparation });
     }
     const seasonIds = new Map<string, Id<"seasons">>();
     for (const item of fixtures.seasons) {
@@ -102,6 +132,7 @@ export const run = internalMutation({
           availability: item.status,
         }),
       );
+      await refreshDemo(ctx, "seasons", item.id, { name: item.name, devanagari: item.devanagari, title: item.title, blurb: item.blurb, availability: item.status });
       seasonIds.set(item.id, id);
     }
     for (const item of fixtures.episodes) {
@@ -121,8 +152,10 @@ export const run = internalMutation({
           sourceId: bori,
           ownWordsConfirmed: false,
           paragraphRanges: item.paragraphs.map(() => item.boriRange),
+          reviewStatus: item.reviewStatus,
         }),
       );
+      await refreshDemo(ctx, "episodes", item.id, { number: item.number, title: item.title, readMinutes: item.readMinutes, boriRange: item.boriRange, paragraphs: item.paragraphs, reflection: item.reflection, questions: item.questions, paragraphRanges: item.paragraphs.map(() => item.boriRange), reviewStatus: item.reviewStatus });
     }
     for (const item of fixtures.vibhagas) {
       await ensure(ctx, "vibhagas", item.id, () =>
@@ -134,8 +167,10 @@ export const run = internalMutation({
           photo: item.photo,
           vibhaga: item.vibhaga,
           about: item.about,
+          contribution: item.contribution,
         }),
       );
+      await refreshDemo(ctx, "vibhagas", item.id, { about: item.about, contribution: item.contribution });
     }
     for (const item of fixtures.events) {
       await ensure(ctx, "events", item.id, () =>
@@ -174,8 +209,10 @@ export const run = internalMutation({
           name: item.name,
           about: item.about,
           titleDev: item.titleDev, tagline: item.tagline, featured: item.featured, ageRange: item.ageRange,
+          whatWeDo: item.whatWeDo, parentNote: item.parentNote,
         }),
       );
+      await refreshDemo(ctx, "pathways", item.id, { about: item.about, whatWeDo: item.whatWeDo, parentNote: item.parentNote });
     }
     await ensure(ctx, "parampara", "default", () =>
       ctx.db.insert("parampara", {
@@ -185,6 +222,7 @@ export const run = internalMutation({
         sourceId: teaching,
       }),
     );
+    await refreshDemo(ctx, "parampara", "default", { guru: fixtures.parampara.guru });
     for (const item of fixtures.donationPurposes) {
       await ensure(ctx, "donationPurposes", item.id, () =>
         ctx.db.insert("donationPurposes", {
@@ -210,13 +248,19 @@ export const run = internalMutation({
         demoThemeSummaries: fixtures.themeSummaries,
       }),
     );
+    await refreshDemo(ctx, "appSettings", "default", { donationPresets: fixtures.donationPresets, demoThemeSummaries: fixtures.themeSummaries });
     for (const item of fixtures.yakshaQuestions) {
       const old = await ctx.db.query('yakshaQuestions').withIndex('by_slug', q => q.eq('slug', item.id)).unique();
-      if (!old) { const { id, ...fields } = item; await ctx.db.insert('yakshaQuestions', { slug: id, ...fields, demo: true }); }
+      const { id, ...fields } = item;
+      // Seeded riddles follow the delivery (alpha: all run, with their review status); editorial rows are left alone.
+      if (!old) await ctx.db.insert('yakshaQuestions', { slug: id, ...fields, demo: true });
+      else if (old.demo === true) await ctx.db.patch(old._id, fields);
     }
     for (const item of fixtures.series) {
       const old = await ctx.db.query('series').withIndex('by_slug', q => q.eq('slug', item.id)).unique();
-      if (!old) { const { id, ...fields } = item; await ctx.db.insert('series', { slug: id, ...fields }); }
+      // Series have no editorial path (seed only), so existing rows follow the fixtures.
+      const { id, ...fields } = item;
+      if (!old) await ctx.db.insert('series', { slug: id, ...fields }); else await ctx.db.replace(old._id, { slug: id, ...fields });
     }
     return null;
   },

@@ -1,7 +1,9 @@
 /**
- * Sample content from the v3 mocks. ALL text here is placeholder until the content
- * authority approves it (PRD D-21, C-1). Lineage names stay as [placeholders] on purpose.
- * Used by the mock data layer and as Convex seed data.
+ * App content for the mock data layer and the Convex seed.
+ * Guru Vākyams, daily riddles and Mahābhārata episodes come verbatim from the content team's
+ * December 2026 delivery (generated into ./content by scripts/content/import_content.py).
+ * Screen copy marked "Approved editorial" in the delivery is used as is. Everything still
+ * pending stays a [placeholder] so screens show a dashed Slot (PRD D-21, C-1).
  */
 import type {
   DonationPurpose,
@@ -21,85 +23,66 @@ import type {
   Vibhaga,
   ContactInfo,
 } from './types';
+import { THEME_LABELS } from './types';
+import { deliveredVakyams } from './content/vakyams';
+import { deliveredRiddles } from './content/riddles';
+import { PARVAS, deliveredEpisodes } from './content/mahabharata';
 
 const MAHAMUNI = 'Mahamuni';
+/** Attribution line as delivered (copy S11.06 / S17.11 / S37.03). */
+export const MAHAMUNI_ATTRIBUTION = 'Most Venerable Mahamuni Sritha Mahagatha';
 
-export const vakyams: Vakyam[] = [
-  {
-    id: 'vk-001',
-    text: 'Steadiness in practice gives clarity in life.',
-    meaning:
-      'When you sit a little every day, the mind settles. A settled mind sees the day as it is, and choices become easier.',
-    theme: 'inner-life',
-    verbatim: true,
-    attribution: MAHAMUNI,
-    source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' },
-    date: '2026-11-07',
-  },
-  {
-    id: 'vk-002',
-    text: 'Do your work as an offering, and the work itself becomes your teacher.',
-    meaning: 'Treat each task, small or large, with care. Doing it well and without grudge is already practice.',
-    theme: 'work',
-    verbatim: false,
-    attribution: MAHAMUNI,
-    source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' },
-    date: '2026-11-06',
-  },
-  {
-    id: 'vk-003',
-    text: 'A home is held together by patience more than by walls.',
-    meaning: 'Listening before reacting keeps a family close. Patience is a daily choice, not a mood.',
-    theme: 'family',
-    verbatim: true,
-    attribution: MAHAMUNI,
-    source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' },
-    date: '2026-11-05',
-  },
-  {
-    id: 'vk-004',
-    text: 'Speak the truth, walk in dharma.',
-    meaning: 'Satyaṁ vada, dharmaṁ cara. Honest words and right conduct are the ground of every practice.',
-    theme: 'conduct',
-    verbatim: false,
-    attribution: MAHAMUNI,
-    source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' },
-    date: '2026-11-04',
-  },
-  { id: 'vk-005', text: '[A word on inner life, as approved]', meaning: '[Meaning, as approved]', theme: 'inner-life', verbatim: false, attribution: MAHAMUNI, source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' }, date: '2026-10-31' },
-  { id: 'vk-006', text: '[A word on work, as approved]', meaning: '[Meaning, as approved]', theme: 'work', verbatim: false, attribution: MAHAMUNI, source: { title: 'Mahagathe Wisdom archive', detail: '[Talk title, date] · Reviewed [date] by the content authority' }, date: '2026-10-30' },
-];
+/** Day 1 of the daily cycles. The launch date is not decided; change it here when it is. */
+export const CONTENT_DAY_ONE = '2026-12-01';
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export const themeSummaries: ThemeSummary[] = [
-  { theme: 'inner-life', label: 'Inner life', count: 31 },
-  { theme: 'work', label: 'Work', count: 24 },
-  { theme: 'family', label: 'Family', count: 19 },
-  { theme: 'conduct', label: 'Conduct', count: 22 },
-];
+/** The 40 delivered Guru Vākyams (02). Day N is published on CONTENT_DAY_ONE + N − 1. */
+export const vakyams: Vakyam[] = deliveredVakyams.map(v => ({
+  id: v.id,
+  text: v.text,
+  meaning: v.meaning,
+  theme: v.theme,
+  verbatim: v.verbatim,
+  attribution: MAHAMUNI_ATTRIBUTION,
+  source: {
+    title: v.collection,
+    // Document dates are not confirmed talk dates (editorial guidelines §3): say so, and infer nothing.
+    detail: `Document dated ${longDate(v.documentDate)} (not a confirmed talk date) · Talk title not specified · Review: ${v.reviewedBy ? `${v.reviewedBy}, ${v.reviewDate}` : 'reviewer pending'}`,
+  },
+  date: addDays(CONTENT_DAY_ONE, v.day - 1),
+  day: v.day,
+  helpTopic: v.helpTopic,
+  practiceMinutes: v.practiceMinutes,
+  reviewStatus: v.reviewStatus,
+}));
+
+export const themeSummaries: ThemeSummary[] = (['inner-life', 'work', 'family', 'conduct'] as const).map(theme => ({
+  theme, label: THEME_LABELS[theme], count: vakyams.filter(v => v.theme === theme).length,
+}));
 
 export const practices: Practice[] = [
   {
     id: 'intro-samatha',
-    title: 'Samatha meditation',
-    subtitle: 'Guided audio',
-    description: 'A short guided sitting to settle the breath and the mind.',
+    title: 'Samatha Meditation',
+    subtitle: 'Guided meditation',
+    description: 'Dedicate time to understanding yourself and being present to existence.',
     durationSec: 432,
     access: 'free',
     audioUrl: undefined, // approved audio not yet supplied; player runs a silent timer in mock mode
     preparation: [
-      'Sit upright, on a chair or on the floor.',
-      'Silence your phone. The screen can stay off.',
-      'Rest your eyes and follow the voice.',
+      'Sit quietly with your spine upright.',
+      'Silence your phone and set aside distractions.',
+      'Gently close your eyes and follow the guidance.',
     ],
     order: 0,
   },
   { id: 'dhyanbhaari', title: 'Dhyanbhaari', subtitle: 'Learned in person', description: '[Practice instructions, as approved]', durationSec: 0, access: 'enrolled', preparation: [], order: 1 },
 ];
 
-/** Mandala as drawn in MandalaV3: day 12, day 6 missed, days 1–5 & 7–11 sat. */
+/** Demo Mandala on day 12: days 1–11 sat in a row (D-23: a missed day would start it again). */
 export const mandalaDays: MandalaDayState[] = Array.from({ length: 40 }, (_, i) => {
   const d = i + 1;
-  if (d === 6) return 'missed';
   if (d < 12) return 'sat';
   if (d === 12) return 'today';
   return 'future';
@@ -107,61 +90,42 @@ export const mandalaDays: MandalaDayState[] = Array.from({ length: 40 }, (_, i) 
 
 export const groupCount: GroupCount = { todayCount: 318, cycleSittings: 14206 };
 
-export const seasons: Season[] = [
-  { id: 'adi', number: 1, roman: 'I', name: 'Ādi', devanagari: 'आदि', title: 'Ādi Parva', blurb: 'The beginning: the bard at Naimiṣa, the serpent sacrifice and the Kuru line.', episodeCount: 10, status: 'published' },
-  { id: 'sabha', number: 2, roman: 'II', name: 'Sabhā', devanagari: 'सभा', title: 'Sabhā Parva', blurb: '', episodeCount: 0, status: 'coming' },
-  { id: 'aranyaka', number: 3, roman: 'III', name: 'Āraṇyaka', devanagari: 'आरण्यक', title: 'Āraṇyaka Parva', blurb: '', episodeCount: 0, status: 'coming' },
-  { id: 'virata', number: 4, roman: 'IV', name: 'Virāṭa', devanagari: 'विराट', title: 'Virāṭa Parva', blurb: '', episodeCount: 0, status: 'coming' },
-  { id: 'udyoga', number: 5, roman: 'V', name: 'Udyoga', devanagari: 'उद्योग', title: 'Udyoga Parva', blurb: '', episodeCount: 0, status: 'coming' },
-];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'];
+/** Season blurbs were never delivered; only Ādi keeps the line it had. */
+const SEASON_BLURB: Record<string, string> = { adi: 'The beginning: the bard at Naimiṣa, the serpent sacrifice and the Kuru line.' };
 
-const ADI_TITLES = [
-  'The Bard at Naimiṣa',
-  'The Serpent Sacrifice',
-  'The Churning of the Ocean',
-  'Garuḍa and the Nectar',
-  'The Kuru Line',
-  'Śantanu and Gaṅgā',
-  'The Vow of Bhīṣma',
-  'Satyavatī',
-  'The Birth of the Princes',
-  'The House of Lac',
-];
-
-export const episodes: Episode[] = ADI_TITLES.map((title, i) => ({
-  id: `adi-e${i + 1}`,
-  seasonId: 'adi',
-  number: i + 1,
-  title,
-  readMinutes: 8,
-  seasonTitle: 'Ādi Parva',
-  totalInSeason: 10,
-  boriRange: i === 0 ? 'Ādi 1.1–15' : i === 2 ? 'Ādi Parva 1.15–17' : `Ādi [range]`,
-  paragraphs:
-    i === 0
-      ? [
-          'In the forest of Naimiṣa, the sage Śaunaka and his companions had gathered for a sacrifice that would last twelve years. One morning a traveller walked into their clearing: Ugraśravas, a bard who had learned the old stories by heart.',
-          'The sages welcomed him and gave him a seat. When he had rested, they asked where he had come from. He told them he had just heard a great telling: the story of the Bhāratas, first sung by Vyāsa.',
-          '“Tell it to us,” they said, “just as you heard it.” And so the story begins with a listener asking, and a teller willing to give.',
-        ]
-      : i === 2 ? [
-          'The gods were weary, and the demons were strong. So Viṣṇu gave them a counsel that neither side expected: work together, and churn the ocean of milk for the nectar of immortality.',
-          'They took Mount Mandara for a churning rod and the serpent Vāsuki for a rope. The demons seized the head, the gods the tail, and the great ocean began to turn.',
-        ] : ['[Episode text, written by Mahagathe from the BORI critical edition, pending review.]'],
-  reflection:
-    i === 0
-      ? 'The sages listen before they speak. When did you last listen to someone fully?'
-      : i === 2 ? 'Both sides had to churn. Where in your life does it take working with someone you disagree with?' : '[Reflection prompt pending review.]',
-  questions:
-    i === 0
-      ? [
-          { id: 'q1', prompt: 'Where had the sages gathered?', options: ['Naimiṣa forest', 'Hastināpura', 'Kurukṣetra'], answerIndex: 0, explanation: 'Śaunaka and the sages were at Naimiṣa for a twelve-year sacrifice.' },
-          { id: 'q2', prompt: 'Who arrived to tell the story?', options: ['Vyāsa', 'Ugraśravas', 'Janamejaya'], answerIndex: 1, explanation: 'Ugraśravas, son of Lomaharṣaṇa, a bard who knew the stories by heart.' },
-          { id: 'q3', prompt: 'Where had he heard the great telling?', options: ['At a royal wedding', 'At the serpent sacrifice of Janamejaya', 'In a forest hermitage'], answerIndex: 1, explanation: 'He had heard it at King Janamejaya’s serpent sacrifice.' },
-        ]
-      : [],
-  nextEpisodeId: i < ADI_TITLES.length - 1 ? `adi-e${i + 2}` : null,
+/** All 18 parvas of the delivered episode bank (04). The launch subset is still open (W-MBH). */
+export const seasons: Season[] = PARVAS.map((p, i) => ({
+  id: p.id, number: i + 1, roman: ROMAN[i], name: p.name, devanagari: p.devanagari, title: `${p.name} Parva`,
+  blurb: SEASON_BLURB[p.id] ?? '', episodeCount: deliveredEpisodes.filter(e => e.parva === p.key).length, status: 'published',
 }));
+
+/** Ids stay `<parva>-e<n>` (n within the parva), so `adi-e1` is still the first episode. */
+const episodeId = (parvaKey: string, n: number) => `${PARVAS.find(p => p.key === parvaKey)!.id}-e${n}`;
+const numberInParva = (index: number) => deliveredEpisodes.slice(0, index + 1).filter(e => e.parva === deliveredEpisodes[index].parva).length;
+
+/** The 100 delivered episodes (04), in order. Quiz questions were not delivered, so there are none. */
+export const episodes: Episode[] = deliveredEpisodes.map((e, i) => {
+  const parva = PARVAS.find(p => p.key === e.parva)!;
+  const n = numberInParva(i);
+  const next = deliveredEpisodes[i + 1];
+  return {
+    id: episodeId(e.parva, n),
+    seasonId: parva.id,
+    number: n,
+    title: e.title,
+    readMinutes: Math.max(1, Math.round(e.wordCount / 200)),
+    seasonTitle: `${parva.name} Parva`,
+    totalInSeason: deliveredEpisodes.filter(x => x.parva === e.parva).length,
+    // The bank cites Debroy's numbered sections, not BORI chapter and verse (verification pending).
+    boriRange: `${parva.name} Parva, Debroy ${e.debroySections.includes('–') ? 'sections' : 'section'} ${e.debroySections}`,
+    paragraphs: [e.story],
+    reflection: e.reflection,
+    questions: [],
+    nextEpisodeId: next ? episodeId(next.parva, numberInParva(i + 1)) : null,
+    reviewStatus: e.reviewStatus,
+  };
+});
 
 const day = (d: string) => new Date(d).toISOString();
 export const events: EventItem[] = [
@@ -171,24 +135,31 @@ export const events: EventItem[] = [
 ];
 
 export const vibhagas: Vibhaga[] = [
-  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Learning for children', photo: 'adhyaya', vibhaga: '[Vibhāga, to confirm]', about: '[About Adhyaya, as approved by the vibhaga head]' },
-  { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders', photo: 'ayuri', vibhaga: '[Vibhāga, to confirm]', about: '[About Āyuri, as approved by the vibhaga head]' },
-  { id: 'bhandara', name: 'Bhaṇḍāra', tagline: 'Food for all', photo: 'bhandara', vibhaga: '[Vibhāga, to confirm]', about: '[About Bhaṇḍāra, as approved by the vibhaga head]' },
-  { id: 'samriddhi', name: 'Samṛddhi', tagline: 'Skills and livelihood', photo: 'samriddhi', vibhaga: '[Vibhāga, to confirm]', about: '[About Samṛddhi, as approved by the vibhaga head]' },
+  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Learning for children', photo: 'adhyaya', vibhaga: '[Vibhāga, to confirm]', about: 'Nurturing children through education and meaningful opportunities to learn and grow.', contribution: 'Supporting learning environments where children receive knowledge, guidance and care.' },
+  { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders', photo: 'ayuri', vibhaga: '[Vibhāga, to confirm]', about: 'Expressing gratitude towards elders through care, companionship and compassionate participation in their lives.', contribution: 'Supporting the well-being and dignity of elders.' },
+  { id: 'bhandara', name: 'Bhaṇḍāra', tagline: 'Food for all', photo: 'bhandara', vibhaga: '[Vibhāga, to confirm]', about: 'Sharing nourishment through Anna Dāna, with gratitude for what sustains our existence.', contribution: 'Providing food with care, dignity and compassion.' },
+  { id: 'samriddhi', name: 'Samṛddhi', tagline: 'Skills and livelihood', photo: 'samriddhi', vibhaga: '[Vibhāga, to confirm]', about: 'Supporting individuals in developing their abilities and finding meaningful livelihood opportunities.', contribution: 'Encouraging self-reliance through learning, skill development and meaningful work.' },
 ];
 
 export const pathways: Program[] = [
-  { id: 'yuva', name: 'Yuva Chetana', titleDev: 'युवा चेतना', tagline: 'Gen Z guides', featured: true, ageRange: '13–24', about: '[What Yuva Chetana is, in two or three sentences, as approved.]' },
-  { id: 'bala', name: 'Bala Chetana', titleDev: 'बाल चेतना', tagline: 'For children', featured: false, about: '[Program page pending]' },
-  { id: 'dhyanodaya', name: 'Dhyanodaya', titleDev: 'ध्यानोदय', tagline: 'Meditation classes', featured: false, about: '[Program page pending]' },
+  { id: 'yuva', name: 'Yuva Chetana', titleDev: 'युवा चेतना', tagline: 'Gen Z guides', featured: true, ageRange: '13–24',
+    about: 'Yuva Chetana offers young Bandhus an opportunity to understand Sanātana Dharma and recognise its relevance in everyday life.',
+    whatWeDo: 'Study our scriptures, engage in meaningful discussions and understand our responsibilities towards ourselves, our families and the larger existence.' },
+  { id: 'bala', name: 'Bala Chetana', titleDev: 'बाल चेतना', tagline: 'For children', featured: false,
+    about: 'Bala Chetana nurtures children in an environment of learning, joy and awareness, rooted in Bharatiya knowledge and traditions.',
+    whatWeDo: 'Introduce children to our scriptures, Ślokas, traditions, stories and activities which nurture gratitude, forgiveness, humility and respect.',
+    parentNote: 'Parents or guardians register on behalf of their children.' },
+  { id: 'dhyanodaya', name: 'Dhyanodaya', titleDev: 'ध्यानोदय', tagline: 'Meditation classes', featured: false,
+    about: 'Dhyanodaya introduces Bandhus to meditation as an opportunity to understand themselves and be present to existence.',
+    whatWeDo: 'Learn and practise meditation under guidance, cultivate awareness and develop consistency in one’s spiritual practice.' },
 ];
 
 export const parampara: Parampara = {
   guru: {
-    name: MAHAMUNI,
+    name: MAHAMUNI_ATTRIBUTION,
     title: 'Seventieth Mahādhibhū',
     lineage: '70th Mahādhibhū · Rudra Sampradāya',
-    bio: '[A short introduction to Mahamuni, as approved.] Every teaching in this app comes from this lineage, handed from teacher to student for seventy generations.',
+    bio: '[A short introduction to Mahamuni, as approved.]',
   },
   lineage: [
     { label: 'Founding ācārya', name: '[Name, as approved]' },
@@ -210,7 +181,8 @@ export const donationPurposes: DonationPurpose[] = [
   { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders' },
   { id: 'samriddhi', name: 'Samṛddhi', tagline: 'Skills and livelihood' },
 ];
-export const donationPresets = [101, 501, 1001, 2501];
+/** Suggested amounts were removed in the delivery (S54.07, decision GIVE): the giver enters an amount. */
+export const donationPresets: number[] = [];
 
 export const smallSteps: SmallStep[] = [{ text: 'sit quietly for two minutes before your first meal.' }];
 
@@ -227,31 +199,22 @@ export const links = {
   whatsapp: 'https://wa.me/',
 };
 
-/** Single draft exception requested by v14; never presented as approved. */
-export const yakshaQuestions: Omit<YakshaQuestion, 'dayKey'>[] = [{
-  id: 'yaksha-wind', question: 'What is swifter than the wind?', answer: 'The mind', distractors: ['Time', 'A rumour', 'An arrow'],
-  reference: 'Āraṇyaka Parva 3.297 [verse to confirm]',
-  meaning: 'Nothing outruns a thought. Today, notice where yours runs before you follow it. [draft, to approve]', approved: false,
-}];
+/** The 60 delivered daily riddles (03): editorially approved, Sanskrit and verse check pending. */
+export const yakshaQuestions: Omit<YakshaQuestion, 'dayKey'>[] = deliveredRiddles;
 export const series: Series[] = [
-  { id: 'mahabharata', titleDev: 'महाभारत', title: 'The Mahabharata', color: '#9C3D22', motif: 'wheel', description: 'The great story, retold from the BORI critical edition in eighteen parvas. Each episode takes about eight minutes.', status: 'reading', parts: seasons.map(s => ({ number: s.number, title: s.title, seasonId: s.id, when: s.number === 2 ? 'December' : s.number > 2 ? '2027' : undefined, episodeIds: episodes.filter(e => e.seasonId === s.id).map(e => e.id), locked: s.status !== 'published' })) },
-  { id: 'ramayana', titleDev: 'रामायण', title: 'The Rāmāyaṇa', color: '#4C6639', motif: 'bow', description: 'Vālmīki’s Rāmāyaṇa in seven kāṇḍas, retold one short episode at a time. [Description, as approved]', status: 'upcoming', parts: ['Bāla','Ayodhyā','Araṇya','Kiṣkindhā','Sundara','Yuddha','Uttara'].map((name, i) => ({ number: i + 1, title: `${name} Kāṇḍa`, when: ['January', 'February', 'Later in 2027'][i], locked: true })) },
-  { id: 'pashupata', titleDev: 'पाशुपत', title: 'Pāśupata Śaivism', color: '#5E5A57', motif: 'ash', description: '[Series, as approved]', status: 'upcoming', parts: [{ number: 1, title: '[Part title, as approved]', locked: true }] },
-  { id: 'iks', titleDev: 'भारतीय ज्ञान', title: 'Indian knowledge systems', color: '#9A6B12', motif: 'yantra', description: '[What the series covers, as approved.] The first session is free.', status: 'free-first', parts: Array.from({ length: 5 }, (_, i) => ({ number: i + 1, title: `[Session ${i + 1} title]`, free: i === 0, locked: i > 0 })) },
+  // Title and description: copy S34.01–02 (approved).
+  { id: 'mahabharata', titleDev: 'महाभारत', title: 'Mahābhārata', color: '#9C3D22', motif: 'wheel', description: 'Understand Dharma through the lives, actions and choices of those who came before us. Explore the Mahābhārata through episodes based on the BORI Critical Edition.', status: 'reading', parts: seasons.map(s => ({ number: s.number, title: s.title, seasonId: s.id, episodeIds: episodes.filter(e => e.seasonId === s.id).map(e => e.id), locked: s.status !== 'published' })) },
+  // Other series are "Coming soon" (NEW-12, approved); descriptions and covers are still to come. Pāśupata has no part titles (W-SERIES).
+  { id: 'ramayana', titleDev: 'रामायण', title: 'Rāmāyaṇa', color: '#4C6639', motif: 'bow', description: '[Description, as approved]', status: 'upcoming', parts: ['Bāla','Ayodhyā','Araṇya','Kiṣkindhā','Sundara','Yuddha','Uttara'].map((name, i) => ({ number: i + 1, title: `${name} Kāṇḍa`, locked: true })) },
+  { id: 'pashupata', titleDev: 'पाशुपत', title: 'Pāśupata Śaivism', color: '#5E5A57', motif: 'ash', description: '[Description, as approved]', status: 'upcoming', parts: [] },
+  { id: 'iks', titleDev: 'भारतीय ज्ञान', title: 'Indian Knowledge Systems', color: '#9A6B12', motif: 'yantra', description: '[What the series covers, as approved.]', status: 'upcoming', parts: Array.from({ length: 5 }, (_, i) => ({ number: i + 1, title: `[Session ${i + 1} title]`, locked: true })) },
 ];
 
 // Client-only additions; kept separate from the legacy Convex links seed shape.
 export { libraryLinks } from './libraryLinks';
 
-/** Retrieval tags for the approved mock search example; never generated prose. */
-export const wisdomSearchKeywords: Record<string, string[]> = {
-  'adi-e7': ['steadiness', 'duty', 'work'],
-};
+/** Retrieval tags for mock search; none until the team supplies them (never generated). */
+export const wisdomSearchKeywords: Record<string, string[]> = {};
 
-/** Mock preview copy is separate from published Vākyams and the Convex seed. */
-export const vakyamRelatedPreviews: Record<string, NonNullable<Vakyam['related']>> = {
-  'vk-001': [
-    { text: '[An earlier word on inner life, as approved]', date: '2026-11-03' },
-    { text: '[Another earlier word, as approved]', date: '2026-10-28' },
-  ],
-};
+/** Related-word previews: none were delivered, so the Vākyam page shows only published words. */
+export const vakyamRelatedPreviews: Record<string, NonNullable<Vakyam['related']>> = {};

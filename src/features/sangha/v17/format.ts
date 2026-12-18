@@ -68,3 +68,6 @@ export function fullDate(iso: string) {
 }
 /** Today's day of the month in India time, capped at 28 so a monthly gift exists in every month. */
 export const giftDay = () => Math.min(28, istDate(new Date().toISOString()).day);
+
+/** S54.09 (pending): 80G is displayed only once the Trust confirms it. Until then no 80G option, line or note shows. */
+export const EIGHTY_G_CONFIRMED = false;

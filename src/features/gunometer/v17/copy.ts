@@ -1,5 +1,4 @@
 import type { Guna } from '@/data';
-import { gunaContent } from '../lib/recommendations';
 
 export const gunaTitle = (g: Guna) => g[0].toUpperCase() + g.slice(1);
 export const gunaMark: Record<Guna, string> = { sattva: 'सत्त्व', rajas: 'रजस्', tamas: 'तमस्' };
@@ -9,11 +8,25 @@ export const gunaShareLine: Record<Guna, string> = {
   rajas: 'Motion, challenge and visible results.',
   tamas: 'Stability, familiarity and reduced stimulation.',
 };
-/** Result copy: Rajas is the wording drawn in the v17 mock; the others come from the Gunometer source until the content team supplies theirs. */
+/** Result copy (S10.01-07, delivered and approved): one meaning, three characteristics per guna, and the reassurance line. */
+const meanings: Record<Guna, string> = {
+  sattva: 'Sattva finds expression through clarity, harmony and an inclination towards understanding.',
+  rajas: 'Rajas finds expression through activity, desire and the pursuit of outcomes.',
+  tamas: 'Tamas finds expression through inertia, resistance to change and reduced awareness.',
+};
+const characteristics: Record<Guna, string[]> = {
+  sattva: ['Clarity in thought', 'Consideration for others', 'Steadiness in action.'],
+  rajas: ['Inclination towards activity', 'Desire for visible outcomes', 'Restlessness when expectations remain unmet.'],
+  tamas: ['Preference for familiar circumstances', 'Resistance to additional effort', 'Reduced attentiveness in action.'],
+};
+export const gunaReassurance = 'Your Guṇa profile represents your present tendencies. Observe how they find expression in your everyday life.';
+export const gunaOfferTitle = 'Understand Your Nature';
+export const gunaOfferIntro = 'Sattva, Rajas and Tamas find expression in your thoughts, emotions and actions. Observe their influence through the Gunometer.';
 export function gunaMeaning(g: Guna): { meaning: string; shows: string[] } {
-  if (g === 'rajas') return {
-    meaning: 'You tend to work best through motion, challenge and visible results. Your energy runs high, and you thrive when there is something to build or win.',
-    shows: ['You are energised by juggling several goals', 'You decide fast and correct course on the move', 'You thrive under a challenge'],
-  };
-  return { meaning: gunaContent[g].interpretation, shows: gunaContent[g].showsUpAs.slice(0, 3) };
+  return { meaning: meanings[g], shows: characteristics[g] };
 }
+
+/** D8-G (confirmed): sign-in is required before the questionnaire. S08.03 and S08.04 are approved; S08.05 is new copy for review. */
+export const gunaSignInLine = 'Sign in to understand your present Guṇa tendencies.';
+export const gunaSignInCta = 'Sign In to Begin';
+export const gunaNotNow = 'Not now';

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Gutter, QuoteCard, QuoteRow, asHref, semibold, serifMedium, useWisdomBack } from './parts';
-import { Icon } from '@/components/ui/Icon';
+import { MANANAM_GUIDANCE, MANANAM_LAMP_NOTE, mananamLabel } from './MananamScreen';
 import { Portrait } from '@/components/ui/Portrait';
-import { BottomActions, Button, Card, CircleButton, DetailHeader, Option, Screen, SectionTitle, Sheet, Slot, T } from '@/components/ui/v17';
+import { BottomActions, Button, Card, CircleButton, DetailHeader, Option, Screen, SectionTitle, Sheet, T } from '@/components/ui/v17';
 import { THEME_LABELS, dayLabel, toggleSaved, useIsSaved, useRecentVakyams, useReportContent, useSession, useTodayVakyam, useVakyam } from '@/data';
-import { ThemeSurface, useTheme } from '@/theme/ThemeProvider';
+import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 const REASONS = ['The source is wrong', 'The words are not what was said', 'The meaning in simple words is wrong', 'Something else'];
@@ -21,20 +21,21 @@ export function VakyamScreen({ vakyamId }: { vakyamId: string }) {
   if (!vakyam) return <Screen place="wisdom">{header}<T variant="body" style={styles.pad}>{vakyam === undefined ? 'Loading…' : 'This Vākyam is not available yet.'}</T></Screen>;
   const share = async () => { try { await Share.share({ message: `“${vakyam.text}”${vakyam.attribution ? `\n— ${vakyam.attribution}` : ''}\n\nShared from the Mahagathe app` }); } catch { /* Share dismissed or unavailable. */ } };
   const theme = THEME_LABELS[vakyam.theme];
-  return <Screen place="wisdom" footer={<BottomActions note={<View style={styles.note}><Icon name="lampi" size={Z.smallIcon} color={colors.meta} /><T variant="meta">Counts as today’s practice and lights your lamp</T></View>}>
-      <Button icon="play" onPress={() => router.push(asHref('/practice/checklist'))} accessibilityLabel="Practise with this, about N minutes (length to come)">
-        <>Practise with this · about </><ThemeSurface tone="feature"><Slot label="N" /></ThemeSurface><> min</>
-      </Button>
+  // D7 (confirmed): Mananam does not light a Mandala lamp. Copy S37.06 replaces the old "lights your lamp" claim.
+  return <Screen place="wisdom" footer={<BottomActions note={<T variant="meta" style={styles.noteText}>{MANANAM_LAMP_NOTE}</T>}>
+      <Button icon="play" onPress={() => router.push(asHref(`/mananam/${vakyam.id}`))} label={mananamLabel(vakyam.practiceMinutes)} />
     </BottomActions>}>
     {header}
     <View style={styles.head}>
       <T variant="meta" style={semibold}>{today?.id === vakyam.id ? `Mahamuni’s word for today · ${theme}` : `${theme} · ${dayLabel(vakyam.date)}`}</T>
       <T variant="display" style={[serifMedium, styles.quote]}>“{vakyam.text}”</T>
-      <View style={styles.by}><Portrait size={Z.lead} /><T variant="meta" style={styles.byText}>{vakyam.verbatim ? 'Mahamuni’s own words' : 'Paraphrase of Mahamuni’s teaching'}</T></View>
+      <View style={styles.by}><Portrait size={Z.lead} /><T variant="meta" style={styles.byText}>{vakyam.verbatim ? vakyam.attribution : `Paraphrase of the teaching of ${vakyam.attribution}`}</T></View>
     </View>
     <Gutter top={S.gutter}><Card>
       <T variant="section">In simple words</T>
       <T variant="body" style={styles.meaning}>{vakyam.meaning}</T>
+      <T variant="section" style={styles.mananam}>Mananam</T>
+      <T variant="body" tone="meta" style={styles.meaning}>{MANANAM_GUIDANCE}</T>
       <View style={styles.links}>
         <Button kind="tertiary" size="small" icon="share" label="Share" onPress={share} style={styles.share} />
         <Pressable accessibilityRole="button" accessibilityLabel="Source and report" onPress={() => setSheet('source')} style={styles.source}><T variant="item" color={colors.meta} style={{ fontSize: Z.smallText }}>Source and report</T></Pressable>
@@ -75,6 +76,6 @@ function SourceSheet({ visible, step, setStep, title, detail, contentId }: { vis
 const styles = StyleSheet.create({
   pad: { padding: S.gutter }, head: { paddingHorizontal: W.textPad, paddingTop: S.gutter },
   quote: { marginTop: S.md }, by: { flexDirection: 'row', alignItems: 'center', gap: S.lg, marginTop: S.input }, byText: { fontSize: Z.smallText },
-  meaning: { marginTop: S.sm }, links: { flexDirection: 'row', alignItems: 'center', gap: S.header, marginTop: S.sm }, share: { paddingHorizontal: 0 }, source: { minHeight: Z.touch, justifyContent: 'center' },
-  note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm },
+  meaning: { marginTop: S.sm }, mananam: { marginTop: S.row }, links: { flexDirection: 'row', alignItems: 'center', gap: S.header, marginTop: S.sm }, share: { paddingHorizontal: 0 }, source: { minHeight: Z.touch, justifyContent: 'center' },
+  noteText: { textAlign: 'center' },
 });

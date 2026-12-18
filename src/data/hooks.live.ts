@@ -10,6 +10,7 @@ import { useLiveSession } from '../providers/LiveSessionProvider';
 import { useClock } from './clock';
 import { phoneWithCountryCode } from './phone';
 import { libraryLinks } from './libraryLinks';
+import { isActualEvent } from './sampleEvents';
 import type { Profile, Vakyam, VakyamTheme, VolunteerSignup } from './types';
 export { useLocalSeriesNotification as useSeriesNotification } from './seriesNotification';
 
@@ -117,7 +118,10 @@ export function useSaveReadingPosition() {
   const { canUsePersonalFeatures: allowed } = useSession();
   return useCallback(async (episodeId: string, progress: number) => { if (allowed) await save({ episodeId, progress }); }, [save, allowed]);
 }
-export function useEvents(limit?: number) { return useQuery(api.sangha.events, { limit }); }
+export function useEvents(limit?: number) {
+  const rows = useQuery(api.sangha.events, { limit });
+  return useMemo(() => rows?.filter(isActualEvent), [rows]);
+}
 export function useRegisterForEvent() {
   const register = useMutation(api.sangha.register);
   const unregister = useMutation(api.sangha.unregister);

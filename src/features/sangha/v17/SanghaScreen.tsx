@@ -5,16 +5,18 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
 import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
 import {
-  photos, useClassGoing, useComingUp, useNextGathering, useProgrammes, useVibhagas, type ComingUpItem, type Vibhaga,
+  photos, useComingUp, useNextGathering, useProgrammes, useVibhagas, type Vibhaga,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate, plainTime } from '../format';
 import { audience } from './format';
-import { CalRow, ClassGoingSheet } from './parts';
-import { useAccountGate } from './useAccountGate';
+import { CalRow } from './parts';
 
-/** Sangha (green): the next gathering, coming up, programmes, seva and giving. */
+/**
+ * Sangha (green): the community application, actual upcoming gatherings (hidden when there are none, S42.04),
+ * programmes, seva and giving. Gatherings are informational: no registration or RSVP (S-REG).
+ */
 export function SanghaScreen() {
   const router = useRouter();
   const { colors, place } = useTheme();
@@ -22,19 +24,15 @@ export function SanghaScreen() {
   const comingUp = useComingUp();
   const programmes = useProgrammes();
   const vibhagas = useVibhagas();
-  const gate = useAccountGate();
-  const going = useClassGoing();
-  const [sheet, setSheet] = useState<ComingUpItem | null>(null);
   const [seva, setSeva] = useState<Vibhaga | null>(null);
   const accent = place('sangha').accent;
   const nextDate = next ? istDate(next.startsAt) : null;
-  // The sheet keeps showing the item that opened it, even after "I'm coming" flips its row.
-  const open = (item: ComingUpItem) => setSheet(item);
-  const coming = async (item: ComingUpItem) => { if (!gate()) return; await going.set(item.id, true); open({ ...item, going: true }); };
-  const cancel = async (item: ComingUpItem) => { setSheet(null); await going.set(item.id, false); };
+  const hasEvents = !!next || comingUp.length > 0;
 
   return <Screen place="sangha">
     <TabHeader title="Sangha" />
+    <T variant="body" color={colors.meta} style={styles.intro}>Grow in understanding through learning, practice and participation in the larger community. Recognise the value of others and contribute to a caring and compassionate environment.</T>
+    <Button label="Apply to Join the Community" style={styles.apply} onPress={() => router.push('/join')} />
     {next === undefined ? <Card style={styles.card}>
       <View style={styles.next}>
         <Skeleton width={Z.dateWidth} height={Z.badge} />
@@ -55,19 +53,19 @@ export function SanghaScreen() {
             <T variant="meta">{`${plainTime(next.timeLabel)} at ${next.place}. ${audience(next.eligibility)}`}</T>
           </View>
         </View>
-        <Button label="See details and register" style={styles.cta} onPress={() => router.push({ pathname: '/event/[id]', params: { id: next.id } })} />
+        <Button kind="secondary" label="See details" style={styles.cta} onPress={() => router.push({ pathname: '/event/[id]', params: { id: next.id } })} />
       </Card>
     ) : null}
 
-    <SectionTitle link="Full calendar" onPress={() => router.push('/events')}>Coming up</SectionTitle>
-    <View style={styles.gutter}>
-      <CardRows>
-        {comingUp.length === 0 ? <ListRow title="Nothing scheduled yet" meta="New gatherings appear here when they are announced." right="none" /> : null}
-        {comingUp.map(item => <CalRow key={item.id} item={item}
-          onPress={() => item.kind === 'event' && item.eventId ? router.push({ pathname: '/event/[id]', params: { id: item.eventId } }) : open(item)}
-          onComing={item.kind === 'class' ? () => coming(item) : undefined} />)}
-      </CardRows>
-    </View>
+    {hasEvents && comingUp.length ? <>
+      <SectionTitle link="Full calendar" onPress={() => router.push('/events')}>Coming up</SectionTitle>
+      <View style={styles.gutter}>
+        <CardRows>
+          {comingUp.map(item => <CalRow key={item.id} item={item}
+            onPress={item.eventId ? () => router.push({ pathname: '/event/[id]', params: { id: item.eventId! } }) : undefined} />)}
+        </CardRows>
+      </View>
+    </> : null}
 
     <SectionTitle>Programmes</SectionTitle>
     <View style={styles.gutter}>
@@ -94,12 +92,14 @@ export function SanghaScreen() {
       <CardRows><ListRow icon="gift" title="Give dāna" meta="Support the seva by UPI, once or every month." onPress={() => router.push('/give')} /></CardRows>
     </View>
 
-    <ClassGoingSheet item={sheet} onClose={() => setSheet(null)} onCancel={cancel} />
     <Sheet visible={!!seva} onClose={() => setSeva(null)} title={seva?.name}>
       {seva ? <>
-        <T variant="body">{seva.tagline}</T>
+        <T variant="item">{seva.tagline}</T>
+        <T variant="body">{seva.about}</T>
+        {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
         <View style={styles.vibhaga}><T variant="meta">Vibhāga:</T><Slot label="vibhāga" /></View>
-        <Slot label="how to help, from the vibhāga team" />
+        <Slot label="actual impact, verified figures" />
+        <Button label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
         <Button kind="secondary" label="Close" onPress={() => setSeva(null)} />
       </> : null}
     </Sheet>
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
   card: { marginHorizontal: S.gutter, marginTop: S.header },
   next: { flexDirection: 'row', alignItems: 'flex-start', gap: S.input }, flex: { flex: 1, minWidth: 0 },
   nextPhoto: { height: G.cardPhoto, width: '100%', borderRadius: R.control, marginBottom: S.input }, nextPhotoSlot: { marginBottom: S.input },
-  cta: { marginTop: S.input }, skeletonGap: { marginTop: S.md },
-  gutter: { marginHorizontal: S.gutter },
+  cta: { marginTop: S.input }, apply: { marginHorizontal: S.gutter, marginTop: S.input }, skeletonGap: { marginTop: S.md },
+  gutter: { marginHorizontal: S.gutter }, intro: { marginHorizontal: S.gutter, marginTop: S.sm },
   sevaIntro: { marginHorizontal: S.gutter, marginTop: -S.xs, marginBottom: S.row },
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },
   sevaCell: { width: '47.5%', flexGrow: 1 }, sevaCard: { overflow: 'hidden', flex: 1 },

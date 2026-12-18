@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { Gutter, useWisdomBack } from './parts';
+import { Gutter, YuvaInvitation, useWisdomBack } from './parts';
 import { BottomActions, Button, Card, CircleButton, DetailHeader, ImageSlot, Option, Screen, Sheet, T } from '@/components/ui/v17';
 import { READING_SIZES, setReadingSize, toggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition } from '@/data';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -45,19 +45,21 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
     {header}
     <ImageSlot place="wisdom" icon="bookText" ratio={Z.imageWide} caption={`Illustration · ${episode.title}`} style={styles.cover} />
     <View style={styles.head}>
-      <T variant="meta">Episode {episode.number} of {episode.totalInSeason}, about {episode.readMinutes} minutes</T>
+      <T variant="meta">Episode {episode.number} of {episode.totalInSeason}, about {episode.readMinutes} {episode.readMinutes === 1 ? 'minute' : 'minutes'}</T>
       <T variant="title" style={styles.title}>{episode.title}</T>
       <View style={styles.paragraphs}>{episode.paragraphs.map((p, i) => <T key={i} variant="reading" style={{ fontSize, lineHeight: fontSize * W.readingLine }}>{p}</T>)}</View>
-      <T variant="caption" style={styles.source}>From the BORI critical edition, {episode.boriRange}</T>
+      <T variant="caption" style={styles.source}>Based on the BORI Critical Edition, from Bibek Debroy’s translation · {episode.boriRange}</T>
+      {episode.reviewStatus ? <T variant="caption" style={styles.source}>For review · {episode.reviewStatus}</T> : null}
     </View>
     <Gutter top={S.gutter}><Card>
       <T variant="eyebrow">To reflect on</T>
       <T variant="quote" style={styles.reflect}>{episode.reflection}</T>
     </Card></Gutter>
+    <YuvaInvitation />
     <View style={{ flexGrow: 1 }} />
     <BottomActions>
       {next ? <Button label={`Next: ${next.title}`} onPress={() => router.replace(`/episode/${next.id}`)} />
-        : <Button label="Back to The Mahabharata" onPress={() => router.replace('/series/mahabharata')} />}
+        : <Button label="Back to Mahābhārata" onPress={() => router.replace('/series/mahabharata')} />}
     </BottomActions>
     <Sheet visible={sizeSheet} onClose={() => setSizeSheet(false)} title="Text size" scrollable={false}>
       {READING_SIZES.map(option => <Option key={option.value} label={option.label} selected={option.value === size} onPress={() => { setReadingSize(option.value); setSizeSheet(false); }} accessibilityLabel={`${option.label} text`} />)}

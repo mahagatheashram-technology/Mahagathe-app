@@ -1,40 +1,34 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
 import { Button, CardRows, HeroHeader, Screen, Skeleton, Slot, DetailHeader } from '@/components/ui/v17';
-import { photos, useEvents, useRegistration } from '@/data';
+import { photos, useEvents, type EventItem } from '@/data';
 import { v17Space as S } from '@/theme/tokens';
-import { longDate, shortDate, withoutYear } from './format';
+import { longDate, shortDate } from './format';
 import { Fact, Foot, MapTile, TitleBlock } from './parts';
 
-/** One gathering: photo, facts (placeholders until the team supplies them), map and a Register button. */
+/**
+ * One gathering, for information only (S43, S-REG): title, date, time, venue, description and photo.
+ * No registration or RSVP. "Share event" is new copy for review (S43.03).
+ */
 export function EventScreen({ id }: { id: string }) {
   const router = useRouter();
   const events = useEvents();
   const event = events?.find(e => e.id === id) ?? null;
-  const registration = useRegistration(id);
   const back = () => router.canGoBack() ? router.back() : router.replace('/(tabs)/sangha');
   if (events === undefined) return <Screen place="sangha"><DetailHeader backLabel="Sangha" onBack={back} /><View style={styles.pad}><Skeleton /><Skeleton width="65%" /></View></Screen>;
   if (!event) return <Screen place="sangha" footer={<Foot><Button label="Back to Sangha" kind="secondary" onPress={back} /></Foot>}>
     <DetailHeader backLabel="Sangha" onBack={back} />
-    <TitleBlock title="This gathering has ended" sub="New dates will appear in the calendar when they are announced." />
+    <TitleBlock title="This gathering isn’t scheduled" sub="Upcoming gatherings appear on the Sangha tab when they are announced." />
   </Screen>;
-  const short = withoutYear(event.title);
-  const going = registration.status === 'going';
-  return <Screen place="sangha" edgeToEdgeTop footer={<Foot note={going ? undefined : 'Takes about a minute.'}>
-    {going
-      ? <Button label="You’re going · see your place" icon="check" onPress={() => router.push({ pathname: '/event/[id]/registered', params: { id } })} />
-      : <Button label={`Register for ${short}`} onPress={() => router.push({ pathname: '/event/[id]/register', params: { id } })} />}
-  </Foot>}>
+  const share = async () => { try { await Share.share({ message: `${event.title}\n${longDate(event.startsAt)}, ${event.timeLabel}\n${event.place}` }); } catch { /* Share dismissed or unavailable. */ } };
+  return <Screen place="sangha" edgeToEdgeTop footer={<Foot><Button kind="secondary" icon="share" label="Share event" onPress={share} /></Foot>}>
     <HeroHeader source={event.imageKey ? photos[event.imageKey] : undefined} slot={{ caption: `Photo · ${event.title}`, icon: 'landscape' }} backLabel="Sangha" onBack={back} accessibilityLabel={event.title} />
-    <TitleBlock title={event.title} eyebrow={longDate(event.startsAt)} sub={<Slot label={`one or two lines on what ${short} is, from the team`} style={styles.slot} />} />
+    <TitleBlock title={event.title} eyebrow={longDate(event.startsAt)} sub={(event as EventItem).description ?? <Slot label="a short description, from the team" style={styles.slot} />} />
     <View style={styles.facts}>
       <CardRows>
-        <Fact icon="clock" title="When" parts={[`${shortDate(event.startsAt)}, `, { slot: 'start' }, ' to ', { slot: 'end' }]} />
-        <Fact icon="pin" title="Where" parts={[`${event.place}, `, { slot: 'city' }]} />
-        <Fact icon="rupee" title="Cost" parts={[{ slot: 'free or fee' }, ' · ', { slot: 'places left' }]} />
-        <Fact icon="child" title="Children" parts={[{ slot: 'children welcome? ages' }]} />
-        <Fact icon="info" title="What to expect" parts={[{ slot: 'programme for the day, from the team' }]} />
+        <Fact icon="clock" title="When" parts={[`${shortDate(event.startsAt)}, ${event.timeLabel}`]} />
+        <Fact icon="pin" title="Where" parts={[event.place]} />
       </CardRows>
     </View>
     <MapTile />

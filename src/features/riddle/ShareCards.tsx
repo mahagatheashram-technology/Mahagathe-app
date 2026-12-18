@@ -37,8 +37,8 @@ export function ShareQuestionCard({ riddle }: { riddle: Riddle }) { return <Ligh
 function QuestionBody({ riddle }: { riddle: Riddle }) {
   const { colors } = useTheme();
   return <Frame>
-    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>A riddle from the Mahabharata</T>
-    <T variant="meta" style={{ marginTop: S.sm }}>A Yakṣa asked Prince Yudhiṣṭhira:</T>
+    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>A riddle from the Mahābhārata</T>
+    {riddle.yaksha !== false ? <T variant="meta" style={{ marginTop: S.sm }}>A Yakṣa asked Prince Yudhiṣṭhira:</T> : null}
     <T variant="display" style={{ marginTop: S.sm }}>{riddle.question}</T>
     <ChoiceGrid choices={riddle.choices.map(c => ({ value: c, label: c }))} columns={2} style={{ marginTop: S.input }} optionStyle={{ minHeight: sh.option }} />
     <T variant="section" color={colors.title} style={{ marginTop: S.input, fontSize: sh.ask, lineHeight: sh.ask * 1.25 }}>Can you answer this?</T>
@@ -49,9 +49,9 @@ export function ShareAnswerCard({ riddle }: { riddle: Riddle }) { return <LightS
 function AnswerBody({ riddle }: { riddle: Riddle }) {
   const { colors } = useTheme();
   return <Frame>
-    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>The Yakṣa asked</T>
+    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>{riddle.yaksha !== false ? 'The Yakṣa asked' : 'The question'}</T>
     <T variant="display" style={{ marginTop: S.sm }}>{riddle.question}</T>
-    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>Yudhiṣṭhira answered</T>
+    <T variant="eyebrow" style={{ marginTop: sh.eyebrowTop }}>{riddle.yaksha !== false ? 'Yudhiṣṭhira answered' : 'The answer'}</T>
     <T variant="display" color={colors.terracotta} style={{ marginTop: S.xs, fontFamily: fonts.serifSemibold, fontSize: sh.answer, lineHeight: sh.answer }}>{riddle.answer}.</T>
     <T variant="caption" style={{ marginTop: S.lg }}>{riddle.source}</T>
   </Frame>;

@@ -36,7 +36,7 @@ export default function RiddleScreen() {
   </BottomActions> : null}>
     <FocusHeader left="none" right={<Button label="Skip" kind="tertiary" size="small" onPress={next} />} />
     <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <T variant="eyebrow">Today’s riddle from the Mahabharata</T>
+      <T variant="eyebrow">Today’s riddle from the Mahābhārata</T>
       {riddle === undefined ? <View style={styles.top} accessibilityLabel="Loading today’s riddle">
           <T variant="meta">Loading today’s riddle…</T>
           <Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
@@ -44,7 +44,7 @@ export default function RiddleScreen() {
         : riddle === null ? null
         : !revealed ? <>
           <T variant="quote" style={styles.top}>Before you go further, can you answer this?</T>
-          <T variant="meta" style={{ marginTop: S.xs, fontSize: Z.smallText }}>A Yakṣa tested Prince Yudhiṣṭhira with riddles. Here is one.</T>
+          {riddle.yaksha !== false ? <T variant="meta" style={{ marginTop: S.xs, fontSize: Z.smallText }}>A Yakṣa tested Prince Yudhiṣṭhira with riddles. Here is one.</T> : null}
           <T variant="display" style={{ marginTop: S.input }}>{riddle.question}</T>
         </> : <>
           <T variant="item" color={colors.meta} style={{ marginTop: S.md }}>{riddle.question}</T>

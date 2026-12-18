@@ -7,7 +7,7 @@ import { formatReminder } from '@/features/sadhana/format';
 import { BottomActions, Button, Card, FocusHeader, LampRing, Screen, T } from '@/components/ui/v17';
 import { Icon } from '@/components/ui/Icon';
 import { v17Hall, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { countWord } from './copy';
+import { countWord, MANDALA_COMPLETE, REMINDER_TITLE } from './copy';
 
 /** After a practice: the first lamp offers a daily reminder; lamp 2 onward is the quiet returning variant. */
 export default function AfterPracticeScreen() {
@@ -33,8 +33,8 @@ export default function AfterPracticeScreen() {
       <T variant="title" style={styles.title}>{first ? 'Your first lamp is lit' : `Lamp ${count.lit} is lit`}</T>
       <T variant="body" tone="meta" style={styles.text}>
         {first ? 'That is today’s practice done. Come back tomorrow for the next.'
-          : count.lit >= count.total ? 'That is today’s practice done. All forty lamps are lit.'
-          : `That is today’s practice done. ${countWord(count.total - count.lit)} to go, at your own pace.`}
+          : count.lit >= count.total ? MANDALA_COMPLETE
+          : `That is today’s practice done. ${countWord(count.total - count.lit)} to go.`}
       </T>
     </View>
     {first && offer.answer !== 'none' ? <Card style={styles.card}>
@@ -44,7 +44,7 @@ export default function AfterPracticeScreen() {
       <View style={styles.ask}>
         <Icon name="bell" size={Z.icon} color={v17Hall.title} />
         <View style={{ flex: 1 }}>
-          <T variant="item">Shall we remind you tomorrow at this time?</T>
+          <T variant="item">{REMINDER_TITLE}</T>
           <T variant="meta">{`One gentle reminder a day, at ${time}. Change or stop it in Profile.`}</T>
         </View>
       </View>

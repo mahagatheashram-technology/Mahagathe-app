@@ -7,12 +7,12 @@
  */
 import { useMemo, useSyncExternalStore } from 'react';
 
-import { istDay } from '../clock';
+import { istDay, useClock } from '../clock';
 import * as fx from '../fixtures';
 import { getState, setState, useMockState } from '../mockStore';
 import { persistMockV14 } from '../mockV14Persistence';
 import { foldForSearch, semanticScore } from '../search';
-import { THEME_LABELS, type Guna, type GunaResult, type Vakyam } from '../types';
+import { HELP_TOPIC_LABELS, THEME_LABELS, type Guna, type GunaResult, type HelpTopic, type Vakyam } from '../types';
 import { gunaResultFromAnswers } from '../v14';
 
 // ───────────────────────────── Dates ─────────────────────────────
@@ -63,7 +63,7 @@ export function useSaved(filter: SavedFilter = 'all') {
         if (v) entries.push({ ...item, title: `“${v.text}”`, meta: `Vākyam · ${THEME_LABELS[v.theme]} · saved ${dayLabel(item.savedAt)}`, href: `/vakyam/${v.id}` });
       } else {
         const e = fx.episodes.find(x => x.id === item.id);
-        if (e) entries.push({ ...item, title: e.title, meta: `The Mahabharata, episode ${e.number} · saved ${dayLabel(item.savedAt)}`, href: `/episode/${e.id}` });
+        if (e) entries.push({ ...item, title: e.title, meta: `Mahābhārata, ${e.seasonTitle}, episode ${e.number} · saved ${dayLabel(item.savedAt)}`, href: `/episode/${e.id}` });
       }
     }
     const counts = { all: entries.length, vakyam: entries.filter(e => e.kind === 'vakyam').length, episode: entries.filter(e => e.kind === 'episode').length };
@@ -86,27 +86,32 @@ export function useReadingSize(): ReadingSize {
 
 // ───────────────────────────── Vākyams on the Wisdom tab ─────────────────────────────
 
-/** The newest published words after today's, with "Work, yesterday" style meta. */
+/** The newest published words after today's, with "Work, yesterday" style meta. Words dated after today are not out yet. */
 export function useRecentVakyams(excludeId: string | undefined, count = 2): { vakyam: Vakyam; meta: string }[] {
+  const today = istDay(useClock());
   return useMemo(() => fx.vakyams
-    .filter(v => v.id !== excludeId && !v.text.startsWith('['))
+    .filter(v => v.id !== excludeId && !v.text.startsWith('[') && v.date <= today)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, count)
-    .map(vakyam => ({ vakyam, meta: `${THEME_LABELS[vakyam.theme]}, ${dayLabel(vakyam.date)}` })), [excludeId, count]);
+    .map(vakyam => ({ vakyam, meta: `${THEME_LABELS[vakyam.theme]}, ${dayLabel(vakyam.date)}` })), [excludeId, count, today]);
 }
 export const totalVakyams = () => fx.themeSummaries.reduce((sum, t) => sum + t.count, 0);
 
 // ───────────────────────────── Search ─────────────────────────────
 
-export const SEARCH_TOPICS = ['Exams', 'Anger', 'Focus', 'Family', 'Sleep', 'Work', 'Fear', 'Friendship'] as const;
+/** Search topics are the four Vākyam themes (copy S38.02, approved). */
+export const SEARCH_TOPICS = ['Self', 'Work', 'Relationships', 'Dharma'] as const;
+/** "Looking for help with…" tiles (copy S17.06, approved). Each opens a search for its words. */
+export const HELP_TOPICS: { id: HelpTopic; label: string }[] = (Object.keys(HELP_TOPIC_LABELS) as HelpTopic[]).map(id => ({ id, label: HELP_TOPIC_LABELS[id] }));
 export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
-const RELATED: Record<string, string[]> = { Exams: ['Focus', 'Fear'], Anger: ['Fear', 'Family'], Focus: ['Exams', 'Sleep'], Family: ['Anger', 'Friendship'], Sleep: ['Focus', 'Fear'], Work: ['Focus', 'Exams'], Fear: ['Exams', 'Sleep'], Friendship: ['Family', 'Anger'] };
+
 /** The topic a query names, if any (spelling-tolerant). */
 export function topicOf(query: string): string | undefined {
   const q = foldForSearch(query);
   return SEARCH_TOPICS.find(t => foldForSearch(t) === q);
 }
-export const relatedTopics = (topic: string): string[] => RELATED[topic] ?? [];
+/** The other themes, shown beside a chosen one. */
+export const relatedTopics = (topic: string): string[] => SEARCH_TOPICS.includes(topic as (typeof SEARCH_TOPICS)[number]) ? SEARCH_TOPICS.filter(t => t !== topic) : [];
 
 export type SearchHit =
   | { kind: 'vakyam'; id: string; title: string; body: string; meta: string; href: string }
@@ -116,26 +121,24 @@ export type SearchOutcome =
   | { state: 'results'; hits: SearchHit[]; topic?: string }
   | { state: 'none'; nearest: SearchHit | null };
 
-/** Mock retrieval tags for the example topics. Never generated prose; real search replaces this. */
-const tags: Record<string, string[]> = {
-  'vk-001': ['exam', 'exams', 'focus', 'calm', 'steady'], 'vk-002': ['exam', 'exams', 'work'], 'vk-003': ['family', 'home'], 'adi-e9': ['exam', 'exams', 'focus'],
-};
-const nearestTags: Record<string, string[]> = { 'vk-003': ['abroad', 'moving', 'away'] };
+/** Mock retrieval uses the delivered theme and help topic of each Vākyam. Never generated prose; real search replaces this. */
+const tagsOf = (v: Vakyam) => v.helpTopic ? HELP_TOPIC_LABELS[v.helpTopic] : '';
 const MATCH = 4;
 
 const vakyamHit = (v: Vakyam): SearchHit => ({ kind: 'vakyam', id: v.id, title: `“${v.text}”`, body: v.meaning, meta: `Vākyam · ${THEME_LABELS[v.theme]}`, href: `/vakyam/${v.id}` });
 const episodeHit = (e: (typeof fx.episodes)[number]): SearchHit => ({
   kind: 'episode', id: e.id, title: e.title, mark: fx.seasons.find(s => s.id === e.seasonId)?.devanagari ?? '',
   body: e.paragraphs[0] && !e.paragraphs[0].startsWith('[') ? e.paragraphs[0] : undefined,
-  meta: `The Mahabharata, ${e.seasonTitle}, episode ${e.number}`, href: `/episode/${e.id}`,
+  meta: `Mahābhārata, ${e.seasonTitle}, episode ${e.number}`, href: `/episode/${e.id}`,
 });
 export function searchWisdom(query: string): SearchOutcome {
   const q = query.trim();
   if (!q) return { state: 'start' };
-  const published = fx.vakyams.filter(v => !v.text.startsWith('['));
+  const today = istDay(Date.now());
+  const published = fx.vakyams.filter(v => !v.text.startsWith('[') && v.date <= today);
   const scored = [
-    ...published.map(v => ({ id: v.id, hit: vakyamHit(v), text: `${v.text} ${v.meaning} ${THEME_LABELS[v.theme]} ${(tags[v.id] ?? []).join(' ')}`, nearest: `${v.text} ${v.meaning} ${(nearestTags[v.id] ?? []).join(' ')}` })),
-    ...fx.episodes.map(e => ({ id: e.id, hit: episodeHit(e), text: `${e.title} ${e.seasonTitle} ${e.paragraphs.join(' ')} ${(tags[e.id] ?? []).join(' ')}`, nearest: `${e.title}` })),
+    ...published.map(v => ({ id: v.id, hit: vakyamHit(v), text: `${v.text} ${v.meaning} ${THEME_LABELS[v.theme]} ${tagsOf(v)}`, nearest: `${v.text} ${v.meaning}` })),
+    ...fx.episodes.map(e => ({ id: e.id, hit: episodeHit(e), text: `${e.title} ${e.seasonTitle} ${e.paragraphs.join(' ')} ${e.reflection}`, nearest: `${e.title}` })),
   ].map(entry => ({ ...entry, score: semanticScore(entry.text, q), near: semanticScore(entry.nearest, q) }));
   const hits = scored.filter(s => s.score >= MATCH).sort((a, b) => b.score - a.score || (a.hit.kind === b.hit.kind ? 0 : a.hit.kind === 'vakyam' ? -1 : 1)).map(s => s.hit);
   if (hits.length) return { state: 'results', hits, topic: topicOf(q) };

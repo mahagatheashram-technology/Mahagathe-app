@@ -7,7 +7,7 @@ import { Button, Card, CardRows, DetailHeader, Input, ListRow, OptionGrid, Scree
 import { useDonationOptions, useGift } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { dayMonth, formatRupees, fullDate } from './format';
+import { EIGHTY_G_CONFIRMED, dayMonth, formatRupees, fullDate } from './format';
 import { Foot, TitleBlock } from './parts';
 
 /** Manage the monthly gift (opened from Profile; Back says "You"). Change amount or cause, skip a month, or stop. */
@@ -25,25 +25,27 @@ export function GiftScreen() {
 
   if (!gift) return <Screen place="none" footer={<Foot><Button label="Give dāna" onPress={() => router.push('/give')} /></Foot>}>
     <DetailHeader backLabel="You" onBack={back} />
-    <TitleBlock wide title="Your monthly gift" />
-    <Card style={styles.card}><T variant="section">No monthly gift yet</T><T variant="body" color={colors.meta}>Choose “Repeat every month” when you give, and it will appear here.</T></Card>
+    <TitleBlock wide title="Your monthly donation" />
+    <Card style={styles.card}><T variant="section">No monthly donation yet</T><T variant="body" color={colors.meta}>Choose “Repeat every month” when you give, and it will appear here.</T></Card>
   </Screen>;
 
   const next = dayMonth(gift.nextDate);
   const cause = options?.purposes.find(c => c.id === gift.causeId);
   const causeLine = cause ? `${cause.name}, ${cause.tagline.charAt(0).toLowerCase()}${cause.tagline.slice(1)}` : gift.causeName;
-  const picked = choice === 'other' ? Number(other) || 0 : Number(choice) || 0;
+  const noPresets = (options?.presets ?? []).length === 0;
+  const picked = choice === 'other' || noPresets ? Number(other) || 0 : Number(choice) || 0;
   const amounts = [...(options?.presets ?? []).slice(0, 3).map(n => ({ value: String(n), label: formatRupees(n) })), { value: 'other', label: 'Other' }];
   return <Screen place="none" footer={<Foot note="Stops future gifts and cancels the AutoPay. Past receipts stay here.">
-    <Button kind="tertiary" tone="red" label="Stop the monthly gift" onPress={() => setSheet('stop')} />
+    <Button kind="tertiary" tone="red" label="Stop the monthly donation" onPress={() => setSheet('stop')} />
   </Foot>}>
     <DetailHeader backLabel="You" onBack={back} />
-    <TitleBlock wide title="Your monthly gift" />
+    <TitleBlock wide title="Your monthly donation" />
     <Card style={styles.card}>
       <T variant="display" accessibilityLabel={`${formatRupees(gift.amount)} a month`}>{formatRupees(gift.amount)} <T variant="body" color={colors.meta}>a month</T></T>
       <T variant="body" style={styles.cause}>{`To ${causeLine}`}</T>
-      <T variant="meta">{`Next on ${next}${gift.skipped ? ' (skipped)' : ''} · UPI AutoPay${gift.has80G ? ' · 80G receipt' : ''}`}</T>
+      <T variant="meta">{`Next on ${next}${gift.skipped ? ' (skipped)' : ''} · UPI AutoPay${EIGHTY_G_CONFIRMED && gift.has80G ? ' · 80G receipt' : ''}`}</T>
     </Card>
+    <SectionTitle>Manage monthly donation</SectionTitle>
     <View style={styles.rows}>
       <CardRows>
         <ListRow icon="rupee" title="Change the amount" onPress={() => { setChoice(undefined); setOther(''); setSheet('amount'); }} />
@@ -51,20 +53,21 @@ export function GiftScreen() {
         <ListRow icon="clock" title={gift.skipped ? 'Skipping next month' : 'Skip next month'}
           meta={gift.skipped ? `Gives nothing on ${next}. Tap to give as usual.` : `Gives nothing on ${next}, then carries on`}
           right={gift.skipped ? <Tick /> : 'chevron'} onPress={() => setSkipNext(!gift.skipped)} />
+        <ListRow icon="receipt" title="View receipts" onPress={() => router.push('/receipts')} />
       </CardRows>
     </View>
     {history.length ? <>
-      <SectionTitle>This gift so far</SectionTitle>
+      <SectionTitle>This donation so far</SectionTitle>
       <View style={styles.gutter}><CardRows>{history.map(r => <ListRow key={r.id} title={fullDate(r.date)} accessibilityLabel={`${fullDate(r.date)}, ${formatRupees(r.amount)}. Open receipts`}
         right={<View style={styles.amount}><T variant="item">{formatRupees(r.amount)}</T><Icon name="chevronRight" size={Z.smallIcon} color={colors.faint} strokeWidth={2} /></View>}
         onPress={() => router.push('/receipts')} />)}</CardRows></View>
     </> : null}
     <View style={styles.end} />
 
-    <Sheet visible={sheet === 'amount'} onClose={() => setSheet(null)} title="Change the amount">
-      <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />
-      {choice === 'other' ? <Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /> : null}
-      <Button label={picked >= 1 ? `Save ${formatRupees(picked)} a month` : 'Choose an amount'} disabled={picked < 1 || busy} onPress={() => run(() => change({ amount: picked }))} />
+    <Sheet visible={sheet === 'amount'} onClose={() => setSheet(null)} title="Enter your contribution amount">
+      {noPresets ? null : <OptionGrid centered accessibilityLabel="Amount" options={amounts} value={choice} onChange={setChoice} />}
+      {choice === 'other' || noPresets ? <Input value={other} onChangeText={t => setOther(t.replace(/\D/g, '').slice(0, 7))} keyboardType="number-pad" placeholder="₹" accessibilityLabel="Amount in rupees" /> : null}
+      <Button label={picked >= 1 ? `Save ${formatRupees(picked)} a month` : 'Enter your contribution amount'} disabled={picked < 1 || busy} onPress={() => run(() => change({ amount: picked }))} />
     </Sheet>
     <Sheet visible={sheet === 'cause'} onClose={() => setSheet(null)} title="Where should it go?">
       {(options?.purposes ?? []).map(c => { const on = c.id === gift.causeId; return <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${c.name}, ${c.tagline}`}
@@ -73,10 +76,10 @@ export function GiftScreen() {
         {on ? <Icon name="check" size={Z.smallIcon} color={colors.selText} strokeWidth={2.6} /> : null}
       </Pressable>; })}
     </Sheet>
-    <Sheet visible={sheet === 'stop'} onClose={() => setSheet(null)} title="Stop your monthly gift?">
+    <Sheet visible={sheet === 'stop'} onClose={() => setSheet(null)} title="Stop your monthly donation?">
       <T variant="body" color={colors.meta}>{`Future gifts of ${formatRupees(gift.amount)} to ${gift.causeName} stop, and the AutoPay is cancelled. Past receipts stay in Receipts.`}</T>
       <View style={styles.sheetActions}>
-        <Button label={busy ? 'Stopping…' : 'Stop the monthly gift'} disabled={busy} onPress={() => run(async () => { await stop(); })} />
+        <Button label={busy ? 'Stopping…' : 'Stop the monthly donation'} disabled={busy} onPress={() => run(async () => { await stop(); })} />
         <Button kind="tertiary" label="Keep my gift" onPress={() => setSheet(null)} />
       </View>
     </Sheet>

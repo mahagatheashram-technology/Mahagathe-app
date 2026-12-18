@@ -127,16 +127,23 @@ export async function mergeGuest(choice: MergeChoice): Promise<void> { void choi
 
 const REVIEW_TAG = /\s*\[[^\]]+\]\s*$/;
 const stripTag = (text: string) => text.replace(REVIEW_TAG, '').trimEnd();
-/** Four choices in a fixed, per-question order (the answer is never always first). */
-export function riddleChoices(question: Pick<YakshaQuestion, 'id' | 'answer' | 'distractors'>): string[] {
+/** Four choices: the delivered A–D order when there is one, else a fixed per-question order (the answer is never always first). */
+export function riddleChoices(question: Pick<YakshaQuestion, 'id' | 'answer' | 'distractors' | 'options'>): string[] {
+  if (question.options?.length) return [...question.options];
   const list = [...question.distractors];
   list.splice(([...question.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + 1) % (list.length + 1), 0, question.answer);
   return list;
 }
 export type Riddle = {
   id: string; dayKey: string; question: string; answer: string; choices: string[];
-  /** "Mahabharata, Āraṇyaka Parva 3.297" */
+  /** "Mahābhārata, Yakṣa Praśna, Āraṇyaka Parva 3.297.41" */
   source: string; meaning: string;
+  /** Delivered Sanskrit excerpt and "Think about it" line, when the question has them. */
+  sanskrit?: string; reflection?: string;
+  /** Alpha: the delivery's review status (e.g. "Editorially approved; source check pending"). */
+  reviewStatus?: string;
+  /** False for the Bhagavad Gītā riddles; true or absent for the Yakṣa’s questions to Yudhiṣṭhira. */
+  yaksha?: boolean;
   choice: string | null; revealed: boolean; correct: boolean | null;
 };
 /** Today's riddle with the guest's or account's answer. Playable without an account. */
@@ -144,7 +151,9 @@ export function useRiddle(): { riddle: Riddle | null | undefined; answer: (choic
   const today = useTodayYaksha(); const answer = useAnswerYaksha();
   const riddle = useMemo<Riddle | null | undefined>(() => today === undefined || today === null ? today : {
     id: today.question.id, dayKey: today.question.dayKey, question: today.question.question, answer: today.question.answer,
-    choices: riddleChoices(today.question), source: `Mahabharata, ${stripTag(today.question.reference)}`, meaning: stripTag(today.question.meaning),
+    choices: riddleChoices(today.question), source: `Mahābhārata, ${stripTag(today.question.reference)}`, meaning: stripTag(today.question.meaning),
+    sanskrit: today.question.sanskrit, reflection: today.question.reflection, reviewStatus: today.question.reviewStatus,
+    yaksha: !today.question.reference.startsWith('Bhagavad Gītā'),
     choice: today.state.choice, revealed: today.state.revealed, correct: today.state.correct,
   }, [today]);
   return { riddle, answer };
@@ -175,8 +184,7 @@ export function useTodayLabel(): string {
     return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]}`;
   }, [now]);
 }
-/** Good morning / afternoon / evening, from the app clock. */
+/** The Home greeting: "Samatha Bandhu" (copy S11.01, approved; editorial guidelines §1). */
 export function useGreeting(): string {
-  const hour = new Date(useClock()).getHours();
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return 'Samatha Bandhu';
 }
