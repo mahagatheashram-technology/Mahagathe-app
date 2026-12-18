@@ -1,7 +1,6 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ReminderSync } from '@/features/reminders/ReminderSync';
@@ -40,15 +39,13 @@ export default function RootLayout() {
   if (!fontsReady) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <AppProviders>
-          <AccountRouteGate>
-            <RootStack />
-            <ReminderSync />
-          </AccountRouteGate>
-        </AppProviders>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <AppProviders>
+        <AccountRouteGate>
+          <RootStack />
+          <ReminderSync />
+        </AccountRouteGate>
+      </AppProviders>
+    </SafeAreaProvider>
   );
 }
