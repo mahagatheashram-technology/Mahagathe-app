@@ -165,7 +165,7 @@ export function riddleShareText(riddle: Pick<Riddle, 'question' | 'answer' | 'so
 
 // ───────────────────────────── Home ─────────────────────────────
 
-export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string };
+export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string; /** ACC-03: Explorers see the practice but sign in to begin it. */ guest?: boolean };
 /** Lamps count only for people who can store personal data; a guest starts on the first-day Home. */
 export function useHomeLamps(): HomeLamps {
   const { canUsePersonalFeatures } = useSession();
@@ -173,7 +173,7 @@ export function useHomeLamps(): HomeLamps {
   return useMemo(() => {
     const lit = canUsePersonalFeatures ? mandala?.sittingsDone ?? 0 : 0;
     const todayDone = canUsePersonalFeatures && !!mandala?.todayComplete;
-    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '' };
+    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures };
   }, [canUsePersonalFeatures, mandala, practice]);
 }
 /** "Wednesday, 18 November" from the app clock. */
@@ -188,3 +188,10 @@ export function useTodayLabel(): string {
 export function useGreeting(): string {
   return 'Samatha Bandhu';
 }
+/** HOM-01 / HOM-02: "Samatha" on the first line, "[Name] Bandhu" on the second. Never "Bandhu Bandhu". */
+export function greetingLines(name: string | undefined): { first: string; second: string } {
+  const clean = name?.trim().replace(/\s+bandhu$/i, '') ?? '';
+  return { first: 'Samatha', second: clean ? `${clean} Bandhu` : 'Bandhu' };
+}
+/** HOM-03 / D08 (the analyst's proposed definition, adopted for Release 1 pending the team's own). */
+export const SAMATHA_MEANING = 'Samatha is a state of inner balance and equanimity, remaining steady in awareness through the changing circumstances of life.';

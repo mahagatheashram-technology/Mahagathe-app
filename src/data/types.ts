@@ -151,6 +151,10 @@ export type Episode = EpisodeSummary & {
   reflection: string;
   questions: { id: Id; prompt: string; options: string[]; answerIndex: number; explanation: string }[];
   nextEpisodeId: Id | null;
+  /** MHB-03: the episode before this one (across parvas), null on the first. Optional for older rows. */
+  previousEpisodeId?: Id | null;
+  /** MHB-10: true when an Explorer opens an episode past the first three; the text is withheld. */
+  locked?: boolean;
   /** Delivered repository fields (04 Mahābhārata). Optional so older rows still type-check. */
   reviewStatus?: string;
 };

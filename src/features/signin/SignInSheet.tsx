@@ -10,13 +10,16 @@ import { formatPhone } from './useSignInNav';
 
 const copy = {
   register: { title: 'Sign in to register', body: 'So the ashram can hold your place and message you if plans change. Your lamps and saved words come with you.' },
+  // Release 1 feedback: episodes past the third (MHB-10) and Samatha practice (ACC-03) need an account.
+  read: { title: 'Sign in to continue reading', body: 'Sign in to continue learning from the lives, actions and choices presented in the Mahābhārata. Your reading place comes with you.' },
+  practice: { title: 'Sign in to begin', body: 'Sign in to begin your Samatha practice. Your lamps are kept safe in your account.' },
   other: { title: 'Sign in', body: 'Sign in to retain your practice progress and saved teachings.' },
 };
 /** The /sign-in sheet over whichever screen needed an account. */
 export default function SignInSheet() {
   const router = useRouter(); const { colors } = useTheme(); const { sendCode } = useSignInFlow();
   const { then, reason } = useLocalSearchParams<{ then?: string; reason?: string }>();
-  const text = reason === 'register' ? copy.register : copy.other;
+  const text = reason === 'register' || reason === 'read' || reason === 'practice' ? copy[reason] : copy.other;
   const [digits, setDigits] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
   const send = async () => {
     if (digits.length !== 10 || busy) return;

@@ -27,8 +27,8 @@ export default function WelcomeScreen() {
         <Emblem size={v17Area.welcomeEmblem} />
       </View>
       <View style={{ marginTop: S.sectionTop - S.xs }}><Wordmark height={v17Area.welcomeWordmark} /></View>
-      <T variant="lead" style={styles.lead}>Daily practice, the great stories and a word from a living teacher. Free.</T>
-      <MoreLink style={{ alignSelf: 'center' }} onPress={() => router.push('/about')}>Who runs Mahagathe?</MoreLink>
+      <T variant="lead" style={styles.lead}>Daily practice, the great stories and a word from a living teacher.</T>
+      <MoreLink style={{ alignSelf: 'center' }} onPress={() => router.push('/about')}>What is Mahagathe?</MoreLink>
     </View>
   </Screen>;
 }

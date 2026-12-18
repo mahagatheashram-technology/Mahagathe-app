@@ -66,8 +66,9 @@ let state: MockState = {
   groupTodayCount: fx.groupCount.todayCount,
   groupCycleSittings: fx.groupCount.cycleSittings,
   savedVakyamIds: [], savedItems: [], gunaProgress: {},
-  readingPositions: { 'adi-e1': 1, 'adi-e2': 1, 'adi-e3': 0.42 },
-  lastEpisodeId: 'adi-e3',
+  // Reading progress lives on the phone (readingDevice.ts): a new Explorer starts at episode 1.
+  readingPositions: {},
+  lastEpisodeId: null,
   donations: [],
 };
 

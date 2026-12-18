@@ -5,6 +5,8 @@ export { photos, brand } from './assets';
 export { isLiveBackend } from './backend';
 
 export { gunaResultFromAnswers } from './v14';
+export { EXPLORER_EPISODE_LIMIT, openToExplorers } from './paragraphs';
+export { READING_REMINDER_DEFAULT, readingReminderMessage, type ReadingReminderMessage } from './readingReminder';
 
 export * from './v17/profile';
 export * from './v17/practice';

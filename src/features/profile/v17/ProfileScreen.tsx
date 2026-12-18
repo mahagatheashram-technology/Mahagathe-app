@@ -7,15 +7,17 @@ import {
   T, TimePill, Toggle,
 } from '@/components/ui/v17';
 import {
-  formatReminderTime, formatRupees, useAccount, useInvolvement, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  formatReminderTime, formatRupees, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  useUpdateProfile, type OnboardingAgeBand,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { appearanceLabel, AppearanceSheet, DeleteSheet, NameSheet, TimeSheet } from './sheets';
+import { AgeSheet, appearanceLabel, AppearanceSheet, DeleteSheet, NameSheet, TimeSheet } from './sheets';
 
-type Sheet = null | 'daily' | 'word' | 'appearance' | 'name' | 'delete';
+type Sheet = null | 'daily' | 'word' | 'reading' | 'appearance' | 'name' | 'age' | 'delete';
 const DEFAULT_DAILY = '06:00';
 const DEFAULT_WORD = '07:00';
+const DEFAULT_READING = '19:00';
 
 function Group({ children, style }: { children: React.ReactNode; style?: object }) {
   return <View style={[styles.group, style]}><CardRows>{children}</CardRows></View>;
@@ -30,7 +32,7 @@ export default function ProfileScreen() {
   const plans = usePlans();
   const reminders = useReminders();
   const saved = useSavedCount();
-  const account = useAccount();
+  const account = useAccount(); const onboarding = useOnboarding(); const updateProfile = useUpdateProfile();
   const [sheet, setSheet] = useState<Sheet>(null);
   const close = () => setSheet(null);
 
@@ -39,8 +41,16 @@ export default function ProfileScreen() {
   }
   const { practice, reading, seva, dana, membership, guna } = involvement;
   const guest = !identity.signedIn;
-  const { daily, word } = reminders;
+  const { daily, word, reading: readingReminder } = reminders;
   const savedMeta = saved === undefined ? undefined : saved === 0 ? 'Nothing saved yet' : saved === 1 ? '1 word or episode' : `${saved} words and episodes`;
+  // PRO-03 / PRO-04 / PRO-05: saved on this phone and, signed in, on the account; a minor goes on to guardian consent.
+  const saveAge = async (band: OnboardingAgeBand) => {
+    if (!guest) await updateProfile({ ageBand: profileAgeBand(band) });
+    onboarding?.setAgeBand(band);
+    close();
+    if (isUnder18(band) && onboarding?.consent !== 'approved') router.push({ pathname: '/onboarding/consent', params: { then: '/profile' } });
+  };
+  const ageRow = <ListRow icon="users" title="Age group" right={<T variant="meta">{identity.ageBandLabel ?? 'Not set'}</T>} onPress={() => setSheet('age')} accessibilityLabel={`Age group, ${identity.ageBandLabel ?? 'not set'}. Change`} />;
   const signOut = async () => { await account.signOut(); router.replace('/welcome'); };
   const remove = async () => { await account.deleteAccount(); close(); router.replace('/welcome'); };
 
@@ -51,6 +61,10 @@ export default function ProfileScreen() {
     <ListRow icon="leafi" title="Mahamuni’s word" right={<View style={styles.control}>
       {word.time ? <TimePill disabled={!word.on} onPress={() => setSheet('word')}>{formatReminderTime(word.time)}</TimePill> : null}
       <Toggle accessibilityLabel="Mahamuni’s word reminder" value={word.on} onValueChange={on => reminders.setWord({ on })} /></View>} />
+    {/* NOT-01 / D05: one reading reminder a day; it opens the next episode (NOT-04). */}
+    <ListRow icon="bookText" title="Mahābhārata reading" right={<View style={styles.control}>
+      {readingReminder.time ? <TimePill disabled={!readingReminder.on} onPress={() => setSheet('reading')}>{formatReminderTime(readingReminder.time)}</TimePill> : null}
+      <Toggle accessibilityLabel="Mahābhārata reading reminder" value={readingReminder.on} onValueChange={on => reminders.setReading({ on })} /></View>} />
     {/* S-REG: no RSVP, so there are no "gatherings I’m going to" to remind about. */}
   </Group>;
 
@@ -75,7 +89,8 @@ export default function ProfileScreen() {
 
       <SectionTitle style={{ marginTop: S.gutter + S.xs }}>Your part in Mahagathe</SectionTitle>
       <Group>
-        {practiceRow}
+        {/* ACC-04: Explorers have no Mandala to show. */}
+        {guest ? null : practiceRow}
         {reading ? <ListRow mark={reading.mark} title={reading.title} meta={`Reading · episode ${reading.number} of ${reading.total}`} onPress={() => go(`/episode/${reading.episodeId}`)} /> : null}
         {seva ? <ListRow icon="people" title="Seva with" titleAfter={<Slot label={seva.vibhaga ?? 'vibhāga'} />}
           meta={<View style={styles.inline}><T variant="meta">Volunteering since</T><Slot label={seva.since ?? 'month'} /></View>}
@@ -98,11 +113,12 @@ export default function ProfileScreen() {
       {reminderRows}
 
       <Group style={styles.next}>
-        <ListRow icon="save" title="Saved" meta={savedMeta} onPress={() => go('/saved')} />
+        {/* D03: saving is for signed-in readers. */}
+        {guest ? null : <ListRow icon="save" title="Saved" meta={savedMeta} onPress={() => go('/saved')} />}
         {guest ? <ListRow icon="gift" title="Give dāna" onPress={() => go('/give')} /> : <ListRow icon="receipt" title="Donation receipts" onPress={() => go('/receipts')} />}
         <ListRow icon="info" title="About Mahagathe" onPress={() => go('/about')} />
         {guest ? <ListRow icon="moon" title="Appearance" right={<T variant="meta">{appearanceLabel(appearance)}</T>} onPress={() => setSheet('appearance')} accessibilityLabel={`Appearance, ${appearanceLabel(appearance)}`} /> : null}
-        {guest ? <ListRow icon="users" title="Your age band" right={<T variant="meta">{identity.ageBandLabel ?? 'Not set'}</T>} /> : null}
+        {guest ? ageRow : null}
       </Group>
 
       {!guest ? <>
@@ -110,7 +126,7 @@ export default function ProfileScreen() {
         <Group>
           <ListRow icon="globe" title="Language" right={<T variant="meta">English</T>} />
           <ListRow icon="moon" title="Appearance" right={<T variant="meta">{appearanceLabel(appearance)}</T>} onPress={() => setSheet('appearance')} accessibilityLabel={`Appearance, ${appearanceLabel(appearance)}`} />
-          <ListRow icon="users" title="Your age band" right={<T variant="meta">{identity.ageBandLabel ?? 'Not set'}</T>} />
+          {ageRow}
         </Group>
         <SectionTitle>Account</SectionTitle>
         <Group style={styles.last}>
@@ -125,6 +141,9 @@ export default function ProfileScreen() {
       onSave={time => reminders.setDaily({ time, on: true })} onTurnOff={() => reminders.setDaily({ on: false })} onClose={close} />
     <TimeSheet visible={sheet === 'word'} title="Mahamuni’s word" time={word.time} defaultTime={DEFAULT_WORD} on={word.on}
       onSave={time => reminders.setWord({ time, on: true })} onTurnOff={() => reminders.setWord({ on: false })} onClose={close} />
+    <TimeSheet visible={sheet === 'reading'} title="Mahābhārata reading" time={readingReminder.time} defaultTime={DEFAULT_READING} on={readingReminder.on}
+      onSave={time => reminders.setReading({ time, on: true })} onTurnOff={() => reminders.setReading({ on: false })} onClose={close} />
+    <AgeSheet visible={sheet === 'age'} value={onboarding?.ageBand} onSave={saveAge} onClose={close} />
     <AppearanceSheet visible={sheet === 'appearance'} onClose={close} />
     <NameSheet visible={sheet === 'name'} name={identity.name} onSave={identity.setName} onClose={close} />
     <DeleteSheet visible={sheet === 'delete'} gift={dana?.amount ?? null} onConfirm={remove} onClose={close} />

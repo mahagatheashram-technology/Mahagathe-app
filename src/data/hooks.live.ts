@@ -11,6 +11,8 @@ import { useClock } from './clock';
 import { phoneWithCountryCode } from './phone';
 import { libraryLinks } from './libraryLinks';
 import { isActualEvent } from './sampleEvents';
+import { clearDeviceReading, deviceReadingOrder, saveDeviceReading, useDeviceReading } from './readingDevice';
+import { readingProgressFor as mockReadingProgressFor } from './hooks.mock';
 import type { Profile, Vakyam, VakyamTheme, VolunteerSignup } from './types';
 export { useLocalSeriesNotification as useSeriesNotification } from './seriesNotification';
 
@@ -103,20 +105,43 @@ export function useStartMandala() {
 export function useSeasons() { return useQuery(api.itihasa.seasons, {}); }
 export function useSeasonEpisodes(seasonId: string) { return useQuery(api.itihasa.seasonEpisodes, { seasonId }); }
 export function useEpisode(id: string | undefined) { return useQuery(api.itihasa.episode, id ? { id } : 'skip'); }
+/** MHB-06 / MHB-11: Explorers resume from the phone; an account resumes from Convex after the phone copy is sent up once. */
 export function useContinueReading() {
   const { canUsePersonalFeatures: allowed } = useSession();
+  useSendDeviceReading(allowed);
+  const device = useDeviceReading();
   const value = useQuery(api.itihasa.continueReading, allowed ? {} : 'skip');
-  return allowed ? value : null;
+  const guest = useMemo(() => device.ready ? mockReadingProgressFor(device.lastEpisodeId, device.positions) : undefined, [device]);
+  return allowed ? value : guest;
 }
 export function useReadingPosition(episodeId: string | undefined) {
   const { canUsePersonalFeatures: allowed } = useSession();
+  const device = useDeviceReading();
   const value = useQuery(api.itihasa.readingPosition, allowed && episodeId ? { episodeId } : 'skip');
-  return allowed ? value : 0;
+  if (allowed) return value;
+  return device.ready ? (episodeId ? device.positions[episodeId] ?? 0 : 0) : undefined;
 }
 export function useSaveReadingPosition() {
   const save = useMutation(api.itihasa.saveReadingPosition);
   const { canUsePersonalFeatures: allowed } = useSession();
-  return useCallback(async (episodeId: string, progress: number) => { if (allowed) await save({ episodeId, progress }); }, [save, allowed]);
+  return useCallback(async (episodeId: string, progress: number) => {
+    if (allowed) await save({ episodeId, progress }); else await saveDeviceReading(episodeId, progress);
+  }, [save, allowed]);
+}
+let deviceReadingSent = false;
+/** After sign-in, the Explorer's progress joins the account (oldest first, so the last one read stays the resume card). */
+function useSendDeviceReading(allowed: boolean) {
+  const save = useMutation(api.itihasa.saveReadingPosition);
+  const device = useDeviceReading();
+  useEffect(() => {
+    if (!allowed || !device.ready || deviceReadingSent || !device.lastEpisodeId) return;
+    deviceReadingSent = true;
+    const ids = deviceReadingOrder().reverse();
+    void (async () => {
+      try { for (const id of ids) await save({ episodeId: id, progress: device.positions[id] ?? 0 }); await clearDeviceReading(); }
+      catch { deviceReadingSent = false; }
+    })();
+  }, [allowed, device, save]);
 }
 export function useEvents(limit?: number) {
   const rows = useQuery(api.sangha.events, { limit });

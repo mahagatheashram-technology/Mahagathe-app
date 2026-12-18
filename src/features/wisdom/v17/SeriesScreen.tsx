@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
 import { Gutter, YuvaInvitation, semibold, useWisdomBack } from './parts';
 import { Button, CardRows, DetailHeader, ImageSlot, ListRow, NumDot, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
-import { useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, type Season, type Series } from '@/data';
+import { openToExplorers, useContinueReading, useSeasonEpisodes, useSeasons, useSeriesById, useSession, type Season, type Series } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -42,16 +42,18 @@ function Mahabharata({ series }: { series: Series }) {
 }
 function SeasonSection({ season, targetId, resuming }: { season: Season; targetId?: string; resuming: boolean }) {
   const router = useRouter(); const { place } = useTheme(); const wisdom = place('wisdom');
-  const episodes = useSeasonEpisodes(season.id);
+  const episodes = useSeasonEpisodes(season.id); const { canUsePersonalFeatures: member } = useSession(); const { colors } = useTheme();
   return <>
     <SectionTitle>{`${season.roman}. ${season.title}`}</SectionTitle>
     {season.blurb ? <T variant="meta" style={styles.blurb}>{season.blurb}</T> : null}
     <Gutter><CardRows>
       {(episodes ?? []).map(e => {
         const here = e.id === targetId;
+        // MHB-10: past the third episode an Explorer sees a lock; opening it shows the sign-in invitation.
+        const locked = !member && !openToExplorers(e);
         return <ListRow key={e.id} title={e.title} lead={<NumDot place="wisdom" filled={here}>{e.number}</NumDot>}
-          accessibilityLabel={`Episode ${e.number}, ${e.title}, ${e.readMinutes} ${e.readMinutes === 1 ? 'minute' : 'minutes'}`}
-          right={here ? <T variant="caption" color={wisdom.accent} style={[semibold, styles.here]}>{resuming ? 'Continue' : 'Start here'}</T> : <T variant="meta">{e.readMinutes} min</T>}
+          accessibilityLabel={`Episode ${e.number}, ${e.title}, ${locked ? 'sign in to read' : `${e.readMinutes} ${e.readMinutes === 1 ? 'minute' : 'minutes'}`}`}
+          right={locked ? <Icon name="lock" size={Z.smallIcon} color={colors.faint} /> : here ? <T variant="caption" color={wisdom.accent} style={[semibold, styles.here]}>{resuming ? 'Continue' : 'Start here'}</T> : <T variant="meta">{e.readMinutes} min</T>}
           onPress={() => router.push(`/episode/${e.id}`)} />;
       })}
     </CardRows></Gutter>

@@ -1,9 +1,13 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ImageSlot, ListRow, Screen, SectionTitle, T } from '@/components/ui/v17';
+import { CardRows, DetailHeader, Emblem, FactRow, FlowText, ImageSlot, ListRow, Screen, SectionTitle, Slot, T } from '@/components/ui/v17';
 import { v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
-/** About Mahagathe: who runs it, where, what is free. Reached from Welcome and Profile. */
+/**
+ * About Mahagathe ("What is Mahagathe?"): the Foundation, its values, how to find it online and how to volunteer.
+ * ABT-01 – ABT-04: the official website, social links and the WhatsApp, email and phone details are still to be
+ * supplied and verified by the team, so each shows a dashed slot until then. Nothing is linked that is not confirmed.
+ */
 export default function AboutScreen() {
   return <Screen place="none" contentStyle={{ paddingBottom: S.actionBottom }}>
     <DetailHeader />
@@ -27,8 +31,21 @@ export default function AboutScreen() {
     <CardRows style={styles.rows}>
       <FactRow icon="person" title="Who runs it" body={<FlowText parts={['The Mahagathe Foundation, a charitable trust', { slot: 'registration' }, '. The teachings come from the Mahamuni and the teachers of the ashram.']} />} />
       <FactRow icon="pin" title="Where the ashram is" body={<FlowText parts={['Mahagathe Ashram,', { slot: 'city, state' }, '. Visitors are welcome at gatherings.']} />} />
-      <FactRow icon="gift" title="What is free" body="Everything in the app: daily practice, the stories, Mahamuni’s words, the riddle and the Gunometer. Giving is welcome and never required." />
       <FactRow icon="check" title="Nothing is required" body="No fee, no membership and no daily target. Come when you can." />
+    </CardRows>
+    <SectionTitle>Find us online</SectionTitle>
+    <CardRows style={styles.rows}>
+      <ListRow icon="globe" title="Website" meta={<Slot label="official website, to confirm" />} right="none" />
+      <ListRow icon="video" title="YouTube" meta={<Slot label="channel link, to confirm" />} right="none" />
+      <ListRow icon="image" title="Instagram" meta={<Slot label="profile link, to confirm" />} right="none" />
+      <ListRow icon="people" title="Facebook" meta={<Slot label="page link, to confirm" />} right="none" />
+    </CardRows>
+    <SectionTitle>Volunteer with us</SectionTitle>
+    <T variant="body" style={styles.copy}>Offer your time, knowledge and abilities towards creating a caring and compassionate environment.</T>
+    <CardRows style={styles.rows}>
+      <ListRow icon="message" title="WhatsApp" meta={<Slot label="number, to confirm" />} right="none" />
+      <ListRow icon="mail" title="Email" meta={<Slot label="address, to confirm" />} right="none" />
+      <ListRow icon="phone" title="Phone" meta={<Slot label="number, to confirm" />} right="none" />
     </CardRows>
     <Pressable accessibilityRole="link" accessibilityLabel="Questions? Write to contact@mahagathe.org" onPress={() => { void Linking.openURL('mailto:contact@mahagathe.org'); }} style={styles.contact}>
       <FlowText parts={['Questions? Write to', { strong: 'contact@mahagathe.org' }]} />

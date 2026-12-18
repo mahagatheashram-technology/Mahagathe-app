@@ -131,7 +131,8 @@ export function useRegistration(eventId: string | undefined) {
 // ───────────────────────────── Programmes and enrolment ─────────────────────────────
 
 const programmeMeta: Record<string, Pick<Programme, 'mark' | 'line' | 'kind' | 'heroPhoto'>> = {
-  yuva: { mark: 'युवा', line: 'For ages 13–24.', kind: 'member' },
+  // PRG-01 / D06: no age shown; any eligibility rule stays with the team.
+  yuva: { mark: 'युवा', line: 'For young people.', kind: 'member' },
   bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'adhyaya' },
   dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member' },
 };

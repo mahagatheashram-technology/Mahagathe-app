@@ -21,7 +21,6 @@ function RootStack() {
       <Stack.Screen name="sign-in/code" />
       <Stack.Screen name="sign-in/merge" options={{ gestureEnabled: false }} />
       <Stack.Screen name="player/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-      <Stack.Screen name="mananam/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="practice/checklist" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="practice/done" options={{ animation: 'fade', gestureEnabled: false }} />
     </Stack>

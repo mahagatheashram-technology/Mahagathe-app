@@ -27,7 +27,8 @@ export function Button({ children, label, kind = 'primary', size = 'large', onFe
       borderColor: kind === 'secondary' ? disabled ? colors.faint : colors.text : colors.transparent,
       borderWidth: kind === 'secondary' ? Z.controlBorder : 0, opacity: pressed ? Z.pressedOpacity : 1 }, style]}>
     {icon ? <Icon name={icon} size={Z.buttonIcon} color={ink} /> : null}
-    {content ?? <T variant="item" color={ink} style={size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : undefined}>{label ?? children}</T>}
+    {/* SAN-02: a long label wraps inside the button instead of running past its edge (narrow phones, large text). */}
+    {content ?? <T variant="item" color={ink} style={[styles.label, size === 'small' || kind === 'tertiary' ? { fontSize: Z.smallText } : null]}>{label ?? children}</T>}
   </Pressable>;
 }
 export function MoreLink({ children = 'see more', onPress, disabled, accessibilityLabel, style, color }: Action & Styled & { children?: string; color?: string }) {
@@ -175,6 +176,7 @@ export function Segments({ done, total, place = 'wisdom', accessibilityLabel, st
 }
 const styles = StyleSheet.create({
   segments: { flexDirection: 'row', gap: Z.segmentGap }, segment: { flex: 1, height: Z.segmentHeight, borderRadius: R.grabber },
+  label: { flexShrink: 1, textAlign: 'center' },
   button: { borderRadius: R.control, flexDirection: 'row', gap: S.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.cardPad, paddingVertical: S.sm },
   link: { minHeight: Z.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   option: { minHeight: Z.large, paddingHorizontal: S.cardPad, paddingVertical: S.md, borderRadius: R.control, borderWidth: Z.controlBorder, flexDirection: 'row', gap: S.actionGap, alignItems: 'center', justifyContent: 'space-between' },

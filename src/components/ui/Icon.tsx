@@ -42,6 +42,8 @@ export type IconName =
   | 'mic'
   | 'phone'
   | 'briefcase'
+  /** Release 1 feedback: help-topic icons (WIS-04) and the About contact rows. */
+  | 'flower' | 'signpost' | 'mail' | 'message'
   | 'calendar'
   | 'video'
   | 'file'
@@ -227,6 +229,10 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
           <Path {...p} d="M11 18h2" />
         </>
       );
+    case 'flower': return <><Circle {...p} cx={12} cy={12} r={2.6} /><Path {...p} d="M12 9.4C10.2 7.6 10.4 4.6 12 3c1.6 1.6 1.8 4.6 0 6.4ZM12 14.6c1.8 1.8 1.6 4.8 0 6.4-1.6-1.6-1.8-4.6 0-6.4ZM9.4 12C7.6 13.8 4.6 13.6 3 12c1.6-1.6 4.6-1.8 6.4 0ZM14.6 12c1.8-1.8 4.8-1.6 6.4 0-1.6 1.6-4.6 1.8-6.4 0Z" /></>;
+    case 'signpost': return <><Path {...p} d="M12 13v8M12 3v3" /><Path {...p} d="M5 6h12l3 3.5-3 3.5H5z" /></>;
+    case 'mail': return <><Rect {...p} x={3} y={5} width={18} height={14} rx={2} /><Path {...p} d="m3.5 7 8.5 6 8.5-6" /></>;
+    case 'message': return <Path {...p} d="M4 18.5 5.3 15A7.5 7.5 0 1 1 8.6 18l-4.6.5Z" />;
     case 'briefcase':
       return (
         <>
