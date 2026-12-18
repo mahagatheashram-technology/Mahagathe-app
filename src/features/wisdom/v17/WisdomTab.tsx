@@ -3,10 +3,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuoteCard, QuoteRow, Gutter, asHref, semibold } from './parts';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Emblem, ImageSlot, ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
+import { ListRow, CardRows, Card, SearchBar, SectionTitle, Screen, T, TabHeader } from '@/components/ui/v17';
 import { Portrait } from '@/components/ui/Portrait';
 import { HELP_TOPICS, formatDay, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useSession, useTodayVakyam, type HelpTopic } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
+import { SeriesCover } from './SeriesCover';
+import { VideoCarousel } from './VideoCarousel';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -34,11 +36,11 @@ export function WisdomTab() {
     </CardRows></Gutter>
     <SectionTitle>Looking for help with</SectionTitle>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
-      {HELP_TOPICS.map(topic => <Pressable key={topic.id} accessibilityRole="button" accessibilityLabel={`Looking for help with ${topic.label}`} onPress={() => router.push({ pathname: '/search', params: { q: topic.label } })}>
+      {HELP_TOPICS.map(topic => <Pressable key={topic.id} accessibilityRole="button" accessibilityLabel={`Looking for help with ${topic.label}`} onPress={() => router.push({ pathname: '/search', params: { q: topic.label, topic: topic.id } })}>
         <Card padded={false} style={styles.tile}><Icon name={TOPIC_ICONS[topic.id]} size={Z.icon} color={wisdom.accent} strokeWidth={1.8} /><T variant="item">{topic.label}</T></Card>
       </Pressable>)}
     </ScrollView>
-    {recent.length ? <><SectionTitle>Mahamuni’s words</SectionTitle>
+    {recent.length ? <><SectionTitle>Venerable Mahamuni’s words</SectionTitle>
     <Gutter><QuoteCard>
       {recent.map(({ vakyam, meta }, i) => <QuoteRow key={vakyam.id} first={!i} quote={`“${vakyam.text}”`} meta={meta} onPress={() => router.push(`/vakyam/${vakyam.id}`)} />)}
     </QuoteCard></Gutter></> : null}
@@ -50,7 +52,7 @@ export function WisdomTab() {
           : 'Coming soon';
         return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${s.title}, ${state}`} onPress={() => router.push(`/series/${s.id}`)} style={styles.flex}>
           <Card>
-            <ImageSlot compact place="wisdom" icon="bookText" radius="control" caption={`Cover · ${s.title}`} style={styles.cover} />
+            <SeriesCover compact id={s.id} title={s.title} style={styles.cover} />
             <T variant="devanagari" color={wisdom.accent} style={styles.devanagari}>{s.titleDev}</T>
             <T variant="item" style={styles.seriesTitle}>{s.title}</T>
             <T variant="meta" color={active ? wisdom.accent : undefined} style={active ? semibold : undefined}>{state}</T>
@@ -58,12 +60,13 @@ export function WisdomTab() {
         </Pressable>;
       })}
     </View>
+    <VideoCarousel />
     <Gutter top={S.sectionTop}><CardRows>
       <ListRow tint={wisdom.accent} mark="गुण" title={guna ? `Your guna: ${cap(guna.strand)}` : 'Understand Your Nature'} meta={guna ? `From the Gunometer · ${formatDay(guna.date)}` : 'The Gunometer'}
         onPress={() => router.push(guna ? '/gunometer/result?from=wisdom' : '/gunometer/intro')} />
       <ListRow tint={wisdom.accent} mark="७" title="Saptagita" meta="Seven verses of the Gita a day. Opens the Saptagita app." onPress={saptagita.open} />
-      <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to the Most Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
-      <ListRow lead={<Emblem size={Z.tick} />} title="About Mahagathe" meta="What Mahagathe is, and how to reach us" onPress={() => router.push(asHref('/about'))} />
+      <ListRow lead={<Portrait size={Z.lead} />} title="Our lineage" meta="From the founding ācārya to Venerable Mahamuni" onPress={() => router.push(asHref('/lineage'))} />
+      {/* R2-ABT-01: About Mahagathe moved from here to Home and the first screens. */}
     </CardRows>
     {saptagita.message ? <T variant="meta" accessibilityLiveRegion="polite" style={styles.message}>{saptagita.message}</T> : null}</Gutter>
     <View style={{ height: S.sectionTop }} />

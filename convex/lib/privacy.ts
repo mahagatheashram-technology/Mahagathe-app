@@ -25,6 +25,7 @@ export async function erasePersonalActivity(
     "contentReports",
     "savedVakyams",
     "volunteerApplications",
+    "meditationAccess", "meditationAccessAudit", "reflectionNotes", "sanghaForms",
   ] as const;
   for (const table of tables) {
     for (const row of await userRows(ctx, table, userId))

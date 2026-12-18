@@ -14,7 +14,7 @@
  */
 import { useCallback, useMemo } from 'react';
 import { saveDeviceReading, useDeviceReading } from './readingDevice';
-import { mandalaRule } from '../../convex/lib/logic';
+import { cleanRegistration, mandalaRule } from '../../convex/lib/logic';
 
 import * as fx from './fixtures';
 import { mockAccountKey, readMockV14, persistMockV14, eraseMockV14 } from './mockV14Persistence';
@@ -22,6 +22,7 @@ import { groupVakyams, gunaResultFromAnswers, riddleForDay } from './v14';
 import { useGuestYakshaAnswers, saveGuestYakshaAnswer } from './yakshaDeviceStore';
 import { clearMockUserData, getMockSessionGeneration, delay, getState, setState, useMockState } from './mockStore';
 import type {
+  AuthProvider,
   AgeBand,
   DonationResult,
   Episode,
@@ -45,9 +46,13 @@ import { semanticScore } from './search';
 import { canUsePersonalFeatures } from './session';
 import { phoneWithCountryCode } from './phone';
 import { isActualEvent } from './sampleEvents';
+import { maskEmail, normaliseEmail } from './email';
 import { istDay, useClock } from './clock';
 import { Linking } from 'react-native';
 export { useLocalSeriesNotification as useSeriesNotification } from './seriesNotification';
+
+/** R2-MHB-02: same limit as the server. */
+export const REFLECTION_MAX = 5000;
 
 async function personalDelay(ms = 350) {
   const generation = getMockSessionGeneration();
@@ -56,6 +61,13 @@ async function personalDelay(ms = 350) {
   if (getMockSessionGeneration() !== generation) throw new Error('Session changed.');
   requirePersonalAccess();
 }
+
+/** Round 2 R2-MED: the mock mirror of the server gate. Dhyanbhaari also accepts the earlier v14 unlock. */
+function mockPracticeAllowed(practiceId: string | undefined) {
+  const s = getState();
+  return practiceId === 'dhyanbhaari' ? s.meditation.dhyanbhaari === 'approved' || s.practiceUnlocks.dhyanbhaari : s.meditation.samatha === 'approved';
+}
+const ACCESS_MESSAGE = 'Practice access is approved by Mahagathe after the introductory session.';
 
 function requirePersonalAccess() {
   const s = getState();
@@ -70,39 +82,51 @@ export function useSession(): Session {
   const profile = useMockState(s => s.profile);
   const sendOtp = useCallback(async (phone: string) => {
     await delay();
-    setState(() => ({ pendingPhone: phoneWithCountryCode(phone) }));
+    setState(() => ({ pendingIdentifier: phoneWithCountryCode(phone) }));
+  }, []);
+  const sendEmailCode = useCallback(async (email: string) => {
+    await delay();
+    setState(() => ({ pendingIdentifier: normaliseEmail(email) }));
   }, []);
   const verifyOtp = useCallback(async (code: string) => {
-    const generation = getMockSessionGeneration();
-    await delay();
     if (!/^\d{6}$/.test(code)) return false;
-    const phone = getState().pendingPhone ?? '+910000000210';
-    const last3 = phone.slice(-3);
-    const savedV14 = await readMockV14(phone);
-    if (generation !== getMockSessionGeneration()) return false;
-    setState((s) => ({
-      ...savedV14, accountStorageKey: mockAccountKey(phone),
-      session: 'signedIn',
-      profile: s.profile ?? {
-        id: 'me',
-        displayName: '',
-        phoneMasked: `+91 ••••• ••${last3}`,
-        ageBand: null,
-        roles: [],
-        language: 'en',
-        reminderTime: '06:00',
-        guardianConsent: 'notRequired',
-        enrolled: false,
-      },
-    }));
-    return true;
+    return signInMock(getState().pendingIdentifier ?? '+910000000210');
+  }, []);
+  const signInWithProvider = useCallback(async (provider: AuthProvider) => {
+    // Mock: the browser sheet always succeeds as a fixed account per provider.
+    return (await signInMock(`${provider}.guest@example.com`)) ? 'complete' as const : 'cancelled' as const;
   }, []);
   const continueAsGuest = useCallback(() => setState(() => ({ session: 'guest' })), []);
   const signOut = useCallback(async () => {
     await delay(150);
     clearMockUserData();
   }, []);
-  return { status, isSignedIn: status === 'signedIn', canUsePersonalFeatures: canUsePersonalFeatures(status, profile), sendOtp, verifyOtp, continueAsGuest, signOut };
+  return { status, isSignedIn: status === 'signedIn', canUsePersonalFeatures: canUsePersonalFeatures(status, profile), sendOtp, sendEmailCode, verifyOtp, signInWithProvider, continueAsGuest, signOut };
+}
+/** One mock account per phone number or email; its lamps and answers persist on this device. */
+async function signInMock(identifier: string): Promise<boolean> {
+  const generation = getMockSessionGeneration();
+  await delay();
+  const savedV14 = await readMockV14(identifier);
+  if (generation !== getMockSessionGeneration()) return false;
+  const email = identifier.includes('@');
+  setState((s) => ({
+    ...savedV14, accountStorageKey: mockAccountKey(identifier),
+    session: 'signedIn',
+    profile: s.profile ?? {
+      id: 'me',
+      displayName: '',
+      phoneMasked: email ? '' : `+91 ••••• ••${identifier.slice(-3)}`,
+      ...(email ? { emailMasked: maskEmail(identifier) } : {}),
+      ageBand: null,
+      roles: [],
+      language: 'en',
+      reminderTime: '06:00',
+      guardianConsent: 'notRequired',
+      enrolled: false,
+    },
+  }));
+  return true;
 }
 
 // ───────────────────────────── Profile ─────────────────────────────
@@ -281,13 +305,14 @@ export function useSmallStep() {
 
 export function usePractices(): (Practice & { locked: boolean })[] | undefined {
   const enrolled = useMockState((s) => s.practiceUnlocks.dhyanbhaari);
+  const meditation = useMockState((s) => s.meditation);
   return useMemo(
     () =>
       fx.practices.map((p) => {
-        const locked = p.access === 'enrolled' && !enrolled;
+        const locked = p.id === 'dhyanbhaari' ? !(enrolled || meditation.dhyanbhaari === 'approved') : meditation.samatha !== 'approved';
         return { ...p, locked, description: locked ? '' : p.description, preparation: locked ? [] : p.preparation, audioUrl: locked ? undefined : p.audioUrl };
       }),
-    [enrolled],
+    [enrolled, meditation],
   );
 }
 
@@ -333,6 +358,7 @@ export function useGroupCount(): GroupCount | undefined {
 export function useCompleteMandalaDay() {
   return useCallback(async () => {
     await personalDelay();
+    if (!mockPracticeAllowed(getState().mandala?.practiceId)) throw new Error(ACCESS_MESSAGE);
     setState((s) => {
       const base = s.mandala;
       if (!base) throw new Error('No active Mandala was found.');
@@ -361,7 +387,7 @@ export function useStartMandala() {
   return useCallback(async (practiceId: string) => {
     await personalDelay();
     const p = fx.practices.find((x) => x.id === practiceId) ?? fx.practices[0];
-    if (p.access === 'enrolled' && !getState().practiceUnlocks.dhyanbhaari) throw new Error('Attend the Dhyanbhaari class first.');
+    if (!mockPracticeAllowed(p.id)) throw new Error(ACCESS_MESSAGE);
     const days = Array.from({ length: 40 }, (_, i) => (i === 0 ? 'today' : 'future')) as Mandala['days'];
     const previous = getState();
     if (previous.mandala && !mandalaRule(previous.mandala.startDate, istDay(Date.now()), mockCompletionDays(previous.mandala, previous.mandalaCompletionDays)).complete) {
@@ -508,6 +534,9 @@ export function useDonationOptions() {
 }
 
 /** G-07: mock resolves success after a short delay. Real: UPI intent via payment provider. */
+/** Mock mode has no payment provider: Give keeps its demo UPI flow. */
+export function usePayDonation(): null { return null; }
+export function useDonationStatus(_id: string | undefined): undefined { return undefined; }
 export function useCreateDonation() {
   return useCallback(async (input: { amount: number; purposeId: string }): Promise<DonationResult> => {
     await personalDelay(900);
@@ -527,7 +556,7 @@ export function useCreateDonation() {
 export const externalLinks: import('./types').ExternalLinks = { ...fx.links, ...fx.libraryLinks };
 
 export function usePracticeAudio() {
-  return useCallback(async (id: string) => { requirePersonalAccess(); const p = fx.practices.find(p => p.id === id); if (p?.access === 'enrolled' && !getState().practiceUnlocks.dhyanbhaari) throw new Error('Attend the Dhyanbhaari class first.'); return p?.audioUrl ?? null; }, []);
+  return useCallback(async (id: string) => { requirePersonalAccess(); const p = fx.practices.find(p => p.id === id); if (!mockPracticeAllowed(p?.id)) throw new Error(ACCESS_MESSAGE); return p?.audioUrl ?? null; }, []);
 }
 export function useExternalLinks(): import('./types').ExternalLinks { return externalLinks; }
 export function useOpenWhatsApp() { return useCallback(async () => { await Linking.openURL(fx.links.whatsapp); }, []); }
@@ -594,4 +623,73 @@ export function useSetMockPracticeUnlock() {
 export function useVakyamCatalogue(theme?: VakyamTheme): import('./types').VakyamMonth[] | undefined {
   const day = istDay(useClock());
   return useMemo(() => groupVakyams(fx.vakyams.filter(v => v.date <= day && (!theme || v.theme === theme))), [theme, day]);
+}
+
+// ───────────────────────────── Round 2: meditation access and reflection notes ─────────────────────────────
+
+/** R2-MED: the signed-in Bandhu's access states; guests are `none`. Eligibility follows the Samatha Mandala. */
+export function useMeditationAccess(): import('./types').MeditationAccess | undefined {
+  const session = useMockState(s => s.session);
+  const meditation = useMockState(s => s.meditation);
+  const mandala = useMockState(s => s.mandala);
+  return useMemo(() => session !== 'signedIn' ? { samatha: 'none', dhyanbhaari: 'none', dhyanbhaariEligible: false }
+    : { ...meditation, dhyanbhaariEligible: meditation.dhyanbhaariEligible || (mandala?.practiceId === 'intro-samatha' && mandala.sittingsDone >= 40) }, [session, meditation, mandala]);
+}
+/** R2-MED-01 / R2-REG-02: validates like the server; a second submission keeps the first registration. */
+export function useRegisterForMeditation() {
+  return useCallback(async (practice: import('./types').MeditationPractice, form: import('./types').MeditationRegistration) => {
+    await personalDelay(500);
+    cleanRegistration(form);
+    const s = getState();
+    if (practice === 'dhyanbhaari' && !(s.meditation.dhyanbhaariEligible || (s.mandala && s.mandala.sittingsDone >= 40))) throw new Error('Complete the Samatha Mandala before registering for Dhyanbhaari.');
+    if (s.meditation[practice] !== 'none') return s.meditation[practice];
+    setState(st => ({ meditation: { ...st.meditation, [practice]: 'registered' } }));
+    await persistMockV14();
+    return 'registered' as const;
+  }, []);
+}
+/**
+ * Zero-key demo only: moves a registration one step (registered → attendance → awaiting → approved), standing in
+ * for the Mahagathe team's backend approval so the build can be reviewed end to end. The live build has no such action.
+ */
+export function useDemoAdvanceMeditation() {
+  return useCallback(async (practice: import('./types').MeditationPractice) => {
+    requirePersonalAccess();
+    const order = ['registered', 'attendancePending', 'awaitingApproval', 'approved'] as const;
+    setState(st => { const i = order.indexOf(st.meditation[practice] as typeof order[number]); return i < 0 || i === order.length - 1 ? {} : { meditation: { ...st.meditation, [practice]: order[i + 1] } }; });
+    await persistMockV14();
+  }, []);
+}
+/** R2-MHB-02: null for guests and when nothing is saved. */
+export function useReflectionNote(episodeId: string | undefined): import('./types').ReflectionNote | null | undefined {
+  const session = useMockState(s => s.session);
+  const notes = useMockState(s => s.reflectionNotes);
+  const text = episodeId && session === 'signedIn' ? notes[episodeId] : undefined;
+  return useMemo(() => (text ? { text, updatedAt: 0 } : null), [text]);
+}
+export function useSaveReflectionNote() {
+  return useCallback(async (episodeId: string, text: string) => {
+    await personalDelay(300);
+    const body = text.trim();
+    if (body.length > REFLECTION_MAX) throw new Error(`Keep your reflection under ${REFLECTION_MAX} characters.`);
+    setState(st => { const { [episodeId]: _old, ...rest } = st.reflectionNotes; return { reflectionNotes: body ? { ...rest, [episodeId]: body } : rest }; });
+    await persistMockV14();
+  }, []);
+}
+/** R2-REG-01: the mock account's name and the email or phone it signed in with. */
+export function useContactPrefill(): import('./types').ContactPrefill | undefined {
+  const session = useMockState(s => s.session);
+  const profile = useMockState(s => s.profile);
+  const identifier = useMockState(s => s.pendingIdentifier);
+  return useMemo(() => {
+    if (session !== 'signedIn') return { fullName: '', mobile: '', email: '' };
+    const email = identifier?.includes('@') ? identifier : '';
+    const mobile = identifier?.startsWith('+') ? identifier.replace(/\D/g, '').slice(-10) : '';
+    return { fullName: profile?.displayName ?? '', mobile, email };
+  }, [session, profile, identifier]);
+}
+
+/** Sangha forms are kept on the phone in the zero-key demo (v17/sangha.ts); nothing is sent. */
+export function useSubmitSanghaForm() {
+  return useCallback(async (_tag: 'sangha-programme' | 'sangha-community', _form: import('./types').SanghaFormInput, _programmeId?: string) => { await personalDelay(300); }, []);
 }

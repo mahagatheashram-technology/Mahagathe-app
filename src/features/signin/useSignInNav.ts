@@ -8,7 +8,8 @@ import { href } from '@/features/nav';
 export function useFinishSignIn(then?: string) {
   const router = useRouter();
   return useCallback(() => {
-    router.dismissAll();
+    // After Google the stack may already be reset by the sso-callback route; only dismiss what is there.
+    if (router.canDismiss()) router.dismissAll();
     if (then) router.push(href(then)); else router.replace('/(tabs)');
   }, [router, then]);
 }

@@ -7,7 +7,7 @@ import type { HomeLamps } from '@/data';
 import { href, routes } from '@/features/nav';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { SIGN_IN_TO_BEGIN, SITTING_MINUTES } from '@/features/practice/copy';
+import { ACCESS_LINE, REGISTER_FOR, SIGN_IN_TO_BEGIN, SITTING_MINUTES } from '@/features/practice/copy';
 
 /** The red feature block: today's practice. Three states: lamp N, today done, first practice. */
 export function FeatureCard({ lamps, loading = false }: { lamps: HomeLamps; loading?: boolean }) {
@@ -18,7 +18,19 @@ export function FeatureCard({ lamps, loading = false }: { lamps: HomeLamps; load
   if (lamps.guest) return <FeatureBlock style={styles.block}>
     <View><T variant="meta">Your daily practice</T><T variant="section">{lamps.practiceTitle}</T>
       <T variant="meta">Dedicate time to understanding yourself and being present to existence. About {SITTING_MINUTES} min.</T></View>
-    <Button label={SIGN_IN_TO_BEGIN} onFeature style={{ marginTop: S.xs }} onPress={() => router.push({ pathname: '/sign-in', params: { then: routes.checklist, reason: 'practice' } })} />
+    <Button label={SIGN_IN_TO_BEGIN} onFeature style={{ marginTop: S.xs }} onPress={() => router.push({ pathname: '/sign-in', params: { then: '/(tabs)/practice', reason: 'practice' } })} />
+  </FeatureBlock>;
+  // R2-HOM-02: until Mahagathe approves Samatha access, Home shows the same registration state as Practice.
+  if (lamps.access === 'loading') return <FeatureBlock style={[styles.block, { height: v17Area.loadingFeature, opacity: v17Area.dimOpacity }]}><View /></FeatureBlock>;
+  if (lamps.access === 'none') return <FeatureBlock style={styles.block}>
+    <View><T variant="meta">Your daily practice</T><T variant="section">{lamps.practiceTitle}</T>
+      <T variant="meta">Samatha Meditation begins with an introductory session with the Mahagathe team.</T></View>
+    <Button label={REGISTER_FOR.samatha} onFeature style={{ marginTop: S.xs }} onPress={() => router.push({ pathname: '/practice/register', params: { practice: 'samatha' } })} />
+  </FeatureBlock>;
+  if (lamps.access === 'registered' || lamps.access === 'attendancePending' || lamps.access === 'awaitingApproval') return <FeatureBlock style={styles.block}>
+    <View><T variant="meta">Your daily practice</T><T variant="section">{lamps.practiceTitle}</T>
+      <T variant="meta">{ACCESS_LINE[lamps.access]}</T></View>
+    <MoreLink onPress={() => router.push('/(tabs)/practice')}>See your practice</MoreLink>
   </FeatureBlock>;
   if (lamps.todayDone) return <FeatureBlock style={styles.block}>
     <View style={styles.row}>

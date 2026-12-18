@@ -301,10 +301,15 @@ export const v17Guna = {
   light: { sattva: '#FFFDF6', rajas: '#B5341F', tamas: '#2A1E14', edge: '#C9AE78' },
   dark: { sattva: '#FFFDF6', rajas: '#E8664F', tamas: '#8E806F', edge: '#3A3027' },
 } as const;
+/** Guna names as text. Sattva's strand is near-white, so its name needs a readable gold on light grounds. */
+export const v17GunaText = {
+  light: { sattva: '#8A6619', rajas: '#B5341F', tamas: '#2A1E14' },
+  dark: { sattva: '#F3E7C6', rajas: '#E8664F', tamas: '#B3A592' },
+} as const;
 export const v17Wisdom = {
   devanagariSeries: 28, devanagariHero: 44, devanagariGuna: 30, devanagariGunaHero: 48, devanagariShare: 30,
   gunaDisplay: 48, gunaShareDisplay: 52, devanagariRowSearch: 20,
-  topicTileWidth: 128, topicTileHeight: 80,
+  topicTileWidth: 128, topicTileHeight: 80, videoWidth: 248, videoTitleHeight: 64,
   ropeHeight: 64, ropeShareHeight: 72, ropeShareWidth: 286, ropeAmplitude: .26, ropeLambda: 2.5, ropeOutline: 3, ropeStep: 3, ropeInset: 12, ropeMinStroke: 4, ropeStrokePerPercent: .34,
   shareWidth: 330, shareHeight: 587, sharePadTop: 28, sharePadSide: 26, sharePadBottom: 22, shareHaloW: 420, shareHaloH: 300, shareHaloTop: -60,
   shareCaptureWidth: 1080, shareCaptureHeight: 1920, qr: 56,
@@ -313,10 +318,12 @@ export const v17Wisdom = {
   textPad: 24, readingLine: 1.72, quoteRow: 18, bullet: 20, shareMinHeight: 44,
 } as const;
 /** Area A (first open, sign-in, Home, share, About, Lineage): sizes that belong to one screen family. */
+/** Third-party marks keep their owners' colours (Google brand guidelines); never use these elsewhere. */
+export const v17ThirdParty = { googleBlue: '#4285F4', googleGreen: '#34A853', googleYellow: '#FBBC05', googleRed: '#EA4335', markSize: 20 } as const;
 export const v17Area = {
   dimOpacity: .5, riddleTimeout: 6000, welcomeRing: 260, welcomeEmblem: 150, welcomeWordmark: 34, welcomeLead: 310, aboutEmblem: 64,
   codeBox: 56, codeText: 24, mergeRadio: 26, homeRing: 84, loadingFeature: 180, loadingMeta: 12, loadingQuote: 22, loadingTitle: 24,
-  avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
+  avatarPhoto: 40, markBadge: 28, cursor: 2, lineageHero: 340, lineagePortrait: 56, lineageCrop: { ref: 390, width: 442, left: -26, top: -60, heroScrim: .78 },
   share: { width: 330, height: 587, padTop: 28, padX: 26, padBottom: 22, answer: 48, option: 44, qr: 56, qrCells: 21, linkIcon: 16,
     ask: 18, eyebrowTop: 22, haloRx: 420, haloRy: 300, haloTop: -60, haloAlpha: .14, haloEnd: .7, backdrop: '#2B2622', capture: { width: 1080, height: 1920 } },
 } as const;

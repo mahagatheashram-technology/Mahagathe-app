@@ -29,9 +29,9 @@ import { deliveredRiddles } from './content/riddles';
 import { PARVAS, deliveredEpisodes } from './content/mahabharata';
 import { splitIntoParagraphs } from './paragraphs';
 
-const MAHAMUNI = 'Mahamuni';
+const MAHAMUNI = 'Venerable Mahamuni';
 /** Attribution line as delivered (copy S11.06 / S17.11 / S37.03). */
-export const MAHAMUNI_ATTRIBUTION = 'Most Venerable Mahamuni Sritha Mahagatha';
+export const MAHAMUNI_ATTRIBUTION = 'Venerable Mahamuni Sritha Mahagatha';
 
 /** Day 1 of the daily cycles. The launch date is not decided; change it here when it is. */
 export const CONTENT_DAY_ONE = '2026-12-01';
@@ -138,10 +138,16 @@ export const events: EventItem[] = [
 ];
 
 export const vibhagas: Vibhaga[] = [
-  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Learning for children', photo: 'adhyaya', vibhaga: '[Vibhāga, to confirm]', about: 'Nurturing children through education and meaningful opportunities to learn and grow.', contribution: 'Supporting learning environments where children receive knowledge, guidance and care.' },
-  { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders', photo: 'ayuri', vibhaga: '[Vibhāga, to confirm]', about: 'Expressing gratitude towards elders through care, companionship and compassionate participation in their lives.', contribution: 'Supporting the well-being and dignity of elders.' },
-  { id: 'bhandara', name: 'Bhaṇḍāra', tagline: 'Food for all', photo: 'bhandara', vibhaga: '[Vibhāga, to confirm]', about: 'Sharing nourishment through Anna Dāna, with gratitude for what sustains our existence.', contribution: 'Providing food with care, dignity and compassion.' },
-  { id: 'samriddhi', name: 'Samṛddhi', tagline: 'Skills and livelihood', photo: 'samriddhi', vibhaga: '[Vibhāga, to confirm]', about: 'Supporting individuals in developing their abilities and finding meaningful livelihood opportunities.', contribution: 'Encouraging self-reliance through learning, skill development and meaningful work.' },
+  // The eight programmes on ayuri.org (18 Dec 2026), in its order and words, names without diacritics.
+  // Ids of the earlier four are kept (Samriti was Samṛddhi, Aspadam was Āyuri) so existing gifts keep their cause.
+  { id: 'bhandara', name: 'Bhandara', tagline: 'Food & Nutrition', photo: 'bhandara', vibhaga: '[Vibhāga, to confirm]', about: 'Rooted in the tradition of Annadāna, Bhandara works to prevent malnutrition by providing nourishing meals to those who need them most—ensuring no one goes hungry and every plate is served with dignity.' },
+  { id: 'prayus', name: 'Prayus', tagline: 'Healthcare', vibhaga: '[Vibhāga, to confirm]', about: 'Prayus delivers holistic healthcare through the time-honoured systems of Siddha, Ayurveda, and yoga—nurturing body and mind and making natural, accessible care a reality for every community.' },
+  { id: 'samriddhi', name: 'Samriti', tagline: 'Social Upliftment & Relief', photo: 'samriddhi', vibhaga: '[Vibhāga, to confirm]', about: 'Samriti empowers communities through livelihood support, animal welfare, and everyday assistance—and stands ready to provide swift relief during major crises and natural disasters.' },
+  { id: 'sampanna', name: 'Sampanna', tagline: 'Women\'s Empowerment', vibhaga: '[Vibhāga, to confirm]', about: 'Sampanna is devoted entirely to women\'s development—building skills, health, self-reliance, and self-dignity—so that every woman, including those left without support, can stand strong and independent.' },
+  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Education & Learning', photo: 'adhyaya', vibhaga: '[Vibhāga, to confirm]', about: 'Adhyaya opens the doors of learning across every level—from teaching basic literacy to providing advanced study kits—nurturing knowledge that transforms lives and uplifts futures.' },
+  { id: 'samveshti', name: 'Samveshti', tagline: 'Sustainable Environment', vibhaga: '[Vibhāga, to confirm]', about: 'Samveshti cares for the earth through tree planting, the revival of sacred groves, soil protection, and water replenishment—restoring balance and harmony with nature.' },
+  { id: 'ayuri', name: 'Aspadam', tagline: 'Shelter & Care', photo: 'ayuri', vibhaga: '[Vibhāga, to confirm]', about: 'Aspadam offers safe shelter to orphans, the abandoned, and the homeless—prioritising children and the elderly, and welcoming all who are physically unable to support themselves, with care and belonging.' },
+  { id: 'ashlesha', name: 'Ashlesha', tagline: 'Psycho-Spiritual Support', vibhaga: '[Vibhāga, to confirm]', about: 'Ashlesha provides emotional and mental support through counselling and rehabilitation—healing inner wounds and restoring strength, peace, and resilience through compassionate guidance.' },
 ];
 
 export const pathways: Program[] = [
@@ -162,7 +168,7 @@ export const parampara: Parampara = {
     name: MAHAMUNI_ATTRIBUTION,
     title: 'Seventieth Mahādhibhū',
     lineage: '70th Mahādhibhū · Rudra Sampradāya',
-    bio: '[A short introduction to Mahamuni, as approved.]',
+    bio: '[A short introduction to Venerable Mahamuni, as approved.]',
   },
   lineage: [
     { label: 'Founding ācārya', name: '[Name, as approved]' },
@@ -178,11 +184,16 @@ export const parampara: Parampara = {
 };
 
 export const donationPurposes: DonationPurpose[] = [
-  { id: 'most-needed', name: 'Where it is most needed', tagline: 'The Trust decides' },
-  { id: 'bhandara', name: 'Bhaṇḍāra', tagline: 'Food for all' },
-  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Learning for children' },
-  { id: 'ayuri', name: 'Āyuri', tagline: 'Care for elders' },
-  { id: 'samriddhi', name: 'Samṛddhi', tagline: 'Skills and livelihood' },
+  // R2-DAN-01: the general Trust cause, named as the Round 2 brief gives it.
+  { id: 'most-needed', name: 'Where it is needed the most', tagline: 'The Trust decides' },
+  { id: 'bhandara', name: 'Bhandara', tagline: 'Food & Nutrition' },
+  { id: 'prayus', name: 'Prayus', tagline: 'Healthcare' },
+  { id: 'samriddhi', name: 'Samriti', tagline: 'Social Upliftment & Relief' },
+  { id: 'sampanna', name: 'Sampanna', tagline: 'Women\'s Empowerment' },
+  { id: 'adhyaya', name: 'Adhyaya', tagline: 'Education & Learning' },
+  { id: 'samveshti', name: 'Samveshti', tagline: 'Sustainable Environment' },
+  { id: 'ayuri', name: 'Aspadam', tagline: 'Shelter & Care' },
+  { id: 'ashlesha', name: 'Ashlesha', tagline: 'Psycho-Spiritual Support' },
 ];
 /** Suggested amounts were removed in the delivery (S54.07, decision GIVE): the giver enters an amount. */
 export const donationPresets: number[] = [];

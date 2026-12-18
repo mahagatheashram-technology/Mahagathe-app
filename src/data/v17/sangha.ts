@@ -9,8 +9,9 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
-import { useEvents } from '../hooks';
-import type { EventItem, PhotoKey } from '../types';
+import * as WebBrowser from 'expo-web-browser';
+import { useDonationStatus, useEvents, usePayDonation, useSubmitSanghaForm } from '../hooks';
+import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
 
@@ -21,7 +22,7 @@ export type Registration = RegistrationInput & { registeredAt: string };
 export type Programme = {
   id: string; name: string; titleDev: string; mark: string; line: string; tagline: string; ageRange?: string;
   /** 'member' programmes are joined and left; 'enrol' programmes enrol a child through a parent. */
-  kind: 'member' | 'enrol'; heroPhoto?: PhotoKey;
+  kind: 'member' | 'enrol'; heroPhoto?: AppPhotoKey;
   /** Delivered copy from the pathway fixture: "What is it?", "What we do" and the parent note. */
   about?: string; whatWeDo?: string; parentNote?: string;
 };
@@ -42,7 +43,8 @@ export type ComingUpItem = {
 
 export type GiveInput = { amount: number; causeId: string; repeat: boolean; pan?: string; app?: string };
 export type GiveOutcome = {
-  id: string; status: 'success' | 'failed'; amount: number; causeId: string; causeName: string; repeat: boolean;
+  /** 'pending': paid through Razorpay but not confirmed yet. */
+  id: string; status: 'success' | 'failed' | 'pending'; amount: number; causeId: string; causeName: string; repeat: boolean;
   date: string; ref: string; upiRef?: string; panLast4?: string; nextDate?: string; dayOfMonth?: number;
 };
 export type Gift = {
@@ -79,13 +81,13 @@ const demo = process.env.EXPO_PUBLIC_MG_DEMO === '1';
 const emptyDraft: EnrolDraft = { childName: '', birthYear: '', parentName: '', relationship: '', consent: false, email: '', notes: '' };
 
 const demoReceipts: Receipt[] = [
-  { id: 'rc-2', title: 'Bhaṇḍāra, monthly', amount: 1001, date: '2026-11-18T14:22:00.000Z', ref: 'MGF-2026-11-04817', causeName: 'Bhaṇḍāra', repeat: true, has80G: true, panLast4: '234K' },
+  { id: 'rc-2', title: 'Bhandara, monthly', amount: 1001, date: '2026-11-18T14:22:00.000Z', ref: 'MGF-2026-11-04817', causeName: 'Bhandara', repeat: true, has80G: true, panLast4: '234K' },
   { id: 'rc-1', title: 'Adhyaya', amount: 501, date: '2026-10-02T09:00:00.000Z', ref: 'MGF-2026-10-02231', causeName: 'Adhyaya', repeat: false, has80G: false },
 ];
 let state: State = {
   registrations: {}, going: {}, members: {},
   enrolments: {}, drafts: {}, outcomes: {}, lastGive: null, programmeForms: {}, communityForm: null,
-  gift: demo ? { amount: 1001, causeId: 'bhandara', causeName: 'Bhaṇḍāra', dayOfMonth: 18, nextDate: '2026-12-18', skipped: false, has80G: true, since: '2026-11-18' } : null,
+  gift: demo ? { amount: 1001, causeId: 'bhandara', causeName: 'Bhandara', dayOfMonth: 18, nextDate: '2026-12-18', skipped: false, has80G: true, since: '2026-11-18' } : null,
   receipts: demo ? demoReceipts : [],
 };
 const listeners = new Set<() => void>();
@@ -132,9 +134,9 @@ export function useRegistration(eventId: string | undefined) {
 
 const programmeMeta: Record<string, Pick<Programme, 'mark' | 'line' | 'kind' | 'heroPhoto'>> = {
   // PRG-01 / D06: no age shown; any eligibility rule stays with the team.
-  yuva: { mark: 'युवा', line: 'For young people.', kind: 'member' },
-  bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'adhyaya' },
-  dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member' },
+  yuva: { mark: 'युवा', line: 'For young people.', kind: 'member', heroPhoto: 'yuva' },
+  bala: { mark: 'बाल', line: 'For children.', kind: 'enrol', heroPhoto: 'bala' },
+  dhyanodaya: { mark: 'ध्यान', line: 'Meditation classes', kind: 'member', heroPhoto: 'dhyanodaya' },
 };
 const programmeAlias: Record<string, string> = { 'yuva-chetana': 'yuva', 'bala-chetana': 'bala' };
 export const programmeKey = (id: string | undefined) => (id ? programmeAlias[id] ?? id : '');
@@ -242,22 +244,33 @@ export type ContactForm = {
 };
 export const emptyContactForm: ContactForm = { fullName: '', age: '', mobile: '', email: '', city: '', guardianName: '', guardianMobile: '', consent: false };
 
+/** The form as the server takes it: age as a number, and either the Bandhu's mobile or a guardian's. */
+const toInput = (form: ContactForm): SanghaFormInput => ({
+  fullName: form.fullName, age: Number(form.age), city: form.city,
+  ...(form.mobile ? { mobile: form.mobile } : {}), ...(form.email ? { email: form.email } : {}),
+  ...(form.guardianName ? { guardianName: form.guardianName } : {}), ...(form.guardianMobile ? { guardianMobile: form.guardianMobile } : {}),
+});
+
+/** Tagged `sangha-programme` on the server. */
 export function useProgrammeRegistration(programmeId: string | undefined) {
   const s = useStore();
   const key = programmeKey(programmeId);
-  const submit = useCallback(async (_form: ContactForm) => {
-    await pause();
+  const send = useSubmitSanghaForm();
+  const submit = useCallback(async (form: ContactForm) => {
+    await send('sangha-programme', toInput(form), key);
     update(st => ({ programmeForms: { ...st.programmeForms, [key]: new Date().toISOString() } }));
-  }, [key]);
+  }, [key, send]);
   return { submitted: !!s.programmeForms[key], submit };
 }
 
+/** Tagged `sangha-community` on the server. */
 export function useCommunityApplication() {
   const s = useStore();
-  const submit = useCallback(async (_form: ContactForm) => {
-    await pause();
+  const send = useSubmitSanghaForm();
+  const submit = useCallback(async (form: ContactForm) => {
+    await send('sangha-community', toInput(form));
     update(() => ({ communityForm: new Date().toISOString() }));
-  }, []);
+  }, [send]);
   return { submitted: !!s.communityForm, submit };
 }
 
@@ -271,9 +284,26 @@ const nextMonthDate = (from: Date, day: number) => {
 const causeName = (id: string) => fx.donationPurposes.find(p => p.id === id)?.name ?? '';
 
 /** Pay a gift. Mock: the UPI app "approves" after a short pause; `fail` simulates a payment that did not go through. */
+/** The page Razorpay returns to after paying (see convex/http.ts). */
+const PAYMENT_RETURN = 'mahagathe://give/result';
+const receiptFor = (outcome: GiveOutcome, input: GiveInput): Receipt => ({ id: outcome.id, title: outcome.causeName, amount: input.amount, date: outcome.date, ref: outcome.ref, causeName: outcome.causeName,
+  repeat: false, has80G: !!input.pan, panLast4: outcome.panLast4 });
+
 export function useGive() {
   const s = useStore();
+  const pay = usePayDonation();
   const give = useCallback(async (input: GiveInput, opts?: { fail?: boolean }): Promise<GiveOutcome> => {
+    if (pay) {
+      // Live: a one-time gift through a Razorpay payment page. Monthly giving is not offered yet.
+      if (input.repeat) throw new Error('Monthly giving is coming soon.');
+      const { donationId, url } = await pay.start({ amount: input.amount, causeId: input.causeId });
+      await WebBrowser.openAuthSessionAsync(url, PAYMENT_RETURN);
+      const status = await pay.check(donationId).catch(() => 'pending' as const);
+      const outcome: GiveOutcome = { id: donationId, status, amount: input.amount, causeId: input.causeId, causeName: causeName(input.causeId), repeat: false,
+        date: new Date().toISOString(), ref: `MGF-${donationId.slice(-8).toUpperCase()}` };
+      update(st => ({ outcomes: { ...st.outcomes, [outcome.id]: outcome }, lastGive: input, ...(status === 'success' ? { receipts: [receiptFor(outcome, input), ...st.receipts] } : {}) }));
+      return outcome;
+    }
     await pause(900);
     const ist = new Date(Date.now() + IST);
     const ref = `MGF-${ist.getUTCFullYear()}-${pad(ist.getUTCMonth() + 1)}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
@@ -296,15 +326,22 @@ export function useGive() {
       return next;
     });
     return outcome;
-  }, []);
+  }, [pay]);
   return { give, lastInput: s.lastGive };
 }
 
 /** null = not found. */
-export function useGiveOutcome(id: string | undefined): GiveOutcome | null {
+export function useGiveOutcome(id: string | undefined): GiveOutcome | null | undefined {
   const s = useStore();
-  return id ? s.outcomes[id] ?? null : null;
+  const server = useDonationStatus(id);
+  const local = id ? s.outcomes[id] : undefined;
+  // Live: the server's status wins, so a webhook or a later check moves "pending" on by itself.
+  if (server) return { ...(local ?? { id: server.id, amount: server.amount, causeId: '', causeName: server.purposeName, repeat: false, date: new Date().toISOString(), ref: `MGF-${server.id.slice(-8).toUpperCase()}` }), status: server.status };
+  if (local) return local;
+  return server === undefined && isServerId(id) ? undefined : null;
 }
+/** A Razorpay donation id (not a mock `give-…` id) may still be loading from the server. */
+const isServerId = (id: string | undefined) => !!id && !id.startsWith('give-');
 
 /** The monthly gift. `gift` is null when the person has none. */
 export function useGift() {

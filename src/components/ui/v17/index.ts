@@ -1,5 +1,5 @@
 export { T, type TProps, type TVariant } from './Text';
-export { Button, MoreLink, Option, OptionGrid, Chip, Input, Toggle, TimePill, DateTile, Tick, Badge, NumDot, Stepper, Skeleton, CircleButton, SearchBar, Segments, type ButtonProps, type OptionProps, type InputProps } from './controls';
+export { Button, MoreLink, Option, OptionGrid, Chip, Input, Toggle, TimePill, Tag, DateTile, Tick, Badge, NumDot, Stepper, Skeleton, CircleButton, SearchBar, Segments, type ButtonProps, type OptionProps, type InputProps } from './controls';
 export { Card, CardRows, ListRow, FactRow, LeadMark, type ListRowProps } from './rows';
 export { LampRing, type LampRingProps } from './LampRing';
 export { PlaceHalo, HallBackground, FeatureBlock } from './backgrounds';

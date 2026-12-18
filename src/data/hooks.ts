@@ -45,6 +45,8 @@ export const useContactInfo = live?.useContactInfo ?? mock.useContactInfo;
 export const useParampara = live?.useParampara ?? mock.useParampara;
 export const useDonationOptions = live?.useDonationOptions ?? mock.useDonationOptions;
 export const useCreateDonation = live?.useCreateDonation ?? mock.useCreateDonation;
+export const usePayDonation: () => ReturnType<typeof import('./hooks.live').usePayDonation> = live?.usePayDonation ?? mock.usePayDonation;
+export const useDonationStatus: (id: string | undefined) => ReturnType<typeof import('./hooks.live').useDonationStatus> = live?.useDonationStatus ?? mock.useDonationStatus;
 export const usePracticeAudio = live?.usePracticeAudio ?? mock.usePracticeAudio;
 export const useExternalLinks = live?.useExternalLinks ?? mock.useExternalLinks;
 export const useOpenWhatsApp = live?.useOpenWhatsApp ?? mock.useOpenWhatsApp;
@@ -65,3 +67,12 @@ export const usePracticeUnlocks = live?.usePracticeUnlocks ?? mock.usePracticeUn
 export const useSetMockPracticeUnlock = live?.useSetMockPracticeUnlock ?? mock.useSetMockPracticeUnlock;
 export const useVakyamCatalogue = live?.useVakyamCatalogue ?? mock.useVakyamCatalogue;
 export const useSeriesNotification = live?.useSeriesNotification ?? mock.useSeriesNotification;
+// Round 2
+export const useMeditationAccess = live?.useMeditationAccess ?? mock.useMeditationAccess;
+export const useRegisterForMeditation = live?.useRegisterForMeditation ?? mock.useRegisterForMeditation;
+export const useDemoAdvanceMeditation = live?.useDemoAdvanceMeditation ?? mock.useDemoAdvanceMeditation;
+export const useReflectionNote = live?.useReflectionNote ?? mock.useReflectionNote;
+export const useSaveReflectionNote = live?.useSaveReflectionNote ?? mock.useSaveReflectionNote;
+export { REFLECTION_MAX } from './hooks.mock';
+export const useContactPrefill = live?.useContactPrefill ?? mock.useContactPrefill;
+export const useSubmitSanghaForm = live?.useSubmitSanghaForm ?? mock.useSubmitSanghaForm;

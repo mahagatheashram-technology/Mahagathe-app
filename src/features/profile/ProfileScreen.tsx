@@ -15,7 +15,7 @@ import { useToast } from './Toast';
 type Sheet = null | 'time' | 'language' | 'account' | 'delete' | 'edit' | 'morning';
 const NOTIFICATIONS: { key: keyof NotificationPrefs; label: string; timing: string }[] = [
   { key: 'practiceReminder', label: 'Daily sitting', timing: '6:00 AM' },
-  { key: 'dailyVakyam', label: 'Mahamuni’s word', timing: '7:00 AM' },
+  { key: 'dailyVakyam', label: 'Venerable Mahamuni’s word', timing: '7:00 AM' },
   { key: 'registeredEvents', label: 'Gatherings I’m going to', timing: 'The day before' },
 ];
 
@@ -92,11 +92,11 @@ export default function ProfileScreen() {
       />
       <BottomSheet
         visible={sheet === 'morning'}
-        title="Mahamuni’s word"
+        title="Venerable Mahamuni’s word"
         onClose={() => setSheet(null)}
       >
         <AppText>
-          Mahamuni’s word arrives at 7:00 AM. You can turn this reminder on or
+          Venerable Mahamuni’s word arrives at 7:00 AM. You can turn this reminder on or
           off in Profile.
         </AppText>
         <Button label="Done" variant="quiet" onPress={() => setSheet(null)} />

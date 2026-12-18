@@ -22,7 +22,7 @@ export function LineageCard() {
       <View style={{ flex: 1 }}>
         <LibraryHeading size={19}>Our lineage</LibraryHeading>
         <LibraryText style={{ fontSize: 14, lineHeight: 21.7, color: c.text2 }}>
-          Seventy heads of the Paramparā, from the founding ācārya to the Most Venerable Mahamuni
+          Seventy heads of the Paramparā, from the founding ācārya to Venerable Mahamuni
         </LibraryText>
       </View>
     </LibraryRow>

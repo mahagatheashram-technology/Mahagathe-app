@@ -49,9 +49,9 @@ On 13 Dec 2026 the product owner adopted the analyst's recommendation for every 
 | MHB-09 / 10 | Done: episode 4 onward shows the sign-in invitation. Convex withholds the text from Explorers, including through the season list | `10_episode4_guest.jpg`, `11_series_guest.jpg`, Convex test |
 | MHB-11 | Done: after sign-in, the phone's progress is sent to the account once | `hooks.live.ts` `useSendDeviceReading` |
 | MHB-12 | Done (D03) | — |
-| NOT-01 – 03 | **Partly done.** The setting (7 PM default, time chosen in Profile), both messages and the deep link are built and tested. Sending them needs `expo-notifications`, which this branch does not install. | `data/readingReminder.ts` · `45_profile_member_bottom.jpg` |
+| NOT-01 – 03 | Built 17 Dec 2026, still to be confirmed on a phone. The phone schedules one daily reading reminder (7 PM unless changed) and the message follows the reading place. No push server | `data/reminderPlan.ts`, `features/reminders/ReminderSync.tsx` |
 | NOT-04 | Done for the link. Explorers past episode 3 are sent to the sign-in invitation | `readingReminderMessage()` |
-| NOT-05 | **Waiting on `expo-notifications`**: the permission prompt and turning reminders off at the system level | — |
+| NOT-05 | Built 17 Dec 2026, still to be confirmed on a phone. The phone asks once on Home. Without permission nothing is scheduled, the switches show off, and turning one on opens the phone’s settings | `data/notifications.ts` |
 | NOT-06 | Done: no Mananam reminder exists | — |
 | ACC-01 | Done: the player, checklist, done screen and Mandala need an account (direct links too). Convex audio already required one | `signin/MembersOnly.tsx` |
 | ACC-02 | Done: Explorers see the practice information | `30_practice_guest_fixed.jpg` |
@@ -89,4 +89,4 @@ On 13 Dec 2026 the product owner adopted the analyst's recommendation for every 
 
 - **Sitting time.** Time counts only while the player is playing. Locking the phone or leaving the app can pause JavaScript timers, so that time is not counted. Pause, background, offline and day-boundary rules still need a decision (brief §07).
 - **Backend sitting length.** `mandala.completeToday` does not yet check that 15 minutes passed. A `startSitting` record plus a minimum-duration check is the proposed follow-up.
-- **Notifications.** Adding `expo-notifications` (Expo Go supports local notifications) wires NOT-01 to NOT-05 to the existing setting and messages.
+- **Notifications.** Daily reminders are scheduled on the phone. Announcements sent by the team would need a push service (Firebase keys and a sending tool).

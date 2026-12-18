@@ -3,18 +3,19 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
-import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, Slot, T, TabHeader } from '@/components/ui/v17';
+import { Button, Card, CardRows, DateTile, ImageSlot, ListRow, Screen, SectionTitle, Sheet, Skeleton, T, TabHeader } from '@/components/ui/v17';
 import {
-  photos, useComingUp, useNextGathering, useProgrammes, useVibhagas, type Vibhaga,
+  photos, sevaCovers, useComingUp, useNextGathering, useProgrammes, useVibhagas, type Vibhaga,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Area, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { istDate, plainTime } from '../format';
 import { audience } from './format';
+import { openWhatsAppGroup } from '../whatsappGroup';
 import { CalRow } from './parts';
 
 /**
- * Sangha (green): the community application, actual upcoming gatherings (hidden when there are none, S42.04),
+ * Sangha (green): the community WhatsApp group, actual upcoming gatherings (hidden when there are none, S42.04),
  * programmes, seva and giving. Gatherings are informational: no registration or RSVP (S-REG).
  */
 export function SanghaScreen() {
@@ -32,7 +33,7 @@ export function SanghaScreen() {
   return <Screen place="sangha">
     <TabHeader title="Sangha" />
     <T variant="body" color={colors.meta} style={styles.intro}>Grow in understanding through learning, practice and participation in the larger community. Recognise the value of others and contribute to a caring and compassionate environment.</T>
-    <Button label="Apply to Join the Community" style={styles.apply} onPress={() => router.push('/join')} />
+    <Button label="Apply to Join the Community" style={styles.apply} accessibilityLabel="Apply to Join the Community, opens WhatsApp" onPress={() => { void openWhatsAppGroup(); }} />
     {next === undefined ? <Card style={styles.card}>
       <View style={styles.next}>
         <Skeleton width={Z.dateWidth} height={Z.badge} />
@@ -74,15 +75,15 @@ export function SanghaScreen() {
     </View>
 
     <SectionTitle>Our seva</SectionTitle>
-    <T variant="meta" style={styles.sevaIntro}>Four kinds of service the sangha does each week.</T>
+    <T variant="meta" style={styles.sevaIntro}>Eight programmes of care in action.</T>
     <View style={styles.sevaGrid}>
       {(vibhagas ?? []).map(v => <Pressable key={v.id} accessibilityRole="button" accessibilityLabel={`${v.name}, ${v.tagline}. How to help`} onPress={() => setSeva(v)} style={styles.sevaCell}>
         <Card padded={false} style={styles.sevaCard}>
-          <Image source={photos[v.photo]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
+          {sevaCovers[v.id] ?? (v.photo && photos[v.photo]) ? <Image source={sevaCovers[v.id] ?? photos[v.photo!]} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.sevaPhoto} />
+            : <View style={[styles.sevaPhoto, { backgroundColor: place('sangha').soft }]} />}
           <View style={styles.sevaBody}>
             <T variant="item">{v.name}</T>
             <T variant="meta">{v.tagline}</T>
-            <View style={styles.vibhaga}><T variant="caption">Vibhāga:</T><Slot label="vibhāga" /></View>
             <View style={styles.help}><T variant="caption" color={colors.text} style={{ fontFamily: fonts.uiSemibold }}>How to help</T><Icon name="chevronRight" size={S.header - 2} color={colors.text} strokeWidth={2.4} /></View>
           </View>
         </Card>
@@ -97,10 +98,11 @@ export function SanghaScreen() {
         <T variant="item">{seva.tagline}</T>
         <T variant="body">{seva.about}</T>
         {seva.contribution ? <><T variant="item">Our contribution</T><T variant="body">{seva.contribution}</T></> : null}
-        <View style={styles.vibhaga}><T variant="meta">Vibhāga:</T><Slot label="vibhāga" /></View>
-        <Slot label="actual impact, verified figures" />
-        <Button label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
-        <Button kind="secondary" label="Close" onPress={() => setSeva(null)} />
+        {/* R2-SEV-01: no Vibhāga label on the initiative cards or this detail. Impact figures per programme: still with the team. */}
+        <Button label="Register to volunteer" onPress={() => { setSeva(null); void openWhatsAppGroup(); }} />
+        <T variant="meta" style={styles.volunteerNote}>Opens our sevaks’ WhatsApp group.</T>
+        <Button kind="secondary" label="Donate" onPress={() => { const id = seva.id; setSeva(null); router.push({ pathname: '/give', params: { purpose: id } }); }} />
+        <Button kind="tertiary" label="Close" onPress={() => setSeva(null)} />
       </> : null}
     </Sheet>
   </Screen>;
@@ -116,7 +118,7 @@ const styles = StyleSheet.create({
   sevaGrid: { marginHorizontal: S.gutter, flexDirection: 'row', flexWrap: 'wrap', gap: S.cardGap },
   sevaCell: { width: '47.5%', flexGrow: 1 }, sevaCard: { overflow: 'hidden', flex: 1 },
   sevaPhoto: { height: G.cardPhoto, width: '100%' }, sevaBody: { padding: S.row, gap: S.xxs },
-  vibhaga: { flexDirection: 'row', alignItems: 'center', gap: S.xs, flexWrap: 'wrap' },
+  volunteerNote: { textAlign: 'center' },
   help: { marginTop: S.sm, flexDirection: 'row', alignItems: 'center', gap: S.xxs },
   give: { marginHorizontal: S.gutter, marginTop: S.row, marginBottom: S.sectionTop - S.xs },
 });

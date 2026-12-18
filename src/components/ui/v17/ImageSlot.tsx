@@ -24,6 +24,8 @@ export type ImageSlotProps = {
  */
 export function ImageSlot({ caption, icon = 'image', place = 'none', ratio = Z.imageRatio, height, width, radius = 'card', compact = false, style }: ImageSlotProps) {
   const theme = useTheme(); const { accent, soft } = theme.place(place);
+  // Release builds show only the soft colour: no dashed edge, icon or caption naming the missing picture.
+  if (!__DEV__) return <View accessible={false} style={[{ backgroundColor: soft, borderRadius: radius === 'card' ? R.card : radius === 'control' ? R.control : 0 }, height != null ? { height } : { aspectRatio: ratio }, width != null && { width }, radius === 'none' && styles.bleed, style]} />;
   return <View accessible accessibilityRole="image" accessibilityLabel={caption}
     style={[styles.box, { backgroundColor: soft, borderColor: `${accent}${Z.imageEdgeAlpha}`, borderRadius: radius === 'card' ? R.card : radius === 'control' ? R.control : 0 }, height != null ? { height } : { aspectRatio: ratio }, width != null && { width, paddingHorizontal: S.xs }, radius === 'none' && styles.bleed, style]}>
     <Icon name={icon} size={compact ? Z.icon : Z.imageIcon} color={accent} strokeWidth={1.6} />

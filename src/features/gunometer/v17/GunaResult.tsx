@@ -8,10 +8,10 @@ import { GunaRope } from './GunaRope';
 import { GunaShareCard } from './GunaShareCard';
 import { gunaMark, gunaMeaning, gunaReassurance, gunaTitle } from './copy';
 import { Icon } from '@/components/ui/Icon';
-import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, Slot, T } from '@/components/ui/v17';
+import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, T } from '@/components/ui/v17';
 import { formatDay, retakeGunometer, useGunaFullResult } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Guna, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
+import { fonts, v17GunaText, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 /** `/gunometer/result`: first run ends in "Continue to Home"; `?from=profile|wisdom` is the returning view. */
 export function GunaResult() {
@@ -21,13 +21,13 @@ export function GunaResult() {
   const card = useRef<ComponentRef<typeof View>>(null); const lock = useRef(false);
   if (!result) return <Redirect href="/gunometer/intro" />;
   const returning = from === 'profile' || from === 'wisdom';
-  const strand = v17Guna[mode][result.dominant]; const { meaning, shows } = gunaMeaning(result.dominant);
+  const strand = v17GunaText[mode][result.dominant]; const { meaning, shows } = gunaMeaning(result.dominant);
   const share = async () => {
     if (lock.current) return; lock.current = true; setSharing(true); setMessage(null);
     let uri: string | undefined;
     try {
       if (Platform.OS !== 'web' && await Sharing.isAvailableAsync()) {
-        uri = await captureRef(card, { format: 'png', quality: 1, result: 'tmpfile', width: W.shareCaptureWidth, height: W.shareCaptureHeight });
+        uri = await captureRef(card, { format: 'png', quality: 1, result: 'tmpfile' });
         await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share your guna' });
       } else {
         // Browsers cannot hand an image to a share sheet here: share the words instead.
@@ -68,7 +68,7 @@ export function GunaResult() {
       {shows.map(line => <View key={line} style={styles.bullet}><T variant="body">•</T><T variant="body" style={{ flex: 1 }}>{line}</T></View>)}
     </Card></View>
     <T variant="meta" style={styles.reassure}>{gunaReassurance}</T>
-    <View style={styles.slot}><Slot label="Guru Vākyams and practices for this guna, approved by the team" /></View>
+    {/* R2-GUN-02: no internal approval statement on the result. */}
     {message ? <T variant="meta" accessibilityRole="alert" color={colors.redText} style={styles.message}>{message}</T> : null}
     <View style={{ flexGrow: 1, minHeight: S.sectionTop }} />
     <View pointerEvents="none" style={styles.offscreen}><View ref={card} collapsable={false}><GunaShareCard result={result} /></View></View>
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   rope: { paddingHorizontal: W.textPad, paddingTop: S.row }, private: { flexDirection: 'row', gap: S.lg, alignItems: 'center', paddingHorizontal: W.textPad, paddingTop: S.md },
   card: { paddingHorizontal: S.gutter, paddingTop: S.actionTop - S.xs }, meaning: { marginTop: S.sm }, shows: { marginTop: S.input }, bullet: { flexDirection: 'row', gap: S.md, paddingLeft: S.sm },
   pair: { flexDirection: 'row', justifyContent: 'space-between' }, centre: { alignSelf: 'center' }, message: { paddingHorizontal: S.gutter, paddingTop: S.row },
-  reassure: { paddingHorizontal: W.textPad, paddingTop: S.input }, slot: { paddingHorizontal: S.gutter, paddingTop: S.input },
+  reassure: { paddingHorizontal: W.textPad, paddingTop: S.input },
   sheetPrimary: { marginTop: S.gutter }, close: { alignSelf: 'flex-end' },
   offscreen: { position: 'absolute', left: -W.shareWidth * 2, top: 0 },
 });

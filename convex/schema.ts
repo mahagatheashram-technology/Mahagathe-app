@@ -9,6 +9,52 @@ export default defineSchema({
   series: defineTable({ slug: v.string(), ...V14.seriesFields }).index('by_slug', ['slug']),
   seriesAccess: defineTable({ userId: v.id('users'), seriesId: v.id('series'), grantedAt: v.number() }).index('by_user', ['userId']).index('by_user_series', ['userId', 'seriesId']),
   practiceUnlocks: defineTable({ userId: v.id('users'), dhyanbhaari: v.boolean() }).index('by_user', ['userId']),
+  meditationAccess: defineTable({
+    userId: v.id("users"),
+    /** "samatha-meditation" or "dhyanbhaari": the form this registration came from. Optional for rows made before tags. */
+    tag: v.optional(V.formTag),
+    practice: V.meditationPractice,
+    status: V.meditationStatus,
+    ...V.meditationRegistration.fields,
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    decidedBy: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_practice", ["userId", "practice"])
+    .index("by_practice_status", ["practice", "status"]),
+  meditationAccessAudit: defineTable({
+    userId: v.id("users"),
+    practice: V.meditationPractice,
+    actorId: v.id("users"),
+    from: V.meditationStatus,
+    to: V.meditationStatus,
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_actor", ["actorId"]),
+  /** Sangha programme registrations and community applications, tagged by form. */
+  sanghaForms: defineTable({
+    userId: v.id("users"),
+    tag: V.formTag,
+    programmeId: v.optional(v.string()),
+    ...V.sanghaForm.fields,
+    consent: v.literal(true),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_tag_programme", ["userId", "tag", "programmeId"])
+    .index("by_tag", ["tag"]),
+  reflectionNotes: defineTable({
+    userId: v.id("users"),
+    episodeId: v.id("episodes"),
+    text: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_episode", ["userId", "episodeId"]),
   serverClock: defineTable({
     key: v.literal("clock"),
     updatedAt: v.number(),
@@ -17,6 +63,7 @@ export default defineSchema({
     clerkId: v.string(),
     tokenIdentifier: v.string(),
     phoneMasked: v.optional(v.string()),
+    emailMasked: v.optional(v.string()),
     staffRoles: v.array(V.staffRole),
     createdAt: v.number(),
   })

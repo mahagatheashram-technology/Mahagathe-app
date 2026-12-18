@@ -3,13 +3,12 @@ import { v, ConvexError } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { getUser, requireConsentedUser, hasPracticeUnlock } from "./lib/auth";
+import { getUser, requireConsentedUser, practiceAllowed } from "./lib/auth";
 import { needPublished, isPublished, sourceApproved } from "./lib/content";
 import {
   dayKey,
   mandalaRule,
   mandalaProgress,
-  canAccessPractice,
   MANDALA_TIMEZONE,
   MANDALA_RULES_VERSION,
 } from "./lib/logic";
@@ -83,13 +82,8 @@ export const start = mutation({
       !sourceApproved(await ctx.db.get(practice.sourceId))
     )
       throw new ConvexError("This practice is unavailable.");
-    if (
-      !canAccessPractice(
-        practice.access,
-        await hasPracticeUnlock(ctx, user, practice),
-      )
-    )
-      throw new ConvexError("Enrollment is required.");
+    if (!(await practiceAllowed(ctx, user, practice)))
+      throw new ConvexError("Practice access is approved by Mahagathe after the introductory session.");
     const now = Date.now();
     const day = dayKey(now);
     const existing = await ctx.db
@@ -214,10 +208,7 @@ export const completeToday = mutation({
       !isPublished(practice) ||
       !practice.sourceId ||
       !sourceApproved(await ctx.db.get(practice.sourceId)) ||
-      !canAccessPractice(
-        practice.access,
-        await hasPracticeUnlock(ctx, user, practice),
-      )
+      !(await practiceAllowed(ctx, user, practice))
     ) {
       throw new ConvexError("Practice access is required.");
     }

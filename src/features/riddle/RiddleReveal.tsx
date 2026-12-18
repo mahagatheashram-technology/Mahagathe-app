@@ -31,7 +31,6 @@ export function RiddleReveal({ riddle, size = 'title', hideSource = false }: { r
       <T variant="item" style={styles.think}>Think about it</T>
       <T variant="body" color={colors.meta} style={styles.reflection}>{riddle.reflection}</T>
     </> : null}
-    {riddle.reviewStatus ? <T variant="caption" style={styles.think}>For review · {riddle.reviewStatus}</T> : null}
   </View>;
 }
 const styles = StyleSheet.create({

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, useWindowDimensions, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { colors, fonts } from '@/theme/tokens';
@@ -71,6 +72,21 @@ const METRICS: { prefix: string; ascent: number; descent: number }[] = [
   { prefix: 'Mukta', ascent: 1.13, descent: 0.532 },
 ];
 
+/**
+ * R2-MHB-03: Eczar has no precomposed glyphs for the IAST letters with a dot below or above (ṛ ṝ ḷ ḹ ṅ ṭ ḍ ṇ ṣ ṃ ḥ
+ * and capitals), but it does have the combining marks with mark positioning. Android and web compose them from the
+ * marks by themselves; iOS instead swaps in a system font, which sits at another height and can clip. Sending these
+ * letters as base + combining mark (their canonical decomposition, so the text and its spelling are unchanged) lets
+ * Eczar draw them everywhere. ā ī ū ñ ś and the rest are in the font and are left alone.
+ */
+const ECZAR_MISSING = /[ṛṝḷḹṅṭḍṇṣṃḥṚṜḶḸṄṬḌṆṢṂḤ]/g;
+export const forEczar = (text: string) => text.replace(ECZAR_MISSING, c => c.normalize('NFD'));
+function eczarChildren(children: ReactNode): ReactNode {
+  if (typeof children === 'string') return forEczar(children);
+  if (Array.isArray(children)) return children.map(c => (typeof c === 'string' ? forEczar(c) : c));
+  return children;
+}
+
 function iosBaselineFix(style: TextStyle, scale: number): TextStyle | null {
   const { fontFamily, fontSize, lineHeight } = style;
   if (!fontFamily || !fontSize || !lineHeight) return null;
@@ -92,12 +108,14 @@ export function AppText({ variant = 'body', color, style, ...rest }: Props) {
   const { fontScale } = useWindowDimensions();
   const composed = [textVariants[variant], color ? { color } : null, style];
   const scale = rest.allowFontScaling === false ? 1 : Math.min(fontScale, rest.maxFontSizeMultiplier ?? 1.6);
-  const fix = Platform.OS === 'ios' ? iosBaselineFix(StyleSheet.flatten(composed) ?? {}, scale) : null;
+  const flat = StyleSheet.flatten(composed) ?? {};
+  const fix = Platform.OS === 'ios' ? iosBaselineFix(flat, scale) : null;
+  const eczar = typeof flat.fontFamily === 'string' && flat.fontFamily.startsWith('Eczar');
   return (
     <Text
       maxFontSizeMultiplier={1.6}
       {...rest}
       style={fix ? [...composed, fix] : composed}
-    />
+    >{eczar ? eczarChildren(rest.children) : rest.children}</Text>
   );
 }

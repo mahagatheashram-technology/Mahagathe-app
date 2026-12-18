@@ -8,14 +8,16 @@
  *
  * Query hooks return `undefined` while loading and `null` for none.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { isLiveBackend } from '../backend';
 import { useClock } from '../clock';
 import { useAnswerYaksha, useMandala, useProfile, useSession, useTodayPractice, useTodayYaksha, useUpdateProfile } from '../hooks';
-import type { AgeBand, YakshaQuestion } from '../types';
+import type { AgeBand, AuthProvider, YakshaQuestion } from '../types';
+import { normaliseEmail } from '../email';
+import { usePracticeAccess, type PracticeAccessState } from './practice';
 
 // ───────────────────────────── Onboarding (device-local) ─────────────────────────────
 
@@ -91,27 +93,54 @@ export async function requestGuardianConsent(phone: string): Promise<void> {
 
 // ───────────────────────────── Signing in ─────────────────────────────
 
+/** Set by a sign-in; cleared once the onboarding answers have been copied into the new account. */
+let carryPending = false;
+/**
+ * Mounted once at the root. Right after sign-in the account is still being created (profiles.upsertFromIdentity),
+ * so writing to it then fails. This waits until the profile exists, then copies the onboarding name and age over, once.
+ */
+export function useOnboardingCarryOver() {
+  const profile = useProfile(); const updateProfile = useUpdateProfile(); const onboarding = useOnboarding();
+  useEffect(() => {
+    if (!carryPending || !profile || !onboarding) return;
+    carryPending = false;
+    const patch = { ...(onboarding.name ? { displayName: onboarding.name } : {}), ...(onboarding.ageBand ? { ageBand: profileAgeBand(onboarding.ageBand) } : {}) };
+    if (Object.keys(patch).length) void updateProfile(patch).catch(() => { /* Best effort; Profile can correct it. */ });
+  }, [profile, onboarding, updateProfile]);
+}
+
 export const MOCK_WRONG_CODE = '000000';
 export type VerifyResult = 'ok' | 'wrong' | 'merge';
 export type MergeChoice = 'account' | 'guest';
 export type SignInFlow = {
+  /** Phone OTP, kept for later (SMS needs a paid Clerk plan). */
   sendCode: (phone: string) => Promise<void>;
-  verifyCode: (code: string, phone: string) => Promise<VerifyResult>;
+  sendEmailCode: (email: string) => Promise<void>;
+  /** `identifier` is the phone or email the code went to. */
+  verifyCode: (code: string, identifier: string) => Promise<VerifyResult>;
+  withProvider: (provider: AuthProvider) => Promise<VerifyResult | 'cancelled'>;
 };
 export function useSignInFlow(): SignInFlow {
-  const { sendOtp, verifyOtp } = useSession();
-  const updateProfile = useUpdateProfile();
+  const { sendOtp, sendEmailCode: sendEmail, verifyOtp, signInWithProvider } = useSession();
+  /** After any successful sign-in: the onboarding name and age are carried over once the account exists (see useOnboardingCarryOver). */
+  const afterSignIn = useCallback(async (identifier: string): Promise<VerifyResult> => {
+    carryPending = true;
+    setters.setSeen(true);
+    // Mock: a phone ending in 0, or an email whose name ends in 0, already has lamps.
+    return !isLiveBackend && /0(@|$)/.test(identifier.replace(/\s/g, '')) ? 'merge' : 'ok';
+  }, []);
   const sendCode = useCallback(async (phone: string) => { await sendOtp(`+91${tenDigits(phone)}`); }, [sendOtp]);
-  const verifyCode = useCallback(async (code: string, phone: string): Promise<VerifyResult> => {
+  const sendEmailCode = useCallback(async (email: string) => { await sendEmail(normaliseEmail(email)); }, [sendEmail]);
+  const verifyCode = useCallback(async (code: string, identifier: string): Promise<VerifyResult> => {
     if (!isLiveBackend && code === MOCK_WRONG_CODE) { await delay(); return 'wrong'; }
     if (!(await verifyOtp(code))) return 'wrong';
-    if (snapshot?.name || snapshot?.ageBand) {
-      try { await updateProfile({ ...(snapshot.name ? { displayName: snapshot.name } : {}), ...(snapshot.ageBand ? { ageBand: profileAgeBand(snapshot.ageBand) } : {}) }); } catch { /* Profile sync is best effort. */ }
-    }
-    setters.setSeen(true);
-    return !isLiveBackend && phone.replace(/\D/g, '').endsWith('0') ? 'merge' : 'ok';
-  }, [verifyOtp, updateProfile]);
-  return useMemo(() => ({ sendCode, verifyCode }), [sendCode, verifyCode]);
+    return afterSignIn(identifier);
+  }, [verifyOtp, afterSignIn]);
+  const withProvider = useCallback(async (provider: AuthProvider) => {
+    if ((await signInWithProvider(provider)) === 'cancelled') return 'cancelled' as const;
+    return afterSignIn(provider);
+  }, [signInWithProvider, afterSignIn]);
+  return useMemo(() => ({ sendCode, sendEmailCode, verifyCode, withProvider }), [sendCode, sendEmailCode, verifyCode, withProvider]);
 }
 /** Both sides of the Merge screen. Mock values; the backend returns the real counts. */
 export type MergeOffer = { name?: string; account: { lamps: number; lastPractised: string }; guest: { lamps: number } };
@@ -165,16 +194,20 @@ export function riddleShareText(riddle: Pick<Riddle, 'question' | 'answer' | 'so
 
 // ───────────────────────────── Home ─────────────────────────────
 
-export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string; /** ACC-03: Explorers see the practice but sign in to begin it. */ guest?: boolean };
+export type HomeLamps = { lit: number; todayDone: boolean; firstDay: boolean; practiceTitle: string; /** ACC-03: Explorers see the practice but sign in to begin it. */ guest?: boolean;
+  /** R2-HOM-02: the Samatha access state, the same one Practice shows. */ access?: PracticeAccessState };
 /** Lamps count only for people who can store personal data; a guest starts on the first-day Home. */
 export function useHomeLamps(): HomeLamps {
   const { canUsePersonalFeatures } = useSession();
   const mandala = useMandala(); const practice = useTodayPractice();
+  const access = usePracticeAccess().samatha;
   return useMemo(() => {
-    const lit = canUsePersonalFeatures ? mandala?.sittingsDone ?? 0 : 0;
-    const todayDone = canUsePersonalFeatures && !!mandala?.todayComplete;
-    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures };
-  }, [canUsePersonalFeatures, mandala, practice]);
+    // Lamps show only once Samatha access is approved (R2-MED-01).
+    const counts = canUsePersonalFeatures && access === 'approved';
+    const lit = counts ? mandala?.sittingsDone ?? 0 : 0;
+    const todayDone = counts && !!mandala?.todayComplete;
+    return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures, access };
+  }, [canUsePersonalFeatures, mandala, practice, access]);
 }
 /** "Wednesday, 18 November" from the app clock. */
 export function useTodayLabel(): string {

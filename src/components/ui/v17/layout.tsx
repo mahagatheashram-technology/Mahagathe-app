@@ -66,6 +66,8 @@ export function FlowText({ parts, variant = 'meta', color, style }: { parts: (st
 }
 export function Slot({ label, style, color }: { label: string; style?: StyleProp<ViewStyle>; color?: string }) {
   const { colors } = useTheme();
+  // Release builds (testers and the store) never show a placeholder: what is missing is simply left out.
+  if (!__DEV__) return null;
   return <View accessibilityLabel={`Content placeholder: ${label}`} style={[styles.slot, { borderColor: color ?? colors.meta }, style]}><T variant="caption" color={color} style={{ fontFamily: fonts.uiSemibold, fontSize: Z.slotText, lineHeight: Z.slotLineHeight }}>{label}</T></View>;
 }
 /** The exact v17 sheet surface, also exported for embedded previews. */

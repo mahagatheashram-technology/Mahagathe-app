@@ -20,7 +20,44 @@ export const staffRole = v.union(
   v.literal("editor"),
   v.literal("reviewer"),
   v.literal("admin"),
+  /** Round 2 R2-MED-02: confirms introductory-session attendance and grants practice access. */
+  v.literal("practiceApprover"),
 );
+/** R2-MED: the two gated practices. */
+export const meditationPractice = v.union(v.literal("samatha"), v.literal("dhyanbhaari"));
+/** R2-MED: server-authoritative access states, in order. `none` is never stored. */
+export const meditationStatus = v.union(
+  v.literal("none"),
+  v.literal("registered"),
+  v.literal("attendancePending"),
+  v.literal("awaitingApproval"),
+  v.literal("approved"),
+);
+/**
+ * Which form a registration came from, stored on every row so the team can tell them apart in the dashboard:
+ * the two practice registrations and the two Sangha forms.
+ */
+export const formTag = v.union(
+  v.literal("samatha-meditation"),
+  v.literal("dhyanbhaari"),
+  v.literal("sangha-programme"),
+  v.literal("sangha-community"),
+);
+export const sanghaForm = v.object({
+  fullName: v.string(),
+  age: v.number(),
+  mobile: v.optional(v.string()),
+  email: v.optional(v.string()),
+  city: v.string(),
+  guardianName: v.optional(v.string()),
+  guardianMobile: v.optional(v.string()),
+});
+export const meditationRegistration = v.object({
+  name: v.string(),
+  phone: v.string(),
+  email: v.optional(v.string()),
+  city: v.string(),
+});
 export const language = v.union(
   v.literal("en"),
   v.literal("te"),
@@ -75,6 +112,7 @@ export const profileResult = v.object({
   id: v.string(),
   displayName: v.string(),
   phoneMasked: v.string(),
+  emailMasked: v.optional(v.string()),
   ageBand: v.union(ageBand, v.null()),
   roles: v.array(role),
   language,
@@ -185,8 +223,10 @@ export const eventFields = {
 export const vibhagaFields = {
   name: v.string(),
   tagline: v.string(),
-  photo,
+  photo: v.optional(photo),
   about: v.string(),
+  /** Position in the app, as on ayuri.org. */
+  order: v.optional(v.number()),
   vibhaga: v.optional(v.string()),
   headId: v.optional(v.id("users")),
   contribution: v.optional(v.string()),
@@ -210,7 +250,7 @@ export const paramparaFields = {
   milestones: v.array(v.object({ year: v.string(), text: v.string() })),
   sourceId: v.optional(v.id("sources")),
 };
-export const purposeFields = { name: v.string(), tagline: v.string() };
+export const purposeFields = { name: v.string(), tagline: v.string(), order: v.optional(v.number()) };
 export const contactInfo = v.object({ legalName: v.string(), address: v.string(), phone: v.string(), email: v.string() });
 export const settingsFields = {
   contact: v.optional(contactInfo),

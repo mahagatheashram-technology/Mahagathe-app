@@ -7,6 +7,7 @@
  */
 import { useMemo, useSyncExternalStore } from 'react';
 
+import { vakyamDocuments } from '../content/vakyamDocuments';
 import { istDay, useClock } from '../clock';
 import * as fx from '../fixtures';
 import { getState, setState, useMockState } from '../mockStore';
@@ -103,7 +104,7 @@ export const totalVakyams = () => fx.themeSummaries.reduce((sum, t) => sum + t.c
 export const SEARCH_TOPICS = ['Self', 'Work', 'Relationships', 'Dharma'] as const;
 /** "Looking for help with…" tiles (copy S17.06, approved). Each opens a search for its words. */
 export const HELP_TOPICS: { id: HelpTopic; label: string }[] = (Object.keys(HELP_TOPIC_LABELS) as HelpTopic[]).map(id => ({ id, label: HELP_TOPIC_LABELS[id] }));
-export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
+export const SEARCH_EXAMPLES = ['How do I stay calm before an exam?', 'What does Venerable Mahamuni say about anger?', 'I can’t sleep. What helps?'] as const;
 
 /** The topic a query names, if any (spelling-tolerant). */
 export function topicOf(query: string): string | undefined {
@@ -146,6 +147,16 @@ export function searchWisdom(query: string): SearchOutcome {
   return { state: 'none', nearest: best?.hit ?? null };
 }
 export function useWisdomSearchV17(query: string): SearchOutcome { return useMemo(() => searchWisdom(query), [query]); }
+/**
+ * R2-WIS-01: a "Looking for help with" topic lists only the Guru Vākyams the content team tagged with that topic.
+ * No Mahābhārata episodes and no "nearest" substitute: no match is an empty result.
+ */
+export function vakyamsForHelpTopic(topic: HelpTopic): SearchOutcome {
+  const today = istDay(Date.now());
+  const hits = fx.vakyams.filter(v => v.helpTopic === topic && !v.text.startsWith('[') && v.date <= today).sort((a, b) => b.date.localeCompare(a.date)).map(vakyamHit);
+  return hits.length ? { state: 'results', hits } : { state: 'none', nearest: null };
+}
+export function useHelpTopicVakyams(topic: HelpTopic | undefined): SearchOutcome | null { return useMemo(() => (topic ? vakyamsForHelpTopic(topic) : null), [topic]); }
 
 // ───────────────────────────── Gunometer ─────────────────────────────
 
@@ -172,3 +183,15 @@ export async function completeGunometer(answers: Record<string, number>, started
 export function retakeGunometer() { setState(() => ({ gunaProgress: {} })); }
 /** "Not now, go to Home". */
 export function deferGunometer() { if (getState().gunaPrompt !== 'done') setState(() => ({ gunaPrompt: 'later' })); }
+
+// ───────────────────────────── Round 2: Guru Vākya documents ─────────────────────────────
+
+export type { VakyamDocument } from '../content/vakyamDocuments';
+/**
+ * R2-GV-01: the full original Guru Vākya Mananam document behind a Vākyam, bundled with the app (generated from the
+ * delivered PDFs by scripts/content/import_vakya_documents.py). null when a Vākyam has no mapped source: the screen
+ * then shows nothing rather than an unrelated document. Same in mock and live builds; the text is public.
+ */
+export function useVakyamDocument(id: string | undefined): import('../content/vakyamDocuments').VakyamDocument | null {
+  return id ? vakyamDocuments[id] ?? null : null;
+}

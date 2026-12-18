@@ -91,7 +91,7 @@ function AgeBody({ value, onSave, onClose }: { value: OnboardingAgeBand | undefi
   </>;
 }
 
-const DELETED = ['Your lamps, Mandala and guna', 'Saved words, reading place and reminders', 'Your plans; places you hold are released'];
+const DELETED = ['Your practice record and guna', 'Saved words, reading place and reminders', 'Your plans; places you hold are released'];
 /** DeleteAccount sheet: what is deleted, stopped and kept. */
 export function DeleteSheet({ visible, gift, onConfirm, onClose }: { visible: boolean; gift: number | null; onConfirm: () => Promise<void>; onClose: () => void }) {
   return <Sheet visible={visible} onClose={onClose} title="Delete your account?"><DeleteBody gift={gift} onConfirm={onConfirm} onClose={onClose} /></Sheet>;

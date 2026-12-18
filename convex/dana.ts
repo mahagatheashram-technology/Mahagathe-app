@@ -23,6 +23,7 @@ export const purposes = query({
     return {
       purposes: rows
         .filter((row) => isPublished(row))
+        .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
         .map((row) => ({ id: row.slug, name: row.name, tagline: row.tagline })),
       presets: settings?.donationPresets ?? [],
       currency: "INR" as const,
@@ -97,9 +98,9 @@ export const donation = query({
   handler: async (ctx, { id }) => {
     await observeClock(ctx);
     const user = await getUser(ctx);
-    if (!user) return null;
     const row = await ctx.db.get(id);
-    if (!row || row.userId !== user._id) return null;
+    // A guest's one-time gift has no owner: its unguessable id is the key. Signed-in gifts stay private to their giver.
+    if (!row || (row.userId && row.userId !== user?._id)) return null;
     const purpose = await ctx.db.get(row.purposeId);
     return {
       id: row._id,

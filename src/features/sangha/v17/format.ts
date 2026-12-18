@@ -71,3 +71,5 @@ export const giftDay = () => Math.min(28, istDate(new Date().toISOString()).day)
 
 /** S54.09 (pending): 80G is displayed only once the Trust confirms it. Until then no 80G option, line or note shows. */
 export const EIGHTY_G_CONFIRMED = false;
+/** Monthly giving needs Razorpay subscriptions and UPI AutoPay on the Trust's account; until then only one-time gifts. */
+export const MONTHLY_GIVING_OPEN = false;

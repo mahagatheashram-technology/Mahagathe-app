@@ -4,12 +4,14 @@
  * still applies to everything they read. Reminder times and the guest name are device-local here;
  * the backend thread mirrors them in Convex.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo } from 'react';
 
+import { isLiveBackend } from '../backend';
 import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
 import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
-import { READING_REMINDER_DEFAULT } from '../readingReminder';
+import { useNotificationPermission, type NotificationPermission } from '../notifications';
+import { patchReminder, resetReminders, useReminderState, type Reminder, type ReminderState } from '../reminderStore';
 
 // ───────────────────────────── Small formatting helpers ─────────────────────────────
 
@@ -69,7 +71,7 @@ export function useProfileIdentity(): ProfileIdentity | undefined {
     // PRO-02: the band chosen on this phone (onboarding or Edit Profile) keeps its own wording when it matches the account.
     const chosen = onboarding.ageBand && (!signedIn || !profile?.ageBand || profileAgeBand(onboarding.ageBand) === profile.ageBand) ? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label : undefined;
     const label = chosen ?? (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ageBandLabel(ageBand);
-    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked ?? null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
+    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked || profile?.emailMasked || null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
   }, [session.status, signedIn, profile, onboarding, setName]);
 }
 /** Just the avatar letter for tab headers: '' when nobody has given a name yet (the header then draws a person glyph). */
@@ -105,8 +107,10 @@ export function useInvolvement(): Involvement | undefined {
     return {
       practice: { title: mandala?.practiceTitle ?? null, lit: mandala?.sittingsDone ?? 0, total: 40 },
       reading: signedIn && reading && season ? { episodeId: reading.episode.id, title: reading.episode.title, mark: season.devanagari, number: reading.episode.number, total: season.episodeCount } : null,
-      seva: signedIn ? { vibhaga: null, since: null } : null,
-      dana: signedIn ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
+      // Volunteering is through the WhatsApp group; the app has no record of anyone's seva to show.
+      seva: null,
+      // A demo gift only: monthly giving is closed, so a real account has none.
+      dana: signedIn && !isLiveBackend ? { amount: 1001, purpose: 'Bhaṇḍāra', last: '18 Nov', next: '18 Dec' } : null,
       // PRG: programmes take a registration, not a membership; the team follows up (NEW-03.04).
       membership: null,
       guna: guna && taken ? { name: gunaName[guna.dominant], takenOn: `${taken.day} ${taken.month}` } : null,
@@ -131,34 +135,23 @@ export function usePlans(): Plan[] | undefined {
 
 // ───────────────────────────── Reminders ─────────────────────────────
 
-export type Reminder = { /** "HH:mm" 24-hour; null until a time is chosen. */ time: string | null; on: boolean };
-export type Reminders = {
-  daily: Reminder; word: Reminder; gatherings: { on: boolean };
-  /** NOT-01 / D05: the daily Mahābhārata reading reminder, 7 PM unless the person picks another time. */
-  reading: Reminder;
+export type { Reminder } from '../reminderStore';
+export type Reminders = ReminderState & {
+  /** Undefined while it is being read. `unavailable` on the web. */
+  permission: NotificationPermission | undefined;
   setReading: (patch: Partial<Reminder>) => void;
   setDaily: (patch: Partial<Reminder>) => void;
   setWord: (patch: Partial<Reminder>) => void;
-  setGatherings: (on: boolean) => void;
 };
-type ReminderState = Pick<Reminders, 'daily' | 'word' | 'gatherings' | 'reading'>;
-const initialReminders = (): ReminderState => ({ daily: { time: null, on: false }, word: { time: '07:00', on: false }, gatherings: { on: true }, reading: { time: READING_REMINDER_DEFAULT, on: true } });
-let reminders = initialReminders();
-const reminderListeners = new Set<() => void>();
-const subscribeReminders = (l: () => void) => { reminderListeners.add(l); return () => { reminderListeners.delete(l); }; };
-const getReminders = () => reminders;
-function patchReminders(next: Partial<ReminderState>) { reminders = { ...reminders, ...next }; reminderListeners.forEach(l => l()); }
-const setDaily = (patch: Partial<Reminder>) => patchReminders({ daily: { ...reminders.daily, ...patch } });
-const setWord = (patch: Partial<Reminder>) => patchReminders({ word: { ...reminders.word, ...patch } });
-const setGatherings = (on: boolean) => patchReminders({ gatherings: { on } });
-const setReading = (patch: Partial<Reminder>) => patchReminders({ reading: { ...reminders.reading, ...patch } });
-/** Signing out or deleting the account forgets this phone's reminders. */
-const resetReminders = () => patchReminders(initialReminders());
+const setDaily = (patch: Partial<Reminder>) => { void patchReminder('daily', patch); };
+const setWord = (patch: Partial<Reminder>) => { void patchReminder('word', patch); };
+const setReading = (patch: Partial<Reminder>) => { void patchReminder('reading', patch); };
 
-/** Works for guests too (reminders live on the phone). Notification permission is asked elsewhere. */
+/** Works for guests too (reminders live on the phone). `ReminderSync` schedules whatever is chosen here. */
 export function useReminders(): Reminders {
-  const state = useSyncExternalStore(subscribeReminders, getReminders, getReminders);
-  return useMemo(() => ({ ...state, setDaily, setWord, setGatherings, setReading }), [state]);
+  const state = useReminderState();
+  const permission = useNotificationPermission();
+  return useMemo(() => ({ ...state, permission, setDaily, setWord, setReading }), [state, permission]);
 }
 
 // ───────────────────────────── Saved ─────────────────────────────
@@ -174,8 +167,8 @@ export function useAccount(): AccountActions {
   const session = useSession();
   const { deleteAccount: remove } = useAccountActions();
   const signOutSession = session.signOut;
-  const signOut = useCallback(async () => { await signOutSession(); resetReminders(); }, [signOutSession]);
-  const deleteAccount = useCallback(async () => { await remove(); resetReminders(); }, [remove]);
+  const signOut = useCallback(async () => { await signOutSession(); await resetReminders(); }, [signOutSession]);
+  const deleteAccount = useCallback(async () => { await remove(); await resetReminders(); }, [remove]);
   const changePhone = useCallback(async () => { /* The OTP flow in /sign-in confirms the new number. */ }, []);
   return useMemo(() => ({ signOut, deleteAccount, changePhone }), [signOut, deleteAccount, changePhone]);
 }

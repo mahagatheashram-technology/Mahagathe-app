@@ -9,10 +9,12 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { isLiveBackend } from '../backend';
+import { askNotificationPermission, type NotificationPermission } from '../notifications';
 import {
-  useCompleteMandalaDay, useCurrentTime, useMandala, useNotificationPrefs, usePracticeAudio, useProfile,
-  useSetNotificationPref, useStartMandala, useTodayPractice, useUpdateProfile,
+  useCompleteMandalaDay, useCurrentTime, useMandala, useMeditationAccess, useNotificationPrefs, usePracticeAudio, useProfile,
+  useSession, useSetNotificationPref, useStartMandala, useTodayPractice, useUpdateProfile,
 } from '../hooks';
+import type { MeditationStatus } from '../types';
 
 export const TOTAL_LAMPS = 40;
 /** Practices that show the pre-play screen. */
@@ -70,6 +72,31 @@ export const sittingQualifies = (practisedSec: number, requiredSec = qualifyingS
 let demoLit = demo.lit;
 if (demo.reminder) device = { ...device, reminderTime: demo.reminder };
 
+// ───────────────────────────── Round 2: access ─────────────────────────────
+/**
+ * R2-MED / R2-HOM-02: one place that says what Home and Practice may offer. `guest` has no account;
+ * the other states come from the server. `loading` while either is unknown, so no screen flashes the wrong state.
+ */
+/**
+ * Round 2 final handover §3 (17 Dec 2026): Alpha shows the meditation information and registration only. While true, no
+ * one reaches the player, the lamps, the Mandala, Dhyanbhaari or the practice reminder, whatever the server holds.
+ * Set to false for the version that brings guided audio, attendance approval and the 40-day Mandala.
+ */
+export const MEDITATION_REGISTRATION_ONLY = true;
+export type PracticeAccessState = 'loading' | 'guest' | MeditationStatus;
+export type PracticeAccessSummary = { samatha: PracticeAccessState; dhyanbhaari: PracticeAccessState; dhyanbhaariEligible: boolean };
+export function usePracticeAccess(): PracticeAccessSummary {
+  const { status, canUsePersonalFeatures } = useSession();
+  const access = useMeditationAccess();
+  return useMemo(() => {
+    if (status === 'loading') return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
+    if (!canUsePersonalFeatures) return { samatha: 'guest', dhyanbhaari: 'guest', dhyanbhaariEligible: false };
+    if (!access) return { samatha: 'loading', dhyanbhaari: 'loading', dhyanbhaariEligible: false };
+    if (MEDITATION_REGISTRATION_ONLY) return { samatha: access.samatha === 'none' ? 'none' : 'registered', dhyanbhaari: 'none', dhyanbhaariEligible: false };
+    return access;
+  }, [status, canUsePersonalFeatures, access]);
+}
+
 // ───────────────────────────── lamps ─────────────────────────────
 export type PracticeCount = {
   lit: number; total: number;
@@ -119,9 +146,7 @@ export function useChecklist(): Checklist {
 
 // ───────────────────────────── reminder ─────────────────────────────
 const pad = (n: number) => String(n).padStart(2, '0');
-export type ReminderPermission = 'granted' | 'denied' | 'unavailable';
-/** expo-notifications is not part of this milestone, so the choice is stored and no system prompt appears. */
-async function requestReminderPermission(): Promise<ReminderPermission> { return 'unavailable'; }
+export type ReminderPermission = NotificationPermission;
 
 export type ReminderOffer = {
   /** True until the person has answered once. */
@@ -144,7 +169,8 @@ export function useReminderOffer(): ReminderOffer {
     await patchDevice({ reminderAsked: true, reminderTime: time });
     // Signed-in people also get it on their profile. Guests keep the device-only choice.
     try { await updateProfile({ reminderTime: time }); await setPref('practiceReminder', true); } catch { /* Needs an account. */ }
-    return requestReminderPermission();
+    // The next version, when practice opens, must also add this reminder to reminderPlan.ts.
+    return askNotificationPermission();
   }, [time, updateProfile, setPref]);
   const decline = useCallback(() => { setAnswer('no'); void patchDevice({ reminderAsked: true }); }, []);
   return { pending: d.ready && !d.reminderAsked, answer, time, accept, decline };

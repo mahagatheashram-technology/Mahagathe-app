@@ -1,5 +1,6 @@
 /** Live implementation of the screen data contract. Never imports mock fixtures. */
-import { useConvex, useMutation, useQuery } from 'convex/react';
+import { useUser } from '@clerk/clerk-expo';
+import { useAction, useConvex, useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useRef, useEffect, useState } from 'react';
 import { Linking, Platform, Share } from 'react-native';
 
@@ -38,6 +39,7 @@ export function useSetNotificationPref() {
 export function useAccountActions() {
   const client = useConvex();
   const remove = useMutation(api.profiles.deleteAccount);
+  const { user } = useUser();
   const { signOut } = useSession();
   return {
     requestDataExport: async () => {
@@ -49,7 +51,14 @@ export function useAccountActions() {
         URL.revokeObjectURL(url);
       } else await Share.share({ title: result.filename, message: result.json });
     },
-    deleteAccount: async () => { await remove({}); await signOut(); },
+    deleteAccount: async () => {
+      await remove({});
+      try {
+        await user?.delete();
+      } finally {
+        await signOut().catch(() => {});
+      }
+    },
   };
 }
 export function useTodayVakyam() { return useQuery(api.wisdom.today, {}); }
@@ -163,6 +172,19 @@ export function useVolunteerSignup() {
 export function useContactInfo() { return useQuery(api.sangha.contactInfo, {}); }
 export function useParampara() { return useQuery(api.sangha.parampara, {}); }
 export function useDonationOptions() { return useQuery(api.dana.purposes, {}); }
+/** Razorpay one-time gift: `start` returns the payment page; `check` asks Razorpay and settles the donation. */
+export type PaymentStatus = 'pending' | 'success' | 'failed';
+export function usePayDonation(): { start: (input: { amount: number; causeId: string }) => Promise<{ donationId: string; url: string }>; check: (id: string) => Promise<PaymentStatus> } | null {
+  const start = useAction(api.payments.startDonation); const check = useAction(api.payments.checkDonation);
+  return useMemo(() => ({
+    start: (input: { amount: number; causeId: string }) => start(input),
+    check: (id: string) => check({ id: id as Id<'donations'> }),
+  }), [start, check]);
+}
+/** Server state of one gift (reactive, so a webhook settling it updates the screen). undefined while loading. */
+export function useDonationStatus(id: string | undefined) {
+  return useQuery(api.dana.donation, id && !id.startsWith('give-') ? { id: id as Id<'donations'> } : 'skip');
+}
 export function useCreateDonation() {
   const create = useMutation(api.dana.createDonation);
   const attempt = useRef<{ key: string; id: string } | null>(null);
@@ -227,3 +249,41 @@ export function useSeriesAccess(seriesId: string) {
 export function usePracticeUnlocks() { return useQuery(api.v14.practiceUnlocks, {}); }
 export function useSetMockPracticeUnlock() { return useCallback(async (_unlocked: boolean) => { throw new Error('Practice unlock toggles are available only in mock mode.'); }, []); }
 export function useVakyamCatalogue(theme?: VakyamTheme) { return useQuery(api.wisdom.catalogue, { theme }); }
+
+// ───────────────────────────── Round 2: meditation access and reflection notes ─────────────────────────────
+
+export function useMeditationAccess(): import('./types').MeditationAccess | undefined { return useQuery(api.meditation.myAccess, {}); }
+export function useRegisterForMeditation() {
+  const register = useMutation(api.meditation.register);
+  return useCallback(async (practice: import('./types').MeditationPractice, form: import('./types').MeditationRegistration) => register({ practice, form }), [register]);
+}
+/** Approval happens in the backend by authorised staff; the live app never advances access itself. */
+export function useDemoAdvanceMeditation() { return useCallback(async (_practice: import('./types').MeditationPractice) => { throw new Error('Practice access is approved by Mahagathe staff.'); }, []); }
+export function useReflectionNote(episodeId: string | undefined): import('./types').ReflectionNote | null | undefined {
+  const { canUsePersonalFeatures: allowed } = useSession();
+  const note = useQuery(api.itihasa.reflectionNote, allowed && episodeId ? { episodeId } : 'skip');
+  return allowed && episodeId ? note : null;
+}
+export function useSaveReflectionNote() {
+  const save = useMutation(api.itihasa.saveReflectionNote);
+  return useCallback(async (episodeId: string, text: string) => { await save({ episodeId, text }); }, [save]);
+}
+/** R2-REG-01: name from the profile; phone and email from the Clerk account. */
+export function useContactPrefill(): import('./types').ContactPrefill | undefined {
+  const { profile } = useLiveSession();
+  const { isLoaded, user } = useUser();
+  return useMemo(() => {
+    if (profile === undefined || !isLoaded) return undefined;
+    const phone = user?.primaryPhoneNumber?.phoneNumber ?? '';
+    const digits = phone.replace(/\D/g, '');
+    return { fullName: profile?.displayName ?? user?.fullName ?? '', mobile: digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits.length === 10 ? digits : '', email: user?.primaryEmailAddress?.emailAddress ?? '' };
+  }, [profile, isLoaded, user]);
+}
+
+/** NEW-01 / NEW-03: Sangha forms reach the team, tagged by form. */
+export function useSubmitSanghaForm() {
+  const submit = useMutation(api.sangha.submitForm);
+  return useCallback(async (tag: 'sangha-programme' | 'sangha-community', form: import('./types').SanghaFormInput, programmeId?: string) => {
+    await submit({ tag, form, consent: true, ...(programmeId ? { programmeId } : {}) });
+  }, [submit]);
+}

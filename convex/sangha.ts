@@ -1,5 +1,6 @@
 import { observeClock } from "./lib/time";
 import { v, ConvexError } from "convex/values";
+import { internal } from "./_generated/api";
 import { query, mutation } from "./_generated/server";
 import {
   getUser,
@@ -138,7 +139,7 @@ export const vibhagas = query({
       id: v.string(),
       name: v.string(),
       tagline: v.string(),
-      photo: V.photo,
+      photo: v.optional(V.photo),
       vibhaga: v.string(),
       about: v.string(),
       contribution: v.optional(v.string()),
@@ -152,11 +153,12 @@ export const vibhagas = query({
       .collect();
     return rows
       .filter((row) => isPublished(row))
+      .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
       .map((row) => ({
         id: row.slug,
         name: row.name,
         tagline: row.tagline,
-        photo: row.photo,
+        ...(row.photo === undefined ? {} : { photo: row.photo }),
         vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]",
         about: row.about,
         ...(row.contribution === undefined ? {} : { contribution: row.contribution }),
@@ -237,7 +239,7 @@ export const volunteerApply = mutation({
     if (existing) return existing._id;
     const phone = args.phone.replace(/[\s()-]/g, "");
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new ConvexError("Enter a phone number with country code.");
-    return ctx.db.insert("volunteerApplications", {
+    const id = await ctx.db.insert("volunteerApplications", {
       name: boundedText(args.name, "Name", 120),
       phone,
       userId: user._id,
@@ -247,6 +249,8 @@ export const volunteerApply = mutation({
       message: args.message.trim() ? boundedText(args.message, "Message") : "",
       createdAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.alerts.formSubmitted, { form: `volunteer application (${vibhaga.name})`, name: args.name.trim(), id });
+    return id;
   },
 });
 
@@ -300,10 +304,10 @@ export const eventRegistrations = query({
 
 export const vibhaga = query({
   args: { id: v.string() },
-  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: V.photo, about: v.string(), vibhaga: v.string(), contribution: v.optional(v.string()) }), v.null()),
+  returns: v.union(v.object({ id: v.string(), name: v.string(), tagline: v.string(), photo: v.optional(V.photo), about: v.string(), vibhaga: v.string(), contribution: v.optional(v.string()) }), v.null()),
   handler: async (ctx, { id }) => {
     const row = await publishedBySlug(ctx, "vibhagas", id);
-    return row ? { id: row.slug, name: row.name, tagline: row.tagline, photo: row.photo, about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]", ...(row.contribution === undefined ? {} : { contribution: row.contribution }) } : null;
+    return row ? { id: row.slug, name: row.name, tagline: row.tagline, ...(row.photo === undefined ? {} : { photo: row.photo }), about: row.about, vibhaga: row.vibhaga ?? "[Vibhāga, to confirm]", ...(row.contribution === undefined ? {} : { contribution: row.contribution }) } : null;
   },
 });
 export const pathway = query({
@@ -316,4 +320,38 @@ export const pathway = query({
 export const contactInfo = query({
   args: {}, returns: v.union(V.contactInfo, v.null()),
   handler: async ctx => (await publishedBySlug(ctx, "appSettings", "default"))?.contact ?? null,
+});
+
+/**
+ * Programme registration (NEW-03) and the community application (NEW-01), tagged `sangha-programme` or
+ * `sangha-community`. Validated again here (R2-REG-02); a second submission for the same form returns the first.
+ */
+export const submitForm = mutation({
+  args: { tag: v.union(v.literal("sangha-programme"), v.literal("sangha-community")), programmeId: v.optional(v.string()), form: V.sanghaForm, consent: v.boolean() },
+  returns: v.id("sanghaForms"),
+  handler: async (ctx, { tag, programmeId, form, consent }) => {
+    const now = await observeClock(ctx);
+    const user = await requireConsentedUser(ctx);
+    if (!consent) throw new ConvexError("Consent to contact is required.");
+    if (tag === "sangha-programme" && !programmeId) throw new ConvexError("Choose a programme.");
+    const key = tag === "sangha-programme" ? programmeId : undefined;
+    const existing = await ctx.db.query("sanghaForms").withIndex("by_user_tag_programme", q => q.eq("userId", user._id).eq("tag", tag).eq("programmeId", key)).first();
+    if (existing) return existing._id;
+    const fullName = form.fullName.trim(); const city = form.city.trim();
+    if (fullName.length < 2 || fullName.length > 80) throw new ConvexError("Enter a name between 2 and 80 characters.");
+    if (!city || city.length > 60) throw new ConvexError("Enter your city.");
+    if (!Number.isInteger(form.age) || form.age < 1 || form.age > 120) throw new ConvexError("Enter an age between 1 and 120.");
+    const digits = (value?: string) => (value ?? "").replace(/\D/g, "");
+    const minor = form.age < 18;
+    const mobile = digits(form.mobile); const guardianMobile = digits(form.guardianMobile); const guardianName = form.guardianName?.trim() ?? "";
+    if (minor ? !guardianName || guardianMobile.length !== 10 : mobile.length !== 10) throw new ConvexError(minor ? "Enter a parent or guardian's name and 10-digit mobile." : "Enter a 10-digit mobile number.");
+    const email = form.email?.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ConvexError("Enter a valid email, or leave it blank.");
+    const id = await ctx.db.insert("sanghaForms", {
+      userId: user._id, tag, programmeId: key, fullName, age: form.age, city, consent: true, createdAt: now,
+      ...(minor ? { guardianName, guardianMobile } : { mobile }), ...(email ? { email } : {}),
+    });
+    await ctx.scheduler.runAfter(0, internal.alerts.formSubmitted, { form: tag === "sangha-programme" ? `programme registration (${key})` : "community application", name: fullName, city, id });
+    return id;
+  },
 });
