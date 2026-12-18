@@ -44,7 +44,9 @@ export const retrieve = internalQuery({ args: { ids: v.array(v.id('vakyams')) },
 export const search = action({ args: { text: v.string() }, returns: resultValidator, handler: async (ctx, { text }): Promise<WisdomSearchResult> => {
   const term = text.trim().slice(0, 200);
   const exact: WisdomSearchResult = await ctx.runQuery(api.wisdom.search, { text: term });
-  if (!term || !process.env.EMBEDDINGS_API_KEY) return exact;
+  // Require a signed-in identity before calling the paid embeddings API so unauthenticated
+  // callers cannot drain EMBEDDINGS_API_KEY quota; guests still receive exact text matches.
+  if (!term || !process.env.EMBEDDINGS_API_KEY || !(await ctx.auth.getUserIdentity())) return exact;
   const vector = await embed(term); if (!vector) return exact;
   try {
     const matches = await ctx.vectorSearch('vakyams', 'by_embedding', { vector, limit: 30, filter: q => q.eq('status', 'published') });

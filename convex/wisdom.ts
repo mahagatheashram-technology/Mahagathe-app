@@ -185,10 +185,20 @@ export const report = mutation({
   handler: async (ctx, { contentId, reason }) => {
     await observeClock(ctx);
     const user = await requireConsentedUser(ctx);
+    const boundedContentId = boundedText(contentId, "Content ID", 200);
+    const boundedReason = boundedText(reason, "Reason");
+    const existing = (await ctx.db
+      .query("contentReports")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect()).find((row) => row.status === "open" && row.contentId === boundedContentId);
+    if (existing) {
+      await ctx.db.patch(existing._id, { reason: boundedReason, createdAt: Date.now() });
+      return existing._id;
+    }
     return ctx.db.insert("contentReports", {
       userId: user._id,
-      contentId: boundedText(contentId, "Content ID", 200),
-      reason: boundedText(reason, "Reason"),
+      contentId: boundedContentId,
+      reason: boundedReason,
       createdAt: Date.now(),
       status: "open",
     });

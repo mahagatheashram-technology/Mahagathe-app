@@ -39,6 +39,7 @@ export function useSetNotificationPref() {
 export function useAccountActions() {
   const client = useConvex();
   const remove = useMutation(api.profiles.deleteAccount);
+  const { user } = useUser();
   const { signOut } = useSession();
   return {
     requestDataExport: async () => {
@@ -50,7 +51,14 @@ export function useAccountActions() {
         URL.revokeObjectURL(url);
       } else await Share.share({ title: result.filename, message: result.json });
     },
-    deleteAccount: async () => { await remove({}); await signOut(); },
+    deleteAccount: async () => {
+      await remove({});
+      try {
+        await user?.delete();
+      } finally {
+        await signOut().catch(() => {});
+      }
+    },
   };
 }
 export function useTodayVakyam() { return useQuery(api.wisdom.today, {}); }
