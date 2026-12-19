@@ -3,8 +3,8 @@ Dear App Review Team,
 Thank you for reviewing Mahagathe. The information below answers the usual review questions in advance.
 
 1. Demonstration
-A screen recording on a physical iPhone with the submitted build: [VIDEO LINK]
-It shows launch, browsing as a guest, Sign in with Apple, onboarding, reading, meditation registration, the Gunometer, Sangha, giving (opens Safari), sign-out, sign-in again and account deletion.
+A screen recording on a physical iPhone with the submitted build: https://drive.google.com/file/d/1I_x6mp9_uXDDVBK4-iAdpIArnH-lhyJT/view?usp=sharing
+It shows creating an account with Sign in with Apple (age group and mobile), then launch, browsing as a guest, signing in, reading, meditation registration, the Gunometer, Sangha, giving (opens Safari), sign-out, sign-in again and account deletion.
 
 2. Purpose and audience
 Mahagathe is the free app of the Mahagathe Foundation Public Charitable Trust, a registered non-profit in Hyderabad, India. It brings the teachings of Venerable Mahamuni Sritha Mahagatha and the life of the Mahagathe Ashram community into one place: a teaching for each day, the Mahābhārata in short daily episodes, Samatha Meditation registration, the Gunometer (a short private reflection on one's nature), and the community's programmes, gatherings and seva. It is for the general public, young people and families interested in Indian spiritual learning. No membership is needed.
