@@ -55,7 +55,7 @@ Captions: 1 A day to live consciously · 2 The Mahābhārata, a short episode a 
 
 ## App Privacy (left menu → App Privacy)
 
-Tracking: **No**. Data is collected and **linked to the user**, purpose **App Functionality** (plus **Developer's Communications** for phone and email: the team tells people about events). None is used for tracking.
+Tracking: **No**. Data is collected and **linked to the user**, purpose **App Functionality**. Phone Number also has **Developer's Advertising or Marketing**, because the team tells people about upcoming events by phone. None is used for tracking.
 
 | Apple category | Data type | Why |
 |---|---|---|
