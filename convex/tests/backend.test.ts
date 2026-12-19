@@ -1366,3 +1366,36 @@ test("the production seed adds the content and the eight Seva programmes in orde
   assert.deepEqual(purposes.map(p => p.name), fixtures.donationPurposes.map(p => p.name));
   assert.ok((await t.run(ctx => ctx.db.query("vakyams").collect())).length >= 40);
 });
+
+const who = (subject: string) => ({ subject, issuer: "https://clerk.test", tokenIdentifier: `https://clerk.test|${subject}`, givenName: "Asha", name: "Asha Rao", email: "asha.rao@example.com" });
+
+test("name from sign-in: an adult gets the sign-in given name and a masked email", async () => {
+    const t = await setup();
+    const client = t.withIdentity(who("adult"));
+    await client.mutation(api.profiles.upsertFromIdentity, { ageBand: "25-44" });
+    const me = await client.query(api.profiles.me, {});
+    assert.equal(me?.displayName, "Asha");
+    assert.ok(me?.emailMasked);
+    assert.ok(!me?.emailMasked?.includes("asha.rao@"));
+  });
+
+test("name from sign-in: a name the person typed is kept", async () => {
+    const t = await setup();
+    const client = t.withIdentity(who("typed"));
+    await client.mutation(api.profiles.upsertFromIdentity, { ageBand: "25-44" });
+    await client.mutation(api.profiles.updateProfile, { patch: { displayName: "Ashu" } });
+    await client.mutation(api.profiles.upsertFromIdentity, {});
+    assert.equal((await client.query(api.profiles.me, {}))?.displayName, "Ashu");
+  });
+
+test("name from sign-in: nothing is copied before the age band is known, or for a minor without consent", async () => {
+    const t = await setup();
+    const unknown = t.withIdentity(who("unknown"));
+    await unknown.mutation(api.profiles.upsertFromIdentity, {});
+    const minor = t.withIdentity(who("minor"));
+    await minor.mutation(api.profiles.upsertFromIdentity, { ageBand: "13-17" });
+    await t.run(async ctx => {
+      for (const p of await ctx.db.query("profiles").collect()) assert.equal(p.displayName, undefined);
+      for (const u of await ctx.db.query("users").collect()) assert.equal(u.emailMasked, undefined);
+    });
+  });

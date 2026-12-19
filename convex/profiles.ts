@@ -47,6 +47,29 @@ export const me = query({
   },
 });
 
+/** Sign-in name for an adult (or consented) profile that has none yet: given name, else full name. */
+function identityName(identity: { givenName?: string; name?: string } | null): string | undefined {
+  const name = (identity?.givenName || identity?.name || "").trim();
+  return name ? name.slice(0, 120) : undefined;
+}
+
+/** Once personal data may be stored, fill a missing name and masked email from the sign-in account.
+ * A name the person typed is never replaced. Minors without consent get nothing. */
+async function fillFromIdentity(ctx: MutationCtx, userId: Id<"users">): Promise<void> {
+  const [user, profile, identity] = await Promise.all([
+    ctx.db.get(userId),
+    ctx.db.query("profiles").withIndex("by_user", (q) => q.eq("userId", userId)).unique(),
+    ctx.auth.getUserIdentity(),
+  ]);
+  if (!user || !profile || !identity || profile.ageBand === undefined) return;
+  if (!canStorePersonalData(profile.ageBand, profile.guardianConsent === "granted")) return;
+  const name = identityName(identity);
+  if (!profile.displayName?.trim() && name) await ctx.db.patch(profile._id, { displayName: name });
+  const email = identity.email;
+  if (!user.emailMasked && typeof email === "string" && email.includes("@"))
+    await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
+}
+
 export const upsertFromIdentity = mutation({
   args: { ageBand: v.optional(V.ageBand) },
   returns: v.id("users"),
@@ -54,9 +77,12 @@ export const upsertFromIdentity = mutation({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Sign in first.");
     const existing = await getUser(ctx);
-    if (existing) return existing._id;
-    // Keep only the identity mapping until age/consent is known. Never copy names
-    // or a raw phone number from JWT claims during sign-up.
+    if (existing) {
+      await fillFromIdentity(ctx, existing._id);
+      return existing._id;
+    }
+    // Keep only the identity mapping until age/consent is known. A name and masked
+    // email are copied from the claims only once personal data may be stored; never a raw phone.
     const userId = await ctx.db.insert("users", {
       clerkId: identity.subject,
       tokenIdentifier: identity.tokenIdentifier,
@@ -69,6 +95,7 @@ export const upsertFromIdentity = mutation({
       guardianConsent:
         isMinor(args.ageBand) ? "pending" : "notRequired",
     });
+    await fillFromIdentity(ctx, userId);
     return userId;
   },
 });
@@ -137,6 +164,7 @@ export const updateProfile = mutation({
     const email = identity?.email;
     if (typeof email === "string" && email.includes("@"))
       await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
+    await fillFromIdentity(ctx, user._id);
     return null;
   },
 });
