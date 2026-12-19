@@ -28,6 +28,9 @@ const LINKS = {
   whatsapp: 'https://wa.me/916364066004?text=Namaste%2C%20I%20would%20like%20to%20know%20more%20about%20volunteering.',
   phone: 'tel:+916364066004',
   email: 'mailto:contact@mahagathe.org',
+  // The App Store asks for the privacy policy inside the app.
+  privacy: 'https://mahagathe.org/privacy-policy/',
+  terms: 'https://mahagathe.org/terms-and-conditions-of-use/',
 };
 const open = (url: string) => () => { void Linking.openURL(url); };
 const portrait = require('../../../assets/photos/mahamuni-portrait.jpg');
@@ -146,6 +149,10 @@ export default function AboutScreen() {
           { label: 'YouTube', a11y: 'YouTube, @Mahagathe', url: LINKS.youtube },
           { label: 'Instagram', a11y: 'Instagram, @mahagathe', url: LINKS.instagram },
           { label: 'Facebook', a11y: 'Facebook, Voice of Mahagathe', url: LINKS.facebook },
+        ]} />
+        <LinkLine links={[
+          { label: 'Privacy policy', a11y: 'Privacy policy, opens mahagathe.org', url: LINKS.privacy },
+          { label: 'Terms of use', a11y: 'Terms of use, opens mahagathe.org', url: LINKS.terms },
         ]} />
       </View>
     </Provider>
