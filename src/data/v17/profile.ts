@@ -7,7 +7,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { isLiveBackend } from '../backend';
-import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSeasons, useSession, useUpdateProfile } from '../hooks';
+import { useAccountActions, useContinueReading, useEvents, useGunaResult, useMandala, useProfile, useSavedItems, useSeasons, useSession, useUpdateProfile } from '../hooks';
 import { AGE_BANDS, type AgeBand, type Guna } from '../types';
 import { ONBOARDING_AGE_BANDS, profileAgeBand, useOnboarding } from './onboarding';
 import { useNotificationPermission, type NotificationPermission } from '../notifications';
@@ -160,8 +160,8 @@ export function useReminders(): Reminders {
 
 // ───────────────────────────── Saved ─────────────────────────────
 
-/** Count of saved words and episodes for the Profile row. Mock: nothing saved. */
-export function useSavedCount(): number | undefined { return 0; }
+/** Count of saved words and episodes for the Profile row (from the account when signed in). */
+export function useSavedCount(): number | undefined { return useSavedItems().length; }
 
 // ───────────────────────────── Account ─────────────────────────────
 

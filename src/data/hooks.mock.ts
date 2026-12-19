@@ -719,3 +719,5 @@ export function useSetSavedItem() {
 }
 /** Mock: earlier registrations are remembered on the Sangha store instead. */
 export function useMySanghaForms(): { programmeIds: string[]; community: boolean } | null { return null; }
+/** Mock: receipts live on the Sangha store. */
+export function useMyDonations(): { id: string; status: 'pending' | 'success' | 'failed'; amount: number; purposeName: string; receiptRef?: string; createdAt: number }[] | null { return null; }

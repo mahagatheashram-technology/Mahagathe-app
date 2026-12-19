@@ -90,7 +90,7 @@ export function SanghaScreen() {
       </Pressable>)}
     </View>
     <View style={styles.give}>
-      <CardRows><ListRow icon="gift" title="Give dāna" meta="Support the seva by UPI, once or every month." onPress={() => router.push('/give')} /></CardRows>
+      <CardRows><ListRow icon="gift" title="Give dāna" meta="Support the seva with a one-time contribution." onPress={() => router.push('/give')} /></CardRows>
     </View>
 
     <Sheet visible={!!seva} onClose={() => setSeva(null)} title={seva?.name}>

@@ -10,7 +10,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
 import * as WebBrowser from 'expo-web-browser';
-import { useDonationStatus, useEvents, useMySanghaForms, usePayDonation, useSubmitSanghaForm } from '../hooks';
+import { useDonationStatus, useEvents, useMyDonations, useMySanghaForms, usePayDonation, useSubmitSanghaForm } from '../hooks';
 import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -78,7 +78,6 @@ type State = {
 const DAY = 86_400_000;
 const IST = 330 * 60_000;
 const demo = process.env.EXPO_PUBLIC_MG_DEMO === '1';
-const emptyDraft: EnrolDraft = { childName: '', birthYear: '', parentName: '', relationship: '', consent: false, email: '', notes: '' };
 
 const demoReceipts: Receipt[] = [
   { id: 'rc-2', title: 'Bhandara, monthly', amount: 1001, date: '2026-11-18T14:22:00.000Z', ref: 'MGF-2026-11-04817', causeName: 'Bhandara', repeat: true, has80G: true, panLast4: '234K' },
@@ -109,26 +108,6 @@ const istKey = (iso: string) => new Date(Date.parse(iso) + IST).toISOString().sl
 
 // ───────────────────────────── Registration ─────────────────────────────
 
-/** T-12 for v17: register a party for an event, with children's ages. Callers send guests to `/sign-in` first. */
-export function useRegistration(eventId: string | undefined) {
-  const s = useStore();
-  const entry = eventId ? s.registrations[eventId] : undefined;
-  const register = useCallback(async (input: RegistrationInput) => {
-    if (!eventId) return;
-    await pause();
-    update(st => ({ registrations: { ...st.registrations, [eventId]: { ...input, registeredAt: new Date().toISOString() } } }));
-  }, [eventId]);
-  const cancel = useCallback(async () => {
-    if (!eventId) return;
-    await pause();
-    update(st => { const { [eventId]: _removed, ...rest } = st.registrations; return { registrations: rest }; });
-  }, [eventId]);
-  return {
-    status: (entry ? 'going' : 'none') as RegistrationStatus,
-    party: entry?.party ?? 0, children: entry?.children ?? [], note: entry?.note ?? '', name: entry?.name ?? '',
-    register, cancel,
-  };
-}
 
 // ───────────────────────────── Programmes and enrolment ─────────────────────────────
 
@@ -150,39 +129,6 @@ export function useProgramme(id: string | undefined): Programme | null {
   return useMemo(() => programmes.find(p => p.id === programmeKey(id)) ?? null, [id]);
 }
 
-export function useEnrolment(programmeId: string | undefined) {
-  const s = useStore();
-  const key = programmeKey(programmeId);
-  const enrolment = s.enrolments[key] ?? null;
-  const draft = s.drafts[key] ?? emptyDraft;
-  const setDraft = useCallback((patch: Partial<EnrolDraft>) => update(st => ({ drafts: { ...st.drafts, [key]: { ...(st.drafts[key] ?? emptyDraft), ...patch } } })), [key]);
-  const enrol = useCallback(async () => {
-    await pause();
-    update(st => {
-      const { consent: _consent, ...d } = st.drafts[key] ?? emptyDraft;
-      return { enrolments: { ...st.enrolments, [key]: { ...d, enrolledAt: new Date().toISOString() } }, drafts: { ...st.drafts, [key]: emptyDraft } };
-    });
-  }, [key]);
-  const markFeePaid = useCallback(async () => {
-    await pause();
-    update(st => st.enrolments[key] ? { enrolments: { ...st.enrolments, [key]: { ...st.enrolments[key], paidAt: new Date().toISOString() } } } : {});
-  }, [key]);
-  const cancel = useCallback(async () => {
-    await pause();
-    update(st => { const { [key]: _removed, ...rest } = st.enrolments; return { enrolments: rest }; });
-  }, [key]);
-  const setMember = useCallback(async (member: boolean) => {
-    await pause(200);
-    update(st => ({ members: { ...st.members, [key]: member } }));
-  }, [key]);
-  return {
-    member: !!s.members[key], join: useCallback(() => setMember(true), [setMember]), leave: useCallback(() => setMember(false), [setMember]),
-    enrolment, enrolled: !!enrolment,
-    /** 'none' when nothing is owed (not enrolled); the fee amount is still to come from the team. */
-    feeState: (!enrolment ? 'none' : enrolment.paidAt ? 'paid' : 'unpaid') as FeeState,
-    draft, setDraft, enrol, markFeePaid, cancel,
-  };
-}
 
 // ───────────────────────────── Calendar ─────────────────────────────
 
@@ -221,15 +167,6 @@ export function useComingUp(limit = 4): ComingUpItem[] {
   return useMemo(() => items.slice(0, limit), [items, limit]);
 }
 
-/** "I'm coming" / "Can't make it" for one weekly class occurrence. */
-export function useClassGoing() {
-  const s = useStore();
-  const set = useCallback(async (id: string, going: boolean) => {
-    await pause(200);
-    update(st => ({ going: { ...st.going, [id]: going } }));
-  }, []);
-  return { isGoing: (id: string) => !!s.going[id], set };
-}
 
 // ───────────────────────────── Registration and community forms ─────────────────────────────
 
@@ -264,16 +201,6 @@ export function useProgrammeRegistration(programmeId: string | undefined) {
   return { submitted: !!s.programmeForms[key] || !!earlier?.programmeIds.includes(key), submit };
 }
 
-/** Tagged `sangha-community` on the server. */
-export function useCommunityApplication() {
-  const s = useStore();
-  const send = useSubmitSanghaForm(); const earlier = useMySanghaForms();
-  const submit = useCallback(async (form: ContactForm) => {
-    await send('sangha-community', toInput(form));
-    update(() => ({ communityForm: new Date().toISOString() }));
-  }, [send]);
-  return { submitted: !!s.communityForm || !!earlier?.community, submit };
-}
 
 // ───────────────────────────── Gifts, monthly gift, receipts ─────────────────────────────
 
@@ -362,16 +289,23 @@ export function useGift() {
 
 /** Receipts grouped by India financial year (April to March), newest first. */
 export function useReceipts() {
-  const s = useStore();
+  const s = useStore(); const server = useMyDonations();
+  // Signed in: settled gifts come from the account (they survive restarts); this session's gifts fill any gap.
+  const receipts = useMemo<Receipt[]>(() => {
+    if (!server) return s.receipts;
+    const kept = server.filter(d => d.status === 'success').map((d): Receipt => ({ id: d.id, title: d.purposeName, amount: d.amount, date: new Date(d.createdAt).toISOString(),
+      ref: d.receiptRef ?? `MGF-${d.id.slice(-8).toUpperCase()}`, causeName: d.purposeName, repeat: false, has80G: false }));
+    return [...kept, ...s.receipts.filter(r => !kept.some(k => k.id === r.id))];
+  }, [server, s.receipts]);
   const groups = useMemo<ReceiptGroup[]>(() => {
     const map = new Map<string, Receipt[]>();
-    for (const r of [...s.receipts].sort((a, b) => b.date.localeCompare(a.date))) {
+    for (const r of [...receipts].sort((a, b) => b.date.localeCompare(a.date))) {
       const ist = new Date(Date.parse(r.date) + IST); const start = ist.getUTCMonth() >= 3 ? ist.getUTCFullYear() : ist.getUTCFullYear() - 1;
       const label = `${start}–${String(start + 1).slice(2)}`;
       map.set(label, [...(map.get(label) ?? []), r]);
     }
     return [...map].map(([label, items]) => ({ label, items, total: items.reduce((n, r) => n + r.amount, 0) }));
-  }, [s.receipts]);
+  }, [receipts]);
   /**
    * Mock: returns the receipt rows so the screen can save a sample receipt file (one receipt, or a whole
    * financial year when no id is given). Real: a verified receipt from the payment provider (S57.04: only after
@@ -379,9 +313,9 @@ export function useReceipts() {
    */
   const download = useCallback(async (id?: string): Promise<{ ok: boolean; receipts: Receipt[] }> => {
     await pause(250);
-    const all = [...getState().receipts].sort((a, b) => b.date.localeCompare(a.date));
+    const all = [...receipts].sort((a, b) => b.date.localeCompare(a.date));
     const picked = id ? all.filter(r => r.id === id) : all;
     return { ok: picked.length > 0, receipts: picked };
-  }, []);
-  return { receipts: s.receipts, groups, download };
+  }, [receipts]);
+  return { receipts, groups, download };
 }

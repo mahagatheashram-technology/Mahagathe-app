@@ -22,7 +22,7 @@ export default function MergeScreen() {
   ];
   return <Screen place="none" scroll={false} footer={<BottomActions><Button label={`Keep ${choice === 'account' ? offer.account.lamps : offer.guest.lamps} lamps`} disabled={busy} onPress={keep} /></BottomActions>}>
     <FocusHeader left="none" />
-    <FlowTitle title={offer.name ? `Welcome back, ${offer.name}` : 'Welcome back'} body="This number already has lamps. Which Mandala should we keep?" />
+    <FlowTitle title={offer.name ? `Welcome back, ${offer.name}` : 'Welcome back'} body="This account already has lamps. Which Mandala should we keep?" />
     <View accessibilityRole="radiogroup" accessibilityLabel="Which Mandala to keep" style={styles.list}>
       {options.map(option => {
         const on = option.value === choice;

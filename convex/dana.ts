@@ -161,9 +161,10 @@ export const markDonationResult = internalMutation({
   },
 });
 
+/** The signed-in Bandhu's gifts, newest first, for Profile → Donation receipts. */
 export const myDonations = query({
   args: {},
-  returns: v.array(V.donationResult),
+  returns: v.array(v.object({ id: v.id("donations"), status: v.union(v.literal("pending"), v.literal("success"), v.literal("failed")), amount: v.number(), purposeName: v.string(), receiptRef: v.optional(v.string()), createdAt: v.number() })),
   handler: async (ctx) => {
     await observeClock(ctx);
     const user = await getUser(ctx);
@@ -178,8 +179,9 @@ export const myDonations = query({
         status: row.status,
         amount: row.amountPaise / 100,
         purposeName: (await ctx.db.get(row.purposeId))?.name ?? "",
-        receiptRef: row.receiptRef,
+        ...(row.receiptRef ? { receiptRef: row.receiptRef } : {}),
+        createdAt: row.createdAt,
       })),
-    );
+    ).then((list) => list.sort((a, b) => b.createdAt - a.createdAt));
   },
 });

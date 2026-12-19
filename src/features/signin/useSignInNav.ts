@@ -24,4 +24,3 @@ export function useRequireAccount() {
   }, [canUsePersonalFeatures, router]);
 }
 /** "98860 44120" */
-export const formatPhone = (digits: string) => digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;

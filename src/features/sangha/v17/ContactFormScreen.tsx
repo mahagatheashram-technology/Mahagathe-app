@@ -48,9 +48,12 @@ export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel
   const prefill = useContactPrefill();
   const filled = useRef(false);
   useEffect(() => {
-    if (!prefill || filled.current || forChild) return;
+    if (!prefill || filled.current) return;
     filled.current = true;
-    setForm(f => ({ ...f, fullName: f.fullName || prefill.fullName, mobile: f.mobile || prefill.mobile, email: f.email || prefill.email }));
+    // A child's form (Bala Chetana): the signed-in Bandhu is the parent, so their details go in the parent fields.
+    setForm(f => forChild
+      ? { ...f, guardianName: f.guardianName || prefill.fullName, guardianMobile: f.guardianMobile || prefill.mobile, email: f.email || prefill.email }
+      : { ...f, fullName: f.fullName || prefill.fullName, mobile: f.mobile || prefill.mobile, email: f.email || prefill.email });
   }, [prefill, forChild]);
 
   if (submitted && !busy) {

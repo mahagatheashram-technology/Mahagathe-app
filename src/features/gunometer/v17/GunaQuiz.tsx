@@ -27,8 +27,8 @@ export function GunaQuiz() {
     setBusy(true); setError(null);
     try {
       const result = await completeGunometer(answers, startedAt.current);
-      // Signed in, keep it on the account too, so it is still there after the app is closed.
-      if (member) void saveToAccount(result).catch(() => {});
+      // Signed in, keep it on the account too, so it is still there after the app is closed. A failure shows the retry.
+      if (member) await saveToAccount(result);
       router.replace(resultHref);
     }
     catch { setError('We could not save your result. Your answers are still here. Please try again.'); lock.current = false; setBusy(false); }

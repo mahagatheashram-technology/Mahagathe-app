@@ -19,6 +19,7 @@ export function GunaResult() {
   const { colors, mode } = useTheme(); const result = useGunaFullResult();
   const [retake, setRetake] = useState(false); const [sharing, setSharing] = useState(false); const [message, setMessage] = useState<string | null>(null);
   const card = useRef<ComponentRef<typeof View>>(null); const lock = useRef(false);
+  if (result === undefined) return <Screen place="wisdom"><DetailHeader backLabel="Back" onBack={() => router.back()} /><T variant="body" style={styles.loading}>Loading…</T></Screen>;
   if (!result) return <Redirect href="/gunometer/intro" />;
   const returning = from === 'profile' || from === 'wisdom';
   const strand = v17GunaText[mode][result.dominant]; const { meaning, shows } = gunaMeaning(result.dominant);
@@ -84,6 +85,7 @@ function CloseHome() {
   return <CircleButton icon="close" accessibilityLabel="Close and go to Home" onPress={() => router.replace('/(tabs)')} style={styles.close} />;
 }
 const styles = StyleSheet.create({
+  loading: { padding: S.gutter },
   head: { paddingHorizontal: W.textPad, paddingTop: S.header }, lead: { marginTop: S.sm }, name: { flexDirection: 'row', alignItems: 'baseline', gap: S.row },
   rope: { paddingHorizontal: W.textPad, paddingTop: S.row }, private: { flexDirection: 'row', gap: S.lg, alignItems: 'center', paddingHorizontal: W.textPad, paddingTop: S.md },
   card: { paddingHorizontal: S.gutter, paddingTop: S.actionTop - S.xs }, meaning: { marginTop: S.sm }, shows: { marginTop: S.input }, bullet: { flexDirection: 'row', gap: S.md, paddingLeft: S.sm },

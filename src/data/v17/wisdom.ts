@@ -165,9 +165,11 @@ export function useGunaSummary(): GunaSummary | null {
   return useMemo(() => result ? { strand: result.dominant, date: istDay(result.takenAt), takenAt: result.takenAt } : null, [result]);
 }
 /** The full scored result (percentages for the rope and share image). */
-export function useGunaFullResult(): GunaResult | null {
+export function useGunaFullResult(): GunaResult | null | undefined {
   // This phone's result, or the one kept on the account, whichever is newer; so it is there again after a restart.
-  const local = useMockState(s => s.gunaResult); const account = useGunaResult() ?? null;
+  // `undefined` while the account's result is still loading and this phone has none.
+  const local = useMockState(s => s.gunaResult); const account = useGunaResult();
+  if (account === undefined) return local ?? undefined;
   return !account ? local : !local ? account : local.takenAt >= account.takenAt ? local : account;
 }
 /** Answers given so far in an unfinished run: question id → 1–5. */

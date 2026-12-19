@@ -54,14 +54,20 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   const progress = useRef(position ?? 0); const dims = useRef({ content: 0, viewport: 0 });
   const restoreTo = useRef(position); const restored = useRef(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flush = useCallback(() => { if (timer.current) clearTimeout(timer.current); timer.current = null; void savePosition(episodeId, progress.current).catch(() => undefined); }, [episodeId, savePosition]);
-  // Opening counts as "last read"; leaving saves the latest place.
-  useEffect(() => { if (locked) return; flush(); return flush; }, [flush, locked]);
+  // The saved place arrives after the first render in the live build: take it then, and only then count the
+  // opening as "last read" (leaving saves the latest place), so an early save never races the saved one.
+  const known = position !== undefined;
+  useEffect(() => { if (locked || !known) return; flush(); return flush; }, [flush, locked, known]);
   const tryRestore = () => {
     const { content, viewport } = dims.current; const target = restoreTo.current;
     if (restored.current || target === undefined || !content || !viewport) return;
     restored.current = true;
     if (target > 0 && target < FINISHED) scroll.current?.scrollTo({ y: target * Math.max(1, content - viewport), animated: false });
   };
+  useEffect(() => {
+    if (!known || restoreTo.current !== undefined) return;
+    restoreTo.current = position; progress.current = Math.max(progress.current, position ?? 0); tryRestore();
+  });
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; const room = contentSize.height - layoutMeasurement.height;
     if (room <= 0 || !restored.current) return;

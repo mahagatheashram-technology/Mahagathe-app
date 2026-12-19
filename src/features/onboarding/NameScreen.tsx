@@ -18,7 +18,7 @@ export default function NameScreen() {
     <View style={styles.field}>
       <Input label="Your name" value={name} onChangeText={setName} autoFocus maxLength={40} autoCapitalize="words" autoComplete="given-name" textContentType="givenName" returnKeyType="done" onSubmitEditing={() => go(true)} />
       <View style={{ marginTop: S.header + S.xxs }}>
-        <Hint icon="infoDot">No account needed to look around or to practise. We ask you to sign in only when it is needed, like registering for an event.</Hint>
+        <Hint icon="infoDot">No account needed to look around. We ask you to sign in only when it is needed, like saving a teaching or registering for a programme.</Hint>
       </View>
     </View>
   </Screen></FlowFrame>;

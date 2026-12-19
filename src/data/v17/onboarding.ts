@@ -13,7 +13,6 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { isLiveBackend } from '../backend';
-import { useClock } from '../clock';
 import { useAnswerYaksha, useMandala, useProfile, useSession, useTodayPractice, useTodayYaksha, useUpdateProfile } from '../hooks';
 import type { AgeBand, AuthProvider, YakshaQuestion } from '../types';
 import { normaliseEmail } from '../email';
@@ -208,14 +207,6 @@ export function useHomeLamps(): HomeLamps {
     const todayDone = counts && !!mandala?.todayComplete;
     return { lit, todayDone, firstDay: lit === 0 && !todayDone, practiceTitle: practice?.title ?? mandala?.practiceTitle ?? '', guest: !canUsePersonalFeatures, access };
   }, [canUsePersonalFeatures, mandala, practice, access]);
-}
-/** "Wednesday, 18 November" from the app clock. */
-export function useTodayLabel(): string {
-  const now = useClock();
-  return useMemo(() => {
-    const d = new Date(now);
-    return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]}`;
-  }, [now]);
 }
 /** The Home greeting: "Samatha Bandhu" (copy S11.01, approved; editorial guidelines §1). */
 export function useGreeting(): string {

@@ -320,3 +320,9 @@ export function useMySanghaForms() {
   const { canUsePersonalFeatures: allowed } = useSession();
   return useQuery(api.sangha.myForms, allowed ? {} : 'skip') ?? null;
 }
+
+/** Gifts kept on the account, so receipts are still there after a restart. */
+export function useMyDonations() {
+  const { canUsePersonalFeatures: allowed } = useSession();
+  return useQuery(api.dana.myDonations, allowed ? {} : 'skip') ?? null;
+}
