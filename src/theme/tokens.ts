@@ -327,3 +327,14 @@ export const v17Area = {
   share: { width: 330, height: 587, padTop: 28, padX: 26, padBottom: 22, answer: 48, option: 44, qr: 56, qrCells: 21, linkIcon: 16,
     ask: 18, eyebrowTop: 22, haloRx: 420, haloRy: 300, haloTop: -60, haloAlpha: .14, haloEnd: .7, backdrop: '#2B2622', capture: { width: 1080, height: 1920 } },
 } as const;
+
+/** Our Lineage and About Mahagathe (Dec 2026 redesign): the sizes those two pages use that the shared scale has no name for. */
+export const v17Story = {
+  /** Portrait hero on Our Lineage, laid out for a 390 pt wide screen and scaled to the device width. */
+  hero: { ref: 390, height: 470, width: 430, left: -20, top: -40, fadeStart: .68 },
+  /** The seventy lamps of the Line of Succession. */
+  lamp: { size: 5, selected: 10, ring: 2, ringGap: 3, groupGap: 6, track: 44, glow: 6, lightMs: 1200 },
+  tileMin: 76, closePortrait: 112, lineageCard: 190, /** The card photo is shifted up by this share of its width, so the face sits in the frame. */ lineageCardTop: -.31,
+  impactNumber: { fontFamily: fonts.serifSemibold, fontSize: 40, lineHeight: 46 },
+  impactLabelMin: 150, countMs: 900, countStep: 32, chipsBleed: 16,
+} as const;
