@@ -23,5 +23,14 @@ export const TOP_VIDEOS: ChannelVideo[] = [
  */
 export type InstagramReel = { url: string; title: string; cover: number };
 export const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/mahagathe';
-export const TOP_REELS: InstagramReel[] = [];
+const reel = (id: string) => `https://www.instagram.com/reel/${id}/`;
+/** Chosen by the owner on 18 Dec 2026. Titles are shortened from each reel's caption; covers are Instagram's own. */
+export const TOP_REELS: InstagramReel[] = [
+  { url: reel('DAP2RSFPTuW'), title: 'Why temples feel so calm', cover: require('@/assets/reels/DAP2RSFPTuW.jpg') },
+  { url: reel('C1MepZyvZfI'), title: 'Why Sanskrit matters', cover: require('@/assets/reels/C1MepZyvZfI.jpg') },
+  { url: reel('C5ho3nePAxP'), title: 'Ugadi: why festivals matter', cover: require('@/assets/reels/C5ho3nePAxP.jpg') },
+  { url: reel('DXMWNbvoiFY'), title: 'Vedic wisdom on nature', cover: require('@/assets/reels/DXMWNbvoiFY.jpg') },
+  { url: reel('DXHMH35DYyH'), title: 'Which path is better?', cover: require('@/assets/reels/DXHMH35DYyH.jpg') },
+  { url: reel('DU71X0NCOhQ'), title: '40,000 voices chanting together', cover: require('@/assets/reels/DU71X0NCOhQ.jpg') },
+];
 
