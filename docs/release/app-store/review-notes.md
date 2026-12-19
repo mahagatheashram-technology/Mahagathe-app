@@ -30,7 +30,7 @@ No AI services, advertising or analytics SDKs.
 All features and content are the same in every region. The app is designed for India: donations are in rupees, gatherings are in Hyderabad, and the mobile number field expects an Indian number.
 
 6. Regulated services and third-party material
-The app provides no regulated financial, medical or legal services. Teachings and photographs belong to the Mahagathe Foundation. Mahābhārata episodes are based on the BORI Critical Edition, with the translation credited in the app. [RIGHTS NOTE]
+The app provides no regulated financial, medical or legal services. Teachings and photographs belong to the Mahagathe Foundation. The Mahābhārata episodes are the Foundation's own retelling, in its own words, of the BORI Critical Edition, a public scholarly edition of the Sanskrit text. Bibek Debroy's English translation is credited in the app as a reference the team learns from; no text is reproduced from it.
 
 7. In-App Purchase
 None. All features are free. The Foundation, a non-profit, accepts optional donations through Razorpay in Safari (guideline 3.2.2(iv)); giving unlocks no content or features.

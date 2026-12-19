@@ -10,7 +10,7 @@ The text reuses the approved Play listing (`../play-store/listing.md`). Every li
 | Name (30) | Mahagathe |
 | Subtitle (30) | Daily wisdom and meditation |
 | Category | Primary: Lifestyle. Secondary: Education |
-| Content rights | Does not contain third-party content needing rights you don't hold: **confirm with the team** (episodes are based on the BORI Critical Edition, with Bibek Debroy's translation credited in the app) |
+| Content rights | Does not contain third-party content needing rights you don't hold: **confirm with the team** (the Mahābhārata episodes are the Foundation's own retelling of the BORI Critical Edition; Bibek Debroy's translation is credited as a reference, and no text is taken from it) |
 | Age rating | See "Age rating" below |
 | Privacy Policy URL | https://mahagathe.org/privacy-policy/ |
 

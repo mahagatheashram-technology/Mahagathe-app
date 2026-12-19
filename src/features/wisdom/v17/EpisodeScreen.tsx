@@ -107,7 +107,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
       <T variant="meta">Episode {episode.number} of {episode.totalInSeason}, about {episode.readMinutes} {episode.readMinutes === 1 ? 'minute' : 'minutes'}</T>
       <T variant="title" style={styles.title}>{episode.title}</T>
       <View style={styles.paragraphs}>{episode.paragraphs.map((p, i) => <T key={i} variant="reading" style={{ fontSize, lineHeight: fontSize * W.readingLine }}>{p}</T>)}</View>
-      <T variant="caption" style={styles.source}>Based on the BORI Critical Edition, from Bibek Debroy’s translation · {episode.boriRange}</T>
+      <T variant="caption" style={styles.source}>Retold in our own words from the BORI Critical Edition, with Bibek Debroy’s translation as a reference · {episode.boriRange}</T>
     </View>
     <Gutter top={S.gutter}><Card>
       <T variant="eyebrow">To reflect on</T>
