@@ -37,6 +37,8 @@ export const me = query({
       displayName: profile.displayName ?? "",
       phoneMasked: user.phoneMasked ?? "",
       ...(user.emailMasked ? { emailMasked: user.emailMasked } : {}),
+      ...(profile.photoUrl ? { photoUrl: profile.photoUrl } : {}),
+      hasPhone: !!profile.phone,
       ageBand: profile.ageBand ?? null,
       roles: profile.roles ?? [],
       language: profile.language ?? "en",
@@ -48,6 +50,22 @@ export const me = query({
 });
 
 /** Sign-in name for an adult (or consented) profile that has none yet: given name, else full name. */
+/** A real photo from the sign-in account. Clerk returns a generated picture when there is none: skip it. */
+export function identityPhoto(identity: { pictureUrl?: string; [key: string]: unknown } | null): string | undefined {
+  const url = identity?.pictureUrl;
+  if (typeof url !== "string" || !url.startsWith("https://")) return undefined;
+  if (identity?.has_image === false || identity?.has_image === "false") return undefined;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "img.clerk.com") {
+      const token = parsed.pathname.slice(1).split(/[/?]/)[0];
+      const json = JSON.parse(atob(token.replace(/-/g, "+").replace(/_/g, "/")));
+      if (json?.type === "default") return undefined;
+    }
+  } catch { /* Not a Clerk image token: keep the URL. */ }
+  return url.slice(0, 2000);
+}
+
 function identityName(identity: { givenName?: string; name?: string } | null): string | undefined {
   const name = (identity?.givenName || identity?.name || "").trim();
   return name ? name.slice(0, 120) : undefined;
@@ -65,6 +83,9 @@ async function fillFromIdentity(ctx: MutationCtx, userId: Id<"users">): Promise<
   if (!canStorePersonalData(profile.ageBand, profile.guardianConsent === "granted")) return;
   const name = identityName(identity);
   if (!profile.displayName?.trim() && name) await ctx.db.patch(profile._id, { displayName: name });
+  // The photo follows the account: a new Google picture replaces the old one, a removed one clears it.
+  const photo = identityPhoto(identity as never);
+  if (photo !== profile.photoUrl) await ctx.db.patch(profile._id, { photoUrl: photo });
   const email = identity.email;
   if (!user.emailMasked && typeof email === "string" && email.includes("@"))
     await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
@@ -131,6 +152,8 @@ export const updateProfile = mutation({
         ageBand: band,
         guardianConsent: "pending",
         displayName: undefined,
+        phone: undefined,
+        photoUrl: undefined,
         roles: undefined,
         language: undefined,
         reminderTime: undefined,
@@ -335,10 +358,28 @@ export const requestGuardianConsent = mutation({
     if (!profile) throw new ConvexError("Create your profile first.");
     if (isMinor(profile.ageBand) && profile.ageBand !== ageBand) throw new ConvexError("Contact support to correct a minor age band.");
     if (profile.guardianConsent === "granted") throw new ConvexError("Guardian consent has already been verified.");
-    await ctx.db.patch(profile._id, { ageBand, guardianConsent: "pending", displayName: undefined, roles: undefined, language: undefined, reminderTime: undefined });
+    await ctx.db.patch(profile._id, { ageBand, guardianConsent: "pending", displayName: undefined, phone: undefined, photoUrl: undefined, roles: undefined, language: undefined, reminderTime: undefined });
     await ctx.db.patch(user._id, { phoneMasked: undefined, emailMasked: undefined, staffRoles: [] });
     await erasePersonalActivity(ctx, user._id);
     await ctx.db.insert("guardianConsentRequests", { userId: user._id, ageBand, guardianPhone: phone, status: "pending" });
+    return null;
+  },
+});
+
+/** Adults (or consented minors) give a mobile after sign-in, so the team can tell them about upcoming events. */
+export const setPhone = mutation({
+  args: { phone: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { phone }) => {
+    const user = await requireConsentedUser(ctx);
+    const compact = phone.replace(/[\s()-]/g, "");
+    const e164 = /^\d{10}$/.test(compact) ? `+91${compact}` : compact;
+    if (!/^\+[1-9]\d{7,14}$/.test(e164) || (e164.startsWith("+91") && !/^\+91[6-9]\d{9}$/.test(e164)))
+      throw new ConvexError("Enter a valid mobile number.");
+    const profile = await ctx.db.query("profiles").withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+    if (!profile) throw new ConvexError("Create your profile first.");
+    await ctx.db.patch(profile._id, { phone: e164 });
+    await ctx.db.patch(user._id, { phoneMasked: `${e164.startsWith("+91") ? "+91 " : "+ "}••••• ••${e164.slice(-3)}` });
     return null;
   },
 });

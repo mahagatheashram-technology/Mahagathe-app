@@ -8,6 +8,7 @@ import { Portrait } from '@/components/ui/Portrait';
 import { HELP_TOPICS, formatDay, useContinueReading, useExternalLinks, useGunaSummary, useRecentVakyams, useSaved, useSeries, useSession, useTodayVakyam, type HelpTopic } from '@/data';
 import { useOpenSaptagita } from '@/features/wisdom/useSaptagita';
 import { SeriesCover } from './SeriesCover';
+import { ReelCarousel } from './ReelCarousel';
 import { VideoCarousel } from './VideoCarousel';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
@@ -61,6 +62,7 @@ export function WisdomTab() {
       })}
     </View>
     <VideoCarousel />
+    <ReelCarousel />
     <Gutter top={S.sectionTop}><CardRows>
       <ListRow tint={wisdom.accent} mark="गुण" title={guna ? `Your guna: ${cap(guna.strand)}` : 'Understand Your Nature'} meta={guna ? `From the Gunometer · ${formatDay(guna.date)}` : 'The Gunometer'}
         onPress={() => router.push(guna ? '/gunometer/result?from=wisdom' : '/gunometer/intro')} />

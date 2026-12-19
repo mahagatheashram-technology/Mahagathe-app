@@ -113,6 +113,8 @@ export const profileResult = v.object({
   displayName: v.string(),
   phoneMasked: v.string(),
   emailMasked: v.optional(v.string()),
+  photoUrl: v.optional(v.string()),
+  hasPhone: v.boolean(),
   ageBand: v.union(ageBand, v.null()),
   roles: v.array(role),
   language,

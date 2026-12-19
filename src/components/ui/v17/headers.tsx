@@ -6,9 +6,10 @@ import { Icon, type IconName } from '../Icon';
 import { ImageSlot } from './ImageSlot';
 import { Emblem, Wordmark } from './brand';
 import { T } from './Text';
-import { useAvatarInitial } from '@/data';
+import { useAvatarInitial, useAvatarPhoto } from '@/data';
+import { Avatar } from './identity';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
+import { v17Radii as R, v17Size as Z, v17Space as S } from '@/theme/tokens';
 
 function useBack(onBack?: () => void) {
   const router = useRouter();
@@ -25,14 +26,12 @@ export function BackPill({ label = 'Back', onBack, onPhoto = false }: { label?: 
 /** The avatar letter comes from `useProfileIdentity` (profile name, else the onboarding name); `initial` only overrides it. */
 /** `titleAfter` sits beside the title (Home's Samatha info button); `title2` is a second title line ("Sravanthi Bandhu"). */
 export function TabHeader({ title, meta, initial, onProfile, titleAfter, title2 }: { title: string; meta?: string; initial?: string; onProfile?: () => void; titleAfter?: ReactNode; title2?: string }) {
-  const { colors } = useTheme(); const router = useRouter(); const own = useAvatarInitial(); const letter = (initial ?? own).trim().slice(0, 1);
+  const router = useRouter(); const own = useAvatarInitial(); const photo = useAvatarPhoto(); const letter = (initial ?? own).trim().slice(0, 1);
   return <View>
     <View style={styles.brandRow}>
       <View style={styles.brand}><Emblem size={Z.tabEmblem} /><View style={{ marginTop: S.xxs }}><Wordmark /></View></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={onProfile ?? (() => router.push('/profile'))} style={styles.you}>
-        <View style={[styles.avatar, { backgroundColor: colors.avatarBg }]}>{letter
-          ? <T variant="item" color={colors.avatarFg} style={{ fontFamily: fonts.serifSemibold }}>{letter}</T>
-          : <Icon name="person" size={Z.smallIcon} color={colors.avatarFg} strokeWidth={2} />}</View>
+        <Avatar size={Z.avatar} textSize={16} iconSize={Z.smallIcon} initial={letter} photoUrl={photo} />
       </Pressable>
     </View>
     {meta ? <T variant="meta" style={styles.headerMeta}>{meta}</T> : <View style={{ height: S.input }} />}
@@ -68,7 +67,6 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   // PRO-01: the avatar alone (no "You" label); the whole 44 pt circle stays the touch target.
   you: { width: Z.touch, height: Z.touch, alignItems: 'center', justifyContent: 'center', borderRadius: R.pill },
-  avatar: { width: Z.avatar, height: Z.avatar, borderRadius: R.pill, justifyContent: 'center', alignItems: 'center' },
   headerMeta: { paddingHorizontal: S.gutter, paddingTop: S.input }, title: { paddingHorizontal: S.gutter },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: S.xs, paddingHorizontal: S.gutter },
   back: { height: Z.touch, paddingLeft: S.md, paddingRight: S.cardPad, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', gap: S.xs },

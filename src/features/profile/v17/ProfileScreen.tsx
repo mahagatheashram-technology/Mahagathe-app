@@ -98,7 +98,7 @@ export default function ProfileScreen() {
   return <>
     <Screen place="none">
       <DetailHeader backLabel="Home" />
-      <IdentityHeader initial={identity.initial} name={identity.name} sub={identity.phone ?? 'On this phone only'} onEdit={() => setSheet('name')} />
+      <IdentityHeader initial={identity.initial} photoUrl={identity.photoUrl} name={identity.name} sub={identity.phone ?? 'On this phone only'} onEdit={() => setSheet('name')} />
       <T variant="meta" style={styles.about}>Your practice, learning and participation in Mahagathe.</T>
       {guest ? <View style={[styles.group, { marginTop: S.gutter - S.xs }]}><Card>
         <T variant="section">{MEDITATION_REGISTRATION_ONLY ? 'Keep your teachings safe' : 'Keep your lamps safe'}</T>

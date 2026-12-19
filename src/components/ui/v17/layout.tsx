@@ -81,7 +81,8 @@ export function SheetContent({ children, title, style }: { children: ReactNode; 
 export function Sheet({ visible, onClose, title, children, accessibilityLabel, scrollable = true }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; accessibilityLabel?: string; scrollable?: boolean }) {
   const { colors } = useTheme();
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modal}>
+    {/* Android draws edge to edge, so the window no longer resizes for the keyboard: pad on both platforms. */}
+    <KeyboardAvoidingView behavior="padding" style={styles.modal}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close sheet" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
       <View accessibilityViewIsModal onAccessibilityEscape={onClose} accessibilityLabel={accessibilityLabel ?? title} style={styles.sheetLimit}>
         {scrollable ? <ScrollView bounces={false} keyboardShouldPersistTaps="handled"><SheetContent title={title}>{children}</SheetContent></ScrollView> : <SheetContent title={title}>{children}</SheetContent>}

@@ -47,6 +47,10 @@ export type Profile = {
   phoneMasked: string; // "+91 ••••• ••210"; empty for email, Google and Apple accounts
   /** "ra••••@gmail.com" when the account signed in with email, Google or Apple. */
   emailMasked?: string;
+  /** The sign-in account's own photo (Google), for the avatar. Absent when there is none. */
+  photoUrl?: string;
+  /** Whether a mobile is on file. Adults are asked for one after sign-in. */
+  hasPhone?: boolean;
   ageBand: AgeBand | null;
   roles: Role[];
   language: Language;

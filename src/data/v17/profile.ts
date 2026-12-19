@@ -39,6 +39,8 @@ export type ProfileIdentity = {
   phone: string | null;
   /** First letter of the name, for the avatar. */
   initial: string;
+  /** The account's own photo (Google), when signed in and there is one. */
+  photoUrl: string | null;
   ageBand: AgeBand | null;
   ageBandLabel: string | null;
   signedIn: boolean;
@@ -71,11 +73,13 @@ export function useProfileIdentity(): ProfileIdentity | undefined {
     // PRO-02: the band chosen on this phone (onboarding or Edit Profile) keeps its own wording when it matches the account.
     const chosen = onboarding.ageBand && (!signedIn || !profile?.ageBand || profileAgeBand(onboarding.ageBand) === profile.ageBand) ? ONBOARDING_AGE_BANDS.find(b => b.value === onboarding.ageBand)?.label : undefined;
     const label = chosen ?? (signedIn ? ageBandLabel(profile?.ageBand) : null) ?? ageBandLabel(ageBand);
-    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked || profile?.emailMasked || null : null, initial: name.slice(0, 1).toUpperCase(), ageBand, ageBandLabel: label, signedIn, setName };
+    return { name: name || 'Friend', phone: signedIn ? profile?.phoneMasked || profile?.emailMasked || null : null, initial: name.slice(0, 1).toUpperCase(), photoUrl: signedIn ? profile?.photoUrl ?? null : null, ageBand, ageBandLabel: label, signedIn, setName };
   }, [session.status, signedIn, profile, onboarding, setName]);
 }
 /** Just the avatar letter for tab headers: '' when nobody has given a name yet (the header then draws a person glyph). */
 export function useAvatarInitial(): string { return useProfileIdentity()?.initial ?? ''; }
+/** The account photo for tab headers, or null (the header then draws the letter or the person glyph). */
+export function useAvatarPhoto(): string | null { return useProfileIdentity()?.photoUrl ?? null; }
 
 // ───────────────────────────── Your part in Mahagathe ─────────────────────────────
 

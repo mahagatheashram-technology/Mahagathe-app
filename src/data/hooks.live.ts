@@ -23,6 +23,11 @@ export function useUpdateProfile() {
   const update = useMutation(api.profiles.updateProfile);
   return useCallback(async (patch: Partial<Pick<Profile, 'displayName' | 'ageBand' | 'roles' | 'language' | 'reminderTime'>>) => { await update({ patch }); }, [update]);
 }
+/** Saves the adult's mobile (10-digit Indian numbers get +91). */
+export function useSetPhone() {
+  const save = useMutation(api.profiles.setPhone);
+  return useCallback(async (phone: string) => { await save({ phone }); }, [save]);
+}
 export function useRequestGuardianConsent() {
   const request = useMutation(api.profiles.requestGuardianConsent);
   return useCallback(async (input: Parameters<typeof request>[0]) => { await request({ ...input, guardianPhone: phoneWithCountryCode(input.guardianPhone) }); }, [request]);

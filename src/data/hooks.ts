@@ -10,6 +10,7 @@ export const useSession = live?.useSession ?? mock.useSession;
 export const useProfile = live?.useProfile ?? mock.useProfile;
 export const useUpdateProfile = live?.useUpdateProfile ?? mock.useUpdateProfile;
 export const useRequestGuardianConsent = live?.useRequestGuardianConsent ?? mock.useRequestGuardianConsent;
+export const useSetPhone = live?.useSetPhone ?? mock.useSetPhone;
 export const useNotificationPrefs = live?.useNotificationPrefs ?? mock.useNotificationPrefs;
 export const useSetNotificationPref = live?.useSetNotificationPref ?? mock.useSetNotificationPref;
 export const useAccountActions = live?.useAccountActions ?? mock.useAccountActions;

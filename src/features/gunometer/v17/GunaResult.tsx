@@ -9,7 +9,7 @@ import { GunaShareCard } from './GunaShareCard';
 import { gunaMark, gunaMeaning, gunaReassurance, gunaTitle } from './copy';
 import { Icon } from '@/components/ui/Icon';
 import { BottomActions, Button, Card, CircleButton, DetailHeader, FocusHeader, Screen, Sheet, T } from '@/components/ui/v17';
-import { formatDay, retakeGunometer, useGunaFullResult } from '@/data';
+import { PLAY_STORE_URL, formatDay, retakeGunometer, useGunaFullResult } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17GunaText, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -31,7 +31,7 @@ export function GunaResult() {
         await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share your guna' });
       } else {
         // Browsers cannot hand an image to a share sheet here: share the words instead.
-        await Share.share({ title: 'My guna', message: `My guna, from the Gunometer: ${gunaTitle(result.dominant)} (${gunaMark[result.dominant]}). Find yours in the Mahagathe app.` });
+        await Share.share({ title: 'My guna', message: `My guna, from the Gunometer: ${gunaTitle(result.dominant)} (${gunaMark[result.dominant]}). Find yours in the Mahagathe app: ${PLAY_STORE_URL}` });
       }
     } catch { setMessage('Sharing is not available here. Try again from the app on your phone.'); }
     finally { if (uri) releaseCapture(uri); lock.current = false; setSharing(false); }

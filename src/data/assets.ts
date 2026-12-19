@@ -2,6 +2,8 @@ import type { AppPhotoKey } from './types';
 
 export const brand = {
   emblem: require('@/assets/brand/mahagathe-emblem.png'),
+  /** QR for the Play Store listing (play.google.com/store/apps/details?id=org.mahagathe.app), on the guna share card. */
+  playStoreQr: require('@/assets/brand/play-store-qr.png'),
   wordmark: require('@/assets/brand/mahagathe-logo-wordmark.png'),
 };
 

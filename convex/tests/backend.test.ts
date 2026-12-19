@@ -1399,3 +1399,34 @@ test("name from sign-in: nothing is copied before the age band is known, or for 
       for (const u of await ctx.db.query("users").collect()) assert.equal(u.emailMasked, undefined);
     });
   });
+
+test("phone: an adult saves a mobile; it is masked for display and required again after a minor band", async () => {
+  const t = await setup();
+  const { client } = await account(t, "phone-adult");
+  assert.equal((await client.query(api.profiles.me, {}))?.hasPhone, false);
+  await assert.rejects(client.mutation(api.profiles.setPhone, { phone: "12345" }));
+  await assert.rejects(client.mutation(api.profiles.setPhone, { phone: "5123456789" }));
+  await client.mutation(api.profiles.setPhone, { phone: "98765 43210" });
+  const me = await client.query(api.profiles.me, {});
+  assert.equal(me?.hasPhone, true);
+  assert.equal(me?.phoneMasked, "+91 ••••• ••210");
+  await t.run(async ctx => { const p = (await ctx.db.query("profiles").collect()).find(row => row.phone); assert.equal(p?.phone, "+919876543210"); });
+});
+
+test("phone: a minor without guardian consent cannot save a mobile", async () => {
+  const t = await setup();
+  const { client } = await account(t, "phone-minor", "13-17");
+  await assert.rejects(client.mutation(api.profiles.setPhone, { phone: "9876543210" }));
+});
+
+test("photo: a real Google photo is kept, Clerk's generated default is not", async () => {
+  const t = await setup();
+  const base = { issuer: "https://clerk.test", givenName: "Asha", email: "asha@example.com" };
+  const real = t.withIdentity({ ...base, subject: "photo-real", tokenIdentifier: "https://clerk.test|photo-real", pictureUrl: "https://lh3.googleusercontent.com/a/abc=s96-c" });
+  await real.mutation(api.profiles.upsertFromIdentity, { ageBand: "25-44" });
+  assert.equal((await real.query(api.profiles.me, {}))?.photoUrl, "https://lh3.googleusercontent.com/a/abc=s96-c");
+  const token = Buffer.from(JSON.stringify({ type: "default", iss: "x" })).toString("base64url");
+  const generated = t.withIdentity({ ...base, subject: "photo-default", tokenIdentifier: "https://clerk.test|photo-default", pictureUrl: `https://img.clerk.com/${token}` });
+  await generated.mutation(api.profiles.upsertFromIdentity, { ageBand: "25-44" });
+  assert.equal((await generated.query(api.profiles.me, {}))?.photoUrl, undefined);
+});

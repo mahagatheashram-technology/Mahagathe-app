@@ -1,10 +1,10 @@
-import { View, StyleSheet } from 'react-native';
+import { Image, View, StyleSheet } from 'react-native';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
 import { GunaRope } from './GunaRope';
 import { gunaMark, gunaShareLine, gunaTitle } from './copy';
 import { Emblem, T, Wordmark } from '@/components/ui/v17';
-import type { GunaResult } from '@/data';
+import { brand, type GunaResult } from '@/data';
 import { ThemeLight, useTheme } from '@/theme/ThemeProvider';
 import { v17GunaText, v17Radii as R, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -29,13 +29,16 @@ function Card({ result }: { result: Pick<GunaResult, 'dominant' | 'percents'> })
     <T variant="quote" style={styles.line}>{gunaShareLine[result.dominant]}</T>
     <T variant="meta" style={styles.sub}>Sattva, rajas and tamas are woven through everyone. Which leads in you?</T>
     <View style={{ flexGrow: 1 }} />
-    {/* No QR or link until there is a real store or web link to point at. */}
-    <View style={[styles.foot, { borderTopColor: colors.hairline }]}><T variant="meta">Free in the Mahagathe app</T></View>
+    {/* The QR opens the Play Store listing: a shared image cannot carry a tappable link. */}
+    <View style={[styles.foot, { borderTopColor: colors.hairline }]}>
+      <View style={{ flex: 1 }}><T variant="item">Find yours in the Mahagathe app</T><T variant="meta">Free on Google Play. Scan to get it.</T></View>
+      <Image source={brand.playStoreQr} style={{ width: W.shareQr, height: W.shareQr }} accessibilityIgnoresInvertColors />
+    </View>
   </View>;
 }
 const styles = StyleSheet.create({
   card: { width: W.shareWidth, height: W.shareHeight, borderRadius: R.sheet, overflow: 'hidden', paddingTop: W.sharePadTop, paddingHorizontal: W.sharePadSide, paddingBottom: W.sharePadBottom },
   brand: { flexDirection: 'row', alignItems: 'center', gap: S.row }, eyebrow: { marginTop: S.sectionTop - S.xs - S.xxs * 3 },
   name: { flexDirection: 'row', alignItems: 'baseline', gap: S.lg, marginTop: S.sm }, rope: { marginTop: S.input, marginHorizontal: -S.sm },
-  line: { marginTop: S.row }, sub: { marginTop: S.lg }, foot: { paddingTop: S.input, borderTopWidth: Z.border },
+  line: { marginTop: S.row }, sub: { marginTop: S.lg }, foot: { paddingTop: S.input, borderTopWidth: Z.border, flexDirection: 'row', alignItems: 'center', gap: S.row },
 });

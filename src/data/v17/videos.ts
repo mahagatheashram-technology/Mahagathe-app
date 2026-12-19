@@ -16,3 +16,12 @@ export const TOP_VIDEOS: ChannelVideo[] = [
   { id: 'aG6Lw1Sia6s', title: 'Do Hindus know about the Itihasas?', minutes: 53 },
   { id: 'CG9E3QSmWJ4', title: 'Sanskrit and Dharma, with Udaya Shreyas', minutes: 52 },
 ];
+
+/**
+ * Hand-picked reels from instagram.com/mahagathe (the team chooses the most popular). Each needs its
+ * reel link and a 9:16 cover bundled in assets/reels. Empty: Wisdom shows only the profile link.
+ */
+export type InstagramReel = { url: string; title: string; cover: number };
+export const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/mahagathe';
+export const TOP_REELS: InstagramReel[] = [];
+

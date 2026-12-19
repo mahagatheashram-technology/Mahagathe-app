@@ -74,6 +74,10 @@ export default defineSchema({
     ageBand: v.optional(V.ageBand),
     guardianConsent: V.consent,
     displayName: v.optional(v.string()),
+    /** Mobile in E.164, asked of adults after sign-in so the team can tell them about upcoming events. */
+    phone: v.optional(v.string()),
+    /** The sign-in account's own photo (Google), shown as the avatar. Never Clerk's generated default. */
+    photoUrl: v.optional(v.string()),
     roles: v.optional(v.array(V.role)),
     language: v.optional(V.language),
     reminderTime: v.optional(v.union(v.string(), v.null())),

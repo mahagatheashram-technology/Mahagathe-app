@@ -46,6 +46,7 @@ export type IconName =
   | 'flower' | 'signpost' | 'mail' | 'message'
   | 'calendar'
   | 'video'
+  | 'instagram'
   | 'file'
   | 'bookmark'
   | 'flag'
@@ -252,6 +253,14 @@ function render(name: IconName, p: Record<string, unknown>, color: string) {
         <>
           <Rect {...p} x="2.5" y="5" width="19" height="14" rx="3" />
           <Path d="m10 9 5 3-5 3z" fill={color} />
+        </>
+      );
+    case 'instagram':
+      return (
+        <>
+          <Rect {...p} x="2.5" y="2.5" width="19" height="19" rx="5" />
+          <Circle {...p} cx="12" cy="12" r="4" />
+          <Circle cx="17.5" cy="6.5" r="1.1" fill={color} />
         </>
       );
     case 'file':

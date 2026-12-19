@@ -118,6 +118,7 @@ async function signInMock(identifier: string): Promise<boolean> {
       displayName: '',
       phoneMasked: email ? '' : `+91 ••••• ••${identifier.slice(-3)}`,
       ...(email ? { emailMasked: maskEmail(identifier) } : {}),
+      hasPhone: !email,
       ageBand: null,
       roles: [],
       language: 'en',
@@ -163,6 +164,14 @@ export function useUpdateProfile() {
  * age band and marks consent `pending`: no name or other data is saved until the guardian agrees.
  * Mock: records the band and `pending`. Real: creates a Guardian record + sends the consent link.
  */
+export function useSetPhone() {
+  return useCallback(async (phone: string) => {
+    await delay();
+    const digits = phone.replace(/\D/g, '');
+    if (!/^[6-9]\d{9}$/.test(digits.slice(-10)) || digits.length < 10) throw new Error('Enter a valid mobile number.');
+    setState((s) => (s.profile ? { profile: { ...s.profile, hasPhone: true, phoneMasked: `+91 ••••• ••${digits.slice(-3)}` } } : {}));
+  }, []);
+}
 export function useRequestGuardianConsent() {
   return useCallback(async (input: { ageBand: AgeBand; guardianPhone: string }) => {
     await delay();

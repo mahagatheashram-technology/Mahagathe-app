@@ -309,9 +309,9 @@ export const v17GunaText = {
 export const v17Wisdom = {
   devanagariSeries: 28, devanagariHero: 44, devanagariGuna: 30, devanagariGunaHero: 48, devanagariShare: 30,
   gunaDisplay: 48, gunaShareDisplay: 52, devanagariRowSearch: 20,
-  topicTileWidth: 128, topicTileHeight: 80, videoWidth: 248, videoTitleHeight: 64,
+  topicTileWidth: 128, topicTileHeight: 80, videoWidth: 248, videoTitleHeight: 64, reelWidth: 150,
   ropeHeight: 64, ropeShareHeight: 72, ropeShareWidth: 286, ropeAmplitude: .26, ropeLambda: 2.5, ropeOutline: 3, ropeStep: 3, ropeInset: 12, ropeMinStroke: 4, ropeStrokePerPercent: .34,
-  shareWidth: 330, shareHeight: 587, sharePadTop: 28, sharePadSide: 26, sharePadBottom: 22, shareHaloW: 420, shareHaloH: 300, shareHaloTop: -60,
+  shareWidth: 330, shareHeight: 587, shareQr: 56, sharePadTop: 28, sharePadSide: 26, sharePadBottom: 22, shareHaloW: 420, shareHaloH: 300, shareHaloTop: -60,
   shareCaptureWidth: 1080, shareCaptureHeight: 1920, qr: 56,
   progressGap: 3, progressHeight: 4, progressRadius: 2,
   readingSizes: { small: 16, default: 18, large: 21 },
