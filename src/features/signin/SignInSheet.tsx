@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Input, SheetContent, T } from '@/components/ui/v17';
-import { looksLikeEmail, useSignInFlow, type AuthProvider } from '@/data';
+import { appleSignInAvailable, describeAppleSignInError, looksLikeEmail, useSignInFlow, type AuthProvider } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Area, v17Size as Z, v17Space as S } from '@/theme/tokens';
 import { ProviderMark } from './ProviderMark';
@@ -20,9 +20,12 @@ const copy = {
   other: { title: 'Sign in', body: 'Your saved words come with you.' },
 };
 const providerLabel: Record<AuthProvider, string> = { google: 'Continue with Google', apple: 'Continue with Apple' };
-// This build offers Google and a code by email. Apple stays in the contract: the App Store asks for it next to
-// Google before an iOS store release, so switch it on here (['apple', 'google'] on iOS) before submitting.
-const providers: AuthProvider[] = ['google'];
+/** Google everywhere; on iOS, Sign in with Apple first, as the App Store asks when Google is offered. */
+function useProviders(): AuthProvider[] {
+  const [apple, setApple] = useState(false);
+  useEffect(() => { let on = true; void appleSignInAvailable().then(ok => { if (on) setApple(ok); }); return () => { on = false; }; }, []);
+  return apple ? ['apple', 'google'] : ['google'];
+}
 
 /** The /sign-in sheet over whichever screen needed an account: Apple, Google, or a code by email. */
 export default function SignInSheet() {
@@ -31,7 +34,7 @@ export default function SignInSheet() {
   const finish = useFinishSignIn(then);
   const text = reason === 'register' || reason === 'read' || reason === 'practice' || reason === 'reflect' ? copy[reason] : copy.other;
   const [email, setEmail] = useState(''); const [busy, setBusy] = useState<AuthProvider | 'email' | null>(null); const [error, setError] = useState<string | null>(null);
-  const valid = looksLikeEmail(email);
+  const valid = looksLikeEmail(email); const providers = useProviders();
   const send = async () => {
     if (!valid || busy) return;
     setBusy('email'); setError(null);
@@ -45,7 +48,11 @@ export default function SignInSheet() {
       const result = await withProvider(provider);
       if (result === 'merge') router.replace({ pathname: '/sign-in/merge', params: { ...(then ? { then } : {}) } });
       else if (result === 'ok') finish();
-    } catch { setError(`We could not sign you in with ${provider === 'google' ? 'Google' : 'Apple'}. Please try again.`); } finally { setBusy(null); }
+    } catch (e: unknown) {
+      if (provider === 'google') { setError('We could not sign you in with Google. Please try again.'); return; }
+      const message = describeAppleSignInError(e);
+      if (message !== 'cancelled') setError(message);
+    } finally { setBusy(null); }
   };
   const close = () => router.canGoBack() ? router.back() : router.replace('/(tabs)');
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>

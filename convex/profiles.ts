@@ -14,6 +14,7 @@ import { erasePersonalActivity } from "./lib/privacy";
 import { userRows } from "./lib/content";
 import * as V from "./lib/validators";
 import { maskEmail } from "../src/data/email";
+import { isPrivateRelayEmail } from "../src/data/appleSignIn";
 
 const defaultPrefs = {
   practiceReminder: false,
@@ -88,7 +89,8 @@ async function fillFromIdentity(ctx: MutationCtx, userId: Id<"users">): Promise<
   const photo = identityPhoto(identity as never);
   if (photo !== profile.photoUrl) await ctx.db.patch(profile._id, { photoUrl: photo });
   const email = identity.email;
-  if (!user.emailMasked && typeof email === "string" && email.includes("@"))
+  // A Hide My Email relay address is random and means nothing to the person: never keep it.
+  if (!user.emailMasked && typeof email === "string" && email.includes("@") && !isPrivateRelayEmail(email))
     await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
 }
 
@@ -186,7 +188,7 @@ export const updateProfile = mutation({
       });
     // Email, Google and Apple accounts: keep a masked email only, as with phones.
     const email = identity?.email;
-    if (typeof email === "string" && email.includes("@"))
+    if (typeof email === "string" && email.includes("@") && !isPrivateRelayEmail(email))
       await ctx.db.patch(user._id, { emailMasked: maskEmail(email) });
     await fillFromIdentity(ctx, user._id);
     return null;

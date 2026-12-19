@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Button, Card, FocusHeader, Screen, T } from '@/components/ui/v17';
@@ -69,6 +69,12 @@ function Pending({ outcome }: { outcome: GiveOutcome }) {
   const leave = useLeave();
   const pay = usePayDonation();
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  // iOS pays in Safari: check quietly whenever the person comes back to the app.
+  useEffect(() => {
+    if (!pay) return;
+    const sub = AppState.addEventListener('change', next => { if (next === 'active') void pay.check(outcome.id).catch(() => { /* "Check again" stays. */ }); });
+    return () => sub.remove();
+  }, [pay, outcome.id]);
   const again = async () => {
     if (!pay || busy) return; setBusy(true); setMessage('');
     try { if (await pay.check(outcome.id) === 'pending') setMessage('Not confirmed yet. If you paid, it can take a few minutes.'); }

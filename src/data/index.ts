@@ -5,6 +5,8 @@ export * from './v17/videos';
 
 export { isLiveBackend } from './backend';
 export { looksLikeEmail, maskEmail } from './email';
+export { AppleConfirmationCancelledError, describeAppleSignInError } from './appleSignIn';
+export { appleSignInAvailable } from './appleNative';
 
 export { gunaResultFromAnswers } from './v14';
 export { EXPLORER_EPISODE_LIMIT, openToExplorers } from './paragraphs';

@@ -29,5 +29,12 @@
         "buildType": "apk"
       }
     }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleTeamId": "24HR249HB4"
+      }
+    }
   }
 }

@@ -8,6 +8,8 @@ import type { Id } from '../../convex/_generated/dataModel';
 import { useGuestYakshaAnswers, saveGuestYakshaAnswer } from './yakshaDeviceStore';
 import { api } from '../../convex/_generated/api';
 import { useLiveSession } from '../providers/LiveSessionProvider';
+import { findAppleAccount, pauseAppleCredentialWatch } from './appleSignIn';
+import { appleAuthorizationCode } from './appleNative';
 import { useClock } from './clock';
 import { phoneWithCountryCode } from './phone';
 import { libraryLinks } from './libraryLinks';
@@ -44,6 +46,7 @@ export function useSetNotificationPref() {
 export function useAccountActions() {
   const client = useConvex();
   const remove = useMutation(api.profiles.deleteAccount);
+  const revokeApple = useAction(api.appleAuth.revokeSignInWithApple);
   const { user } = useUser();
   const { signOut } = useSession();
   return {
@@ -57,6 +60,19 @@ export function useAccountActions() {
       } else await Share.share({ title: result.filename, message: result.json });
     },
     deleteAccount: async () => {
+      // Apple accounts: revoke Sign in with Apple first (Apple requires it). Closing Apple's sheet throws
+      // AppleConfirmationCancelledError and nothing is deleted; any other Apple problem never blocks deletion.
+      const apple = Platform.OS === 'ios' ? findAppleAccount(user?.externalAccounts) : undefined;
+      const resume = apple ? pauseAppleCredentialWatch() : null;
+      try {
+        if (apple) {
+          const code = await appleAuthorizationCode(apple.providerUserId);
+          if (code.status === 'ok') {
+            const result = await revokeApple({ authorizationCode: code.authorizationCode }).catch(() => null);
+            if (result?.status !== 'revoked') console.warn('Sign in with Apple revocation incomplete', result?.reason ?? 'request_failed');
+          } else console.warn('Sign in with Apple revocation skipped', code.reason);
+        }
+      } finally { resume?.(); }
       await remove({});
       try {
         await user?.delete();
