@@ -32,7 +32,7 @@ mahabharata,meditation,samatha,dharma,wisdom,ashram,spiritual,guna,seva,sangha,t
 **Marketing URL**: https://mahagathe.org
 **Copyright**: 2026 Mahagathe Foundation Public Charitable Trust
 
-**Screenshots, iPhone 6.9" (1320 × 2868)**: upload `appstore-6.9-1.png` … `appstore-6.9-8.png` in order. Apple scales them for smaller iPhones. No iPad screenshots: the app is iPhone-only (`supportsTablet: false`).
+**Screenshots**: App Store Connect (Dec 2026) requires **iPhone with Dynamic Island (medium display)**, 1206 × 2622 or 1179 × 2556. Upload `appstore-medium-1.png` … `appstore-medium-8.png` in order; Apple scales them for other iPhones. `appstore-6.9-*.png` (1320 × 2868) fit the optional "large display" slot. No iPad screenshots: the app is iPhone-only (`supportsTablet: false`).
 Captions: 1 A day to live consciously · 2 The Mahābhārata, a short episode a day · 3 Episodes based on the BORI Critical Edition · 4 Venerable Mahamuni's words for everyday life · 5 Begin Samatha Meditation · 6 Understand your nature with the Gunometer · 7 Grow together in the Sangha · 8 Calm in light and dark.
 
 **Build**: 1.0.0 (2). **Release**: "Manually release this version" (release when the team is ready) or automatic.
