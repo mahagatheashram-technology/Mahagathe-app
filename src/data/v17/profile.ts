@@ -165,7 +165,7 @@ export function useSavedCount(): number | undefined { return 0; }
 
 // ───────────────────────────── Account ─────────────────────────────
 
-export type AccountActions = { signOut: () => Promise<void>; deleteAccount: () => Promise<void>; changePhone: () => Promise<void> };
+export type AccountActions = { signOut: () => Promise<void>; deleteAccount: () => Promise<void> };
 /** Mock: signing out or deleting clears the demo account; the screen then returns to /welcome. */
 export function useAccount(): AccountActions {
   const session = useSession();
@@ -173,6 +173,5 @@ export function useAccount(): AccountActions {
   const signOutSession = session.signOut;
   const signOut = useCallback(async () => { await signOutSession(); await resetReminders(); }, [signOutSession]);
   const deleteAccount = useCallback(async () => { await remove(); await resetReminders(); }, [remove]);
-  const changePhone = useCallback(async () => { /* The OTP flow in /sign-in confirms the new number. */ }, []);
-  return useMemo(() => ({ signOut, deleteAccount, changePhone }), [signOut, deleteAccount, changePhone]);
+  return useMemo(() => ({ signOut, deleteAccount }), [signOut, deleteAccount]);
 }

@@ -169,7 +169,7 @@ export function useSetPhone() {
     await delay();
     const digits = phone.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(digits.slice(-10)) || digits.length < 10) throw new Error('Enter a valid mobile number.');
-    setState((s) => (s.profile ? { profile: { ...s.profile, hasPhone: true, phoneMasked: `+91 ••••• ••${digits.slice(-3)}` } } : {}));
+    setState((s) => (s.profile ? { profile: { ...s.profile, hasPhone: true, phone: `+91${digits}`, phoneMasked: `+91 ••••• ••${digits.slice(-3)}` } } : {}));
   }, []);
 }
 export function useRequestGuardianConsent() {

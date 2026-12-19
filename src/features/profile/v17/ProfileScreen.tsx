@@ -7,7 +7,7 @@ import {
   T, TimePill, Toggle,
 } from '@/components/ui/v17';
 import {
-  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, askExactAlarms, askNotificationPermission, exactAlarmsAllowed, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfileIdentity, useReminders, useSavedCount,
+  MEDITATION_REGISTRATION_ONLY, formatReminderTime, formatRupees, askExactAlarms, askNotificationPermission, exactAlarmsAllowed, isUnder18, profileAgeBand, useAccount, useInvolvement, useOnboarding, usePlans, useProfile, useProfileIdentity, useReminders, useSavedCount,
   useUpdateProfile, type OnboardingAgeBand,
 } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -43,7 +43,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { appearance, colors } = useTheme();
   const go = (href: string) => router.push(href as Href);
-  const identity = useProfileIdentity();
+  const identity = useProfileIdentity(); const profile = useProfile();
   const involvement = useInvolvement();
   const plans = usePlans();
   const reminders = useReminders();
@@ -99,7 +99,6 @@ export default function ProfileScreen() {
     <Screen place="none">
       <DetailHeader backLabel="Home" />
       <IdentityHeader initial={identity.initial} photoUrl={identity.photoUrl} name={identity.name} sub={identity.phone ?? 'On this phone only'} onEdit={() => setSheet('name')} />
-      <T variant="meta" style={styles.about}>Your practice, learning and participation in Mahagathe.</T>
       {guest ? <View style={[styles.group, { marginTop: S.gutter - S.xs }]}><Card>
         <T variant="section">{MEDITATION_REGISTRATION_ONLY ? 'Keep your teachings safe' : 'Keep your lamps safe'}</T>
         <T variant="body" color={colors.meta} style={{ marginTop: S.xs }}>{MEDITATION_REGISTRATION_ONLY ? 'Sign in to retain your saved teachings.' : 'Sign in to retain your practice progress and saved teachings.'}</T>
@@ -150,7 +149,9 @@ export default function ProfileScreen() {
         </Group>
         <SectionTitle>Account</SectionTitle>
         <Group style={styles.last}>
-          <ListRow icon="phone" title="Change phone number" onPress={() => { void account.changePhone(); go('/sign-in'); }} />
+          {/* Adults keep one mobile on the account (asked once after sign-in, so every adult has one); it is changed here, not through sign-in. */}
+          {profile?.hasPhone ? <ListRow icon="phone" title="Mobile number" right={profile?.phoneMasked ? <T variant="meta">{profile.phoneMasked}</T> : undefined}
+            accessibilityLabel={`Mobile number${profile?.phoneMasked ? `, ${profile.phoneMasked}` : ''}. Change`} onPress={() => go('/onboarding/phone?change=1')} /> : null}
           <ListRow icon="back" title="Sign out" meta="Sign out of your account." right="none" onPress={signOut} />
           <ListRow icon="close" title="Delete account" right="none" titleColor={colors.redText} onPress={() => setSheet('delete')} />
         </Group>
