@@ -179,6 +179,31 @@ export const saved = query({
     return values.filter((row) => row !== null);
   },
 });
+/** Saved Vākyams and episodes, newest first. Empty for guests. */
+export const savedItems = query({
+  args: {},
+  returns: v.array(v.object({ kind: v.union(v.literal("vakyam"), v.literal("episode")), id: v.string(), savedAt: v.number() })),
+  handler: async (ctx) => {
+    const user = await getUser(ctx);
+    if (!user) return [];
+    const rows = await ctx.db.query("savedItems").withIndex("by_user", (q) => q.eq("userId", user._id)).collect();
+    return rows.sort((a, b) => b.savedAt - a.savedAt).map((row) => ({ kind: row.kind, id: row.itemId, savedAt: row.savedAt }));
+  },
+});
+/** Saves or removes a Vākyam or episode. Idempotent. */
+export const setSaved = mutation({
+  args: { kind: v.union(v.literal("vakyam"), v.literal("episode")), id: v.string(), saved: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { kind, id, saved }) => {
+    const now = await observeClock(ctx);
+    const user = await requireConsentedUser(ctx);
+    if (!id || id.length > 80) throw new ConvexError("Unknown item.");
+    const row = await ctx.db.query("savedItems").withIndex("by_user_item", (q) => q.eq("userId", user._id).eq("kind", kind).eq("itemId", id)).unique();
+    if (row && !saved) await ctx.db.delete(row._id);
+    if (!row && saved) await ctx.db.insert("savedItems", { userId: user._id, kind, itemId: id, savedAt: now });
+    return null;
+  },
+});
 export const report = mutation({
   args: { contentId: v.string(), reason: v.string() },
   returns: v.id("contentReports"),

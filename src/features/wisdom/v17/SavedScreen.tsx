@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Gutter, QuoteCard, asHref, useWisdomBack } from './parts';
 import { Icon } from '@/components/ui/Icon';
 import { Chip, DetailHeader, ImageSlot, Screen, T } from '@/components/ui/v17';
-import { SAVED_FILTERS, toggleSaved, useSaved, type SavedFilter } from '@/data';
+import { SAVED_FILTERS, useToggleSaved, useSaved, type SavedFilter } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Sangha as G, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -13,6 +13,7 @@ import { v17Sangha as G, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/t
 export function SavedScreen() {
   const back = useWisdomBack(); const router = useRouter(); const { colors, place } = useTheme();
   const [filter, setFilter] = useState<SavedFilter>('all');
+  const toggleSaved = useToggleSaved();
   const { counts, entries } = useSaved(filter);
   return <Screen place="wisdom">
     <DetailHeader backLabel="Wisdom" onBack={back} />

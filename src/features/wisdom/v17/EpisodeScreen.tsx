@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSynthe
 
 import { Gutter, YuvaInvitation, useWisdomBack } from './parts';
 import { BottomActions, Button, Card, CircleButton, DetailHeader, Input, Option, Screen, Sheet, T } from '@/components/ui/v17';
-import { READING_SIZES, REFLECTION_MAX, openToExplorers, useReflectionNote, useSaveReflectionNote, setReadingSize, toggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition, useSession } from '@/data';
+import { READING_SIZES, REFLECTION_MAX, openToExplorers, useReflectionNote, useSaveReflectionNote, setReadingSize, useToggleSaved, useEpisode, useIsSaved, useReadingPosition, useReadingSize, useSaveReadingPosition, useSession } from '@/data';
 import { v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
 const SAVE_EVERY_MS = 800;
@@ -47,6 +47,7 @@ export function EpisodeScreen({ episodeId }: { episodeId: string }) {
   const episode = useEpisode(episodeId);
   // ACC-05: Explorers read the first three episodes; the backend withholds the rest too.
   const locked = !!episode && (episode.locked === true || (!member && !openToExplorers(episode)));
+  const toggleSaved = useToggleSaved();
   const saved = useIsSaved('episode', episodeId); const size = useReadingSize(); const [sizeSheet, setSizeSheet] = useState(false);
   const position = useReadingPosition(episodeId); const savePosition = useSaveReadingPosition();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);

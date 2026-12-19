@@ -35,20 +35,20 @@ export function HomeView({ loading = false, name, lamps, word, riddle, onAnswer,
   const router = useRouter(); const guna = useGunaSummary();
   // HOM-01 / HOM-02: "Samatha" with its meaning, then "[Name] Bandhu".
   const lines = greetingLines(name);
-  const header = <TabHeader title={lines.first} titleAfter={<SamathaInfo />} title2={lines.second} meta="A day to live consciously" />;
+  const header = <TabHeader title={lines.first} titleAfter={<SamathaInfo />} title2={lines.second} />;
   // HOM-05 / HOM-06: the same resume source as Wisdom (D07: a finished episode resumes at the next).
   const readingRow = <ListRow title={reading ? reading.title : 'Start Episode 1'} mark={reading ? reading.mark : 'आदि'}
     meta={reading ? `Continue Reading · episode ${reading.number}${reading.total ? ` of ${reading.total}` : ''}` : 'Mahābhārata, a short episode a day'}
     accessibilityLabel={reading ? `Continue Reading, ${reading.title}, episode ${reading.number}` : 'Start Episode 1, Mahābhārata'}
     onPress={() => router.push(`/episode/${reading ? reading.id : 'adi-e1'}`)} />;
-  // R2-HOM-05: Mahamuni's Words for Today, one daily Vākyam in its own card, opening the full teaching.
+  // R2-HOM-05: Mahamuni's Words for Today, one daily Vākyam in its own card, opening its page.
   const wordCard = <Card style={styles.card}>
     <T variant="eyebrow">Venerable Mahamuni’s Words for Today</T>
     {word === undefined ? <>
       <Skeleton width="92%" height={v17Area.loadingQuote} style={{ marginTop: S.row }} /><Skeleton width="70%" height={v17Area.loadingQuote} style={{ marginTop: S.md }} />
     </> : word ? <>
       <T variant="quote" style={{ marginTop: S.sm }}>“{word.text}”</T>
-      <MoreLink onPress={() => router.push(`/vakyam/${word.id}`)}>Read the full teaching</MoreLink>
+      <MoreLink onPress={() => router.push(`/vakyam/${word.id}`)}>Read more</MoreLink>
     </> : <T variant="meta" style={{ marginTop: S.sm }}>Venerable Mahamuni’s words for today will appear here when they are ready.</T>}
   </Card>;
   // R2-HOM-06 / R2-GUN-01: the Gunometer near the top of Home.

@@ -25,7 +25,7 @@ export function WisdomTab() {
   const saved = useSaved('all'); const links = useExternalLinks(); const saptagita = useOpenSaptagita(links);
   const reading = resume?.episode;
   return <Screen place="wisdom">
-    <TabHeader title="Wisdom" meta="Understand our scriptures. Contemplate their teachings. Bring awareness to your everyday actions." />
+    <TabHeader title="Wisdom" />
     <Gutter top={S.input}><SearchBar tint={wisdom.accent} onPress={() => router.push('/search')} /></Gutter>
     <Gutter top={S.cardPad}><CardRows>
       <ListRow tint={wisdom.accent} mark={reading ? reading.seasonDevanagari : 'आदि'} title={reading ? reading.title : 'Start Episode 1'}

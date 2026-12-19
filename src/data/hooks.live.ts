@@ -279,7 +279,8 @@ export function useContactPrefill(): import('./types').ContactPrefill | undefine
   const { isLoaded, user } = useUser();
   return useMemo(() => {
     if (profile === undefined || !isLoaded) return undefined;
-    const phone = user?.primaryPhoneNumber?.phoneNumber ?? '';
+    // The mobile saved at sign-in comes first; Clerk's phone (older phone sign-ins) is the fallback.
+    const phone = profile?.phone ?? user?.primaryPhoneNumber?.phoneNumber ?? '';
     const digits = phone.replace(/\D/g, '');
     return { fullName: profile?.displayName ?? user?.fullName ?? '', mobile: digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits.length === 10 ? digits : '', email: user?.primaryEmailAddress?.emailAddress ?? '' };
   }, [profile, isLoaded, user]);
@@ -291,4 +292,31 @@ export function useSubmitSanghaForm() {
   return useCallback(async (tag: 'sangha-programme' | 'sangha-community', form: import('./types').SanghaFormInput, programmeId?: string) => {
     await submit({ tag, form, consent: true, ...(programmeId ? { programmeId } : {}) });
   }, [submit]);
+}
+
+// ───────────────────────────── Saved items and earlier forms ─────────────────────────────
+
+const EMPTY_SAVED: { kind: 'vakyam' | 'episode'; id: string; savedAt: string }[] = [];
+/** Saved Vākyams and episodes from the account, so they survive restarts and new phones. */
+export function useSavedItems() {
+  const { canUsePersonalFeatures: allowed } = useSession();
+  const rows = useQuery(api.wisdom.savedItems, allowed ? {} : 'skip');
+  return useMemo(() => rows ? rows.map(r => ({ kind: r.kind, id: r.id, savedAt: new Date(r.savedAt).toISOString() })) : EMPTY_SAVED, [rows]);
+}
+type SavedArgs = { kind: 'vakyam' | 'episode'; id: string; saved: boolean };
+/** Shows a save or removal at once, before the server confirms it. */
+function savedOptimistic(store: import('convex/browser').OptimisticLocalStore, { kind, id, saved }: SavedArgs) {
+  const rows = store.getQuery(api.wisdom.savedItems, {});
+  if (!rows) return;
+  const rest = rows.filter(r => !(r.kind === kind && r.id === id));
+  store.setQuery(api.wisdom.savedItems, {}, saved ? [{ kind, id, savedAt: Date.now() }, ...rest] : rest);
+}
+export function useSetSavedItem() {
+  const set = useMutation(api.wisdom.setSaved).withOptimisticUpdate(savedOptimistic);
+  return useCallback((kind: 'vakyam' | 'episode', id: string, saved: boolean) => { void set({ kind, id, saved }).catch(() => {}); }, [set]);
+}
+/** Programmes this account has already registered for, and whether it applied to the community. */
+export function useMySanghaForms() {
+  const { canUsePersonalFeatures: allowed } = useSession();
+  return useQuery(api.sangha.myForms, allowed ? {} : 'skip') ?? null;
 }

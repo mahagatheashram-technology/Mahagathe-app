@@ -5,8 +5,10 @@ import Svg, { Line as SvgLine } from 'react-native-svg';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
 import {
-  Badge, BottomActions, Button, Card, DateTile, FactRow, Option, Sheet, Slot, T,
+  Badge, BottomActions, Button, Card, CardRows, DateTile, FactRow, Input, ListRow, Option, Sheet, Slot, T,
 } from '@/components/ui/v17';
+import { INDIAN_CITIES, cityTitleCase } from '@/data/indianCities';
+import { foldForSearch } from '@/data/search';
 import type { ComingUpItem } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
@@ -63,6 +65,36 @@ export function SelectField({ value, options, placeholder, title, onChange, styl
     </Pressable>
     <Sheet visible={open} onClose={() => setOpen(false)} title={title}>
       {options.map(o => <Option key={o.value} label={o.label} selected={o.value === value} onPress={() => { onChange(o.value); setOpen(false); }} />)}
+    </Sheet>
+  </>;
+}
+
+/**
+ * City, chosen from a searchable list of Indian cities so it is spelt the same for everyone.
+ * A town not on the list can still be used; it is saved in Title Case.
+ */
+export function CityField({ value, onChange }: { value: string; onChange: (city: string) => void }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const q = foldForSearch(query);
+  const matches = (q ? INDIAN_CITIES.filter(([city, state]) => foldForSearch(city).includes(q) || foldForSearch(state).startsWith(q))
+    .sort(([a], [b]) => Number(!foldForSearch(a).startsWith(q)) - Number(!foldForSearch(b).startsWith(q))) : INDIAN_CITIES).slice(0, 40);
+  const typed = cityTitleCase(query);
+  const pick = (city: string) => { onChange(city); setOpen(false); setQuery(''); };
+  return <>
+    <Pressable accessibilityRole="button" accessibilityLabel={`City: ${value || 'not chosen'}`} onPress={() => setOpen(true)}
+      style={[styles.select, { backgroundColor: colors.card, borderColor: colors.optionBorder }]}>
+      <T variant="body" color={value ? colors.text : colors.faint}>{value || 'Choose your city'}</T>
+      <Icon name="down" size={Z.icon} color={colors.meta} />
+    </Pressable>
+    <Sheet visible={open} onClose={() => setOpen(false)} title="Your city">
+      <Input value={query} onChangeText={setQuery} placeholder="Search cities" autoCapitalize="words" autoCorrect={false} accessibilityLabel="Search cities"
+        left={<Icon name="search" size={Z.icon} color={colors.meta} />} />
+      <CardRows>
+        {matches.map(([city, state]) => <ListRow key={city} title={city} meta={state} right={city === value ? <Icon name="check" size={Z.smallIcon} color={colors.text} /> : 'none'} onPress={() => pick(city)} />)}
+        {typed && !matches.length ? <ListRow key="typed" title={`Use “${typed}”`} meta="My town is not on the list" right="none" onPress={() => pick(typed)} /> : null}
+      </CardRows>
     </Sheet>
   </>;
 }

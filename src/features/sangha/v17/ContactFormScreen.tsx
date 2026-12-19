@@ -6,7 +6,7 @@ import { Button, DetailHeader, FocusHeader, Input, Screen, T, Tag, Tick } from '
 import { emptyContactForm, useContactPrefill, type ContactForm } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Radii as R, v17Sangha as G, v17Size as Z, v17Space as S } from '@/theme/tokens';
-import { CloseCircle, DoneHead, Field, Foot, TitleBlock } from './parts';
+import { CityField, CloseCircle, DoneHead, Field, Foot, TitleBlock } from './parts';
 import { useAccountGate } from './useAccountGate';
 
 /**
@@ -90,7 +90,7 @@ export function ContactFormScreen({ title, intro, submitLabel, thanks, backLabel
         <Field label="Parent or guardian’s mobile"><Input value={form.guardianMobile} onChangeText={t => set({ guardianMobile: digits(t) })} keyboardType="phone-pad" placeholder="10-digit number" accessibilityLabel="Parent or guardian’s mobile" /></Field>
       </> : <Field label="Mobile"><Input value={form.mobile} onChangeText={t => set({ mobile: digits(t) })} keyboardType="phone-pad" autoComplete="tel" placeholder="10-digit number" accessibilityLabel="Mobile" /></Field>}
       <Field label="Email" optional="Optional"><Input value={form.email} onChangeText={t => set({ email: t.trim() })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel="Email, optional" /></Field>
-      <Field label="City"><Input value={form.city} onChangeText={t => set({ city: t })} autoCapitalize="words" accessibilityLabel="City" /></Field>
+      <Field label="City"><CityField value={form.city} onChange={city => set({ city })} /></Field>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: form.consent }} aria-checked={form.consent} onPress={() => set({ consent: !form.consent })}
         accessibilityLabel="Consent to contact. I agree to the Mahagathe team contacting me about this."
         style={[styles.consent, { backgroundColor: colors.card, borderColor: form.consent ? colors.text : colors.hairline, borderWidth: form.consent ? Z.focusBorder : Z.border }]}>

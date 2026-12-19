@@ -115,6 +115,8 @@ export const profileResult = v.object({
   emailMasked: v.optional(v.string()),
   photoUrl: v.optional(v.string()),
   hasPhone: v.boolean(),
+  /** The owner's own mobile, E.164, to fill in forms. */
+  phone: v.optional(v.string()),
   ageBand: v.union(ageBand, v.null()),
   roles: v.array(role),
   language,

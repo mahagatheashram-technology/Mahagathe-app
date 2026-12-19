@@ -39,7 +39,10 @@ function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = 
     userOnScroll?.(event);
   }, [userOnScroll]);
   const inner = <>{!hall ? <PlaceHalo place={place} /> : null}<View style={[{ paddingTop: edgeToEdgeTop ? 0 : insets.top, flexGrow: 1 }, contentStyle]}>{children}</View></>;
-  return <View style={[styles.screen, { backgroundColor: hall ? v17Hall.ground : colors.ground }]}>
+  // Android draws edge to edge, so the window no longer shrinks for the keyboard: pad here so forms can scroll to
+  // every field and the footer button sits above the keys. Tab screens keep the tab bar where it is.
+  const Root = tabBar ? View : KeyboardAvoidingView;
+  return <Root {...(tabBar ? {} : { behavior: 'padding' as const })} style={[styles.screen, { backgroundColor: hall ? v17Hall.ground : colors.ground }]}>
     <StatusBar style={hall || mode === 'dark' ? 'light' : 'dark'} />
     {hall ? <HallBackground /> : null}
     {scroll ? <ScrollView ref={scrollRef} {...scrollProps} onScroll={onScroll} scrollEventThrottle={scrollProps?.scrollEventThrottle ?? 16} keyboardShouldPersistTaps={scrollProps?.keyboardShouldPersistTaps ?? 'handled'} showsVerticalScrollIndicator={false} style={styles.screen}
@@ -48,7 +51,7 @@ function ScreenBody({ children, place = 'none', scroll = true, footer, tabBar = 
     {scroll && !hall ? <StatusBackdrop height={insets.top} visible={scrolled} /> : null}
     {footer ? <View style={{ paddingBottom: Math.max(0, insets.bottom - S.actionBottom) }}>{footer}</View> : null}
     {tabBar ? <TabBar /> : null}
-  </View>;
+  </Root>;
 }
 export function SectionTitle({ children, link, onPress, style }: { children: string; link?: string; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.section, style]}><T variant="section" style={{ flexShrink: 1 }}>{children}</T>{link ? <MoreLink onPress={onPress}>{link}</MoreLink> : null}</View>;

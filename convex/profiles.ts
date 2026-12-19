@@ -39,6 +39,7 @@ export const me = query({
       ...(user.emailMasked ? { emailMasked: user.emailMasked } : {}),
       ...(profile.photoUrl ? { photoUrl: profile.photoUrl } : {}),
       hasPhone: !!profile.phone,
+      ...(profile.phone ? { phone: profile.phone } : {}),
       ageBand: profile.ageBand ?? null,
       roles: profile.roles ?? [],
       language: profile.language ?? "en",
@@ -315,6 +316,7 @@ export const requestDataExport = query({
       "donations",
       "contentReports",
       "savedVakyams",
+      "savedItems",
       "volunteerApplications",
       "meditationAccess", "meditationAccessAudit", "reflectionNotes", "sanghaForms",
     ] as const;

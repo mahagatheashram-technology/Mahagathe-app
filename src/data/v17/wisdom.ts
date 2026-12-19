@@ -5,11 +5,12 @@
  * Guests (PRD v0.6 §4, D8 pending) can read, save and take the Gunometer: state is device-local until
  * they sign in. Query hooks return `null` for "none" and never `undefined` here because the mock is synchronous.
  */
-import { useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { vakyamDocuments } from '../content/vakyamDocuments';
 import { istDay, useClock } from '../clock';
 import * as fx from '../fixtures';
+import { useGunaResult, useSavedItems, useSetSavedItem } from '../hooks';
 import { getState, setState, useMockState } from '../mockStore';
 import { persistMockV14 } from '../mockV14Persistence';
 import { foldForSearch, semanticScore } from '../search';
@@ -43,19 +44,16 @@ export const SAVED_FILTERS: { value: SavedFilter; label: string }[] = [
 export type SavedEntry = { kind: SavedKind; id: string; title: string; meta: string; savedAt: string; href: string };
 
 export function useIsSaved(kind: SavedKind, id: string): boolean {
-  return useMockState(s => s.savedItems).some(item => item.kind === kind && item.id === id);
+  return useSavedItems().some(item => item.kind === kind && item.id === id);
 }
-/** Adds or removes a bookmark. Never needs an account. */
-export function toggleSaved(kind: SavedKind, id: string) {
-  setState(s => ({
-    savedItems: s.savedItems.some(item => item.kind === kind && item.id === id)
-      ? s.savedItems.filter(item => !(item.kind === kind && item.id === id))
-      : [{ kind, id, savedAt: new Date().toISOString() }, ...s.savedItems],
-  }));
+/** Adds or removes a bookmark. Signed in, it is kept on the account, so it survives restarts. */
+export function useToggleSaved() {
+  const items = useSavedItems(); const set = useSetSavedItem();
+  return useCallback((kind: SavedKind, id: string) => set(kind, id, !items.some(item => item.kind === kind && item.id === id)), [items, set]);
 }
 /** Saved items newest first, with the counts for the filter chips. `all` is the total. */
 export function useSaved(filter: SavedFilter = 'all') {
-  const items = useMockState(s => s.savedItems);
+  const items = useSavedItems();
   return useMemo(() => {
     const entries: SavedEntry[] = [];
     for (const item of items) {
@@ -163,11 +161,15 @@ export function useHelpTopicVakyams(topic: HelpTopic | undefined): SearchOutcome
 export type GunaSummary = { strand: Guna; /** ISO date the result was taken. */ date: string; takenAt: number };
 /** Today's result, or null before the first run. Guests keep theirs on the device. */
 export function useGunaSummary(): GunaSummary | null {
-  const result = useMockState(s => s.gunaResult);
+  const result = useGunaFullResult();
   return useMemo(() => result ? { strand: result.dominant, date: istDay(result.takenAt), takenAt: result.takenAt } : null, [result]);
 }
 /** The full scored result (percentages for the rope and share image). */
-export function useGunaFullResult(): GunaResult | null { return useMockState(s => s.gunaResult); }
+export function useGunaFullResult(): GunaResult | null {
+  // This phone's result, or the one kept on the account, whichever is newer; so it is there again after a restart.
+  const local = useMockState(s => s.gunaResult); const account = useGunaResult() ?? null;
+  return !account ? local : !local ? account : local.takenAt >= account.takenAt ? local : account;
+}
 /** Answers given so far in an unfinished run: question id → 1–5. */
 export function useGunaProgress(): Record<string, number> { return useMockState(s => s.gunaProgress); }
 export function saveGunaAnswer(questionId: string, value: number) { setState(s => ({ gunaProgress: { ...s.gunaProgress, [questionId]: value } })); }

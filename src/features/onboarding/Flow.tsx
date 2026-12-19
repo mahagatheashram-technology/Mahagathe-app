@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -6,9 +6,9 @@ import { T } from '@/components/ui/v17';
 import { useTheme } from '@/theme/ThemeProvider';
 import { v17Size as Z, v17Space as S } from '@/theme/tokens';
 
-/** Focused-flow screens keep their action area above the keyboard. */
+/** Focused-flow screens. `Screen` itself keeps the action area above the keyboard on both platforms. */
 export function FlowFrame({ children }: { children: ReactNode }) {
-  return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>{children}</KeyboardAvoidingView>;
+  return <View style={styles.flex}>{children}</View>;
 }
 /** Page title + supporting line at the flow gutter. */
 export function FlowTitle({ title, body, tone = 'meta' }: { title: string; body?: string; tone?: 'meta' | 'text' }) {

@@ -111,6 +111,7 @@ type UserTable =
   | "donations"
   | "contentReports"
   | "savedVakyams"
+  | "savedItems"
   | "volunteerApplications";
 
 export async function userRows(

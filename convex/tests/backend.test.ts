@@ -1410,6 +1410,7 @@ test("phone: an adult saves a mobile; it is masked for display and required agai
   const me = await client.query(api.profiles.me, {});
   assert.equal(me?.hasPhone, true);
   assert.equal(me?.phoneMasked, "+91 ••••• ••210");
+  assert.equal(me?.phone, "+919876543210", "the owner gets their own mobile back, to fill in forms");
   await t.run(async ctx => { const p = (await ctx.db.query("profiles").collect()).find(row => row.phone); assert.equal(p?.phone, "+919876543210"); });
 });
 
@@ -1429,4 +1430,28 @@ test("photo: a real Google photo is kept, Clerk's generated default is not", asy
   const generated = t.withIdentity({ ...base, subject: "photo-default", tokenIdentifier: "https://clerk.test|photo-default", pictureUrl: `https://img.clerk.com/${token}` });
   await generated.mutation(api.profiles.upsertFromIdentity, { ageBand: "25-44" });
   assert.equal((await generated.query(api.profiles.me, {}))?.photoUrl, undefined);
+});
+
+test("saved: Vākyams and episodes are kept on the account, per person, and removed on request", async () => {
+  const t = await setup();
+  const a = (await account(t, "saver-a")).client; const b = (await account(t, "saver-b")).client;
+  assert.deepEqual(await t.query(api.wisdom.savedItems, {}), []);
+  await assert.rejects(t.mutation(api.wisdom.setSaved, { kind: "vakyam", id: "vk-001", saved: true }));
+  await a.mutation(api.wisdom.setSaved, { kind: "vakyam", id: "vk-001", saved: true });
+  await a.mutation(api.wisdom.setSaved, { kind: "vakyam", id: "vk-001", saved: true });
+  await a.mutation(api.wisdom.setSaved, { kind: "episode", id: "ep-1", saved: true });
+  assert.deepEqual((await a.query(api.wisdom.savedItems, {})).map(r => `${r.kind}:${r.id}`).sort(), ["episode:ep-1", "vakyam:vk-001"]);
+  assert.deepEqual(await b.query(api.wisdom.savedItems, {}), []);
+  await a.mutation(api.wisdom.setSaved, { kind: "vakyam", id: "vk-001", saved: false });
+  assert.deepEqual((await a.query(api.wisdom.savedItems, {})).map(r => r.id), ["ep-1"]);
+});
+
+test("forms: earlier registrations come back after a restart, so they are not offered again", async () => {
+  const t = await setup();
+  const { client } = await account(t, "registered");
+  assert.deepEqual(await client.query(api.sangha.myForms, {}), { programmeIds: [], community: false });
+  const form = { fullName: "Asha", age: 30, mobile: "9845012345", city: "Pune" };
+  await client.mutation(api.sangha.submitForm, { tag: "sangha-programme", programmeId: "yuva", form, consent: true });
+  assert.deepEqual(await client.query(api.sangha.myForms, {}), { programmeIds: ["yuva"], community: false });
+  assert.deepEqual(await t.query(api.sangha.myForms, {}), { programmeIds: [], community: false });
 });

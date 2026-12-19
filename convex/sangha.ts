@@ -322,6 +322,18 @@ export const contactInfo = query({
   handler: async ctx => (await publishedBySlug(ctx, "appSettings", "default"))?.contact ?? null,
 });
 
+/** The signed-in Bandhu's earlier registrations, so a form already sent is never offered again. */
+export const myForms = query({
+  args: {},
+  returns: v.object({ programmeIds: v.array(v.string()), community: v.boolean() }),
+  handler: async ctx => {
+    const user = await getUser(ctx);
+    if (!user) return { programmeIds: [], community: false };
+    const rows = await ctx.db.query("sanghaForms").withIndex("by_user", q => q.eq("userId", user._id)).collect();
+    return { programmeIds: rows.flatMap(r => r.tag === "sangha-programme" && r.programmeId ? [r.programmeId] : []), community: rows.some(r => r.tag === "sangha-community") };
+  },
+});
+
 /**
  * Programme registration (NEW-03) and the community application (NEW-01), tagged `sangha-programme` or
  * `sangha-community`. Validated again here (R2-REG-02); a second submission for the same form returns the first.

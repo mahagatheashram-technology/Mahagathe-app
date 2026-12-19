@@ -255,6 +255,15 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_status", ["status"]),
+  /** Saved Vākyams and episodes, by their public slug. */
+  savedItems: defineTable({
+    userId: v.id("users"),
+    kind: v.union(v.literal("vakyam"), v.literal("episode")),
+    itemId: v.string(),
+    savedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_item", ["userId", "kind", "itemId"]),
   savedVakyams: defineTable({
     userId: v.id("users"),
     vakyamId: v.id("vakyams"),

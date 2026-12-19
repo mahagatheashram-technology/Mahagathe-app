@@ -51,6 +51,8 @@ export type Profile = {
   photoUrl?: string;
   /** Whether a mobile is on file. Adults are asked for one after sign-in. */
   hasPhone?: boolean;
+  /** The owner's own mobile, E.164 (live only), to fill in forms. */
+  phone?: string;
   ageBand: AgeBand | null;
   roles: Role[];
   language: Language;

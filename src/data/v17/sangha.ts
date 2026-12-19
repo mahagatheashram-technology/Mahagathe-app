@@ -10,7 +10,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
 import * as WebBrowser from 'expo-web-browser';
-import { useDonationStatus, useEvents, usePayDonation, useSubmitSanghaForm } from '../hooks';
+import { useDonationStatus, useEvents, useMySanghaForms, usePayDonation, useSubmitSanghaForm } from '../hooks';
 import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -255,23 +255,24 @@ const toInput = (form: ContactForm): SanghaFormInput => ({
 export function useProgrammeRegistration(programmeId: string | undefined) {
   const s = useStore();
   const key = programmeKey(programmeId);
-  const send = useSubmitSanghaForm();
+  const send = useSubmitSanghaForm(); const earlier = useMySanghaForms();
   const submit = useCallback(async (form: ContactForm) => {
     await send('sangha-programme', toInput(form), key);
     update(st => ({ programmeForms: { ...st.programmeForms, [key]: new Date().toISOString() } }));
   }, [key, send]);
-  return { submitted: !!s.programmeForms[key], submit };
+  // Signed in, the account remembers it, so a registration is never offered twice after a restart.
+  return { submitted: !!s.programmeForms[key] || !!earlier?.programmeIds.includes(key), submit };
 }
 
 /** Tagged `sangha-community` on the server. */
 export function useCommunityApplication() {
   const s = useStore();
-  const send = useSubmitSanghaForm();
+  const send = useSubmitSanghaForm(); const earlier = useMySanghaForms();
   const submit = useCallback(async (form: ContactForm) => {
     await send('sangha-community', toInput(form));
     update(() => ({ communityForm: new Date().toISOString() }));
   }, [send]);
-  return { submitted: !!s.communityForm, submit };
+  return { submitted: !!s.communityForm || !!earlier?.community, submit };
 }
 
 // ───────────────────────────── Gifts, monthly gift, receipts ─────────────────────────────

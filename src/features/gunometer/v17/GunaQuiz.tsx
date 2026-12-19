@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { gunaQuestionCount, likert, questionAt } from './quiz';
 import { Icon } from '@/components/ui/Icon';
 import { CircleButton, Option, Screen, Segments, T } from '@/components/ui/v17';
-import { completeGunometer, saveGunaAnswer, useGunaFullResult, useGunaProgress } from '@/data';
+import { completeGunometer, saveGunaAnswer, useGunaFullResult, useGunaProgress, useSaveGunaResult, useSession } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, v17Size as Z, v17Space as S, v17Wisdom as W } from '@/theme/tokens';
 
@@ -14,6 +14,7 @@ const ADVANCE_MS = 220;
 export function GunaQuiz() {
   const router = useRouter(); const { from } = useLocalSearchParams<{ from?: string }>(); const { colors } = useTheme();
   const progress = useGunaProgress(); const existing = useGunaFullResult();
+  const saveToAccount = useSaveGunaResult(); const { canUsePersonalFeatures: member } = useSession();
   const answered = Object.keys(progress).length;
   const [index, setIndex] = useState(() => Math.min(answered, gunaQuestionCount - 1));
   const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
@@ -24,7 +25,12 @@ export function GunaQuiz() {
   const leave = () => existing ? router.replace(resultHref) : router.replace('/(tabs)');
   const finish = async (answers: Record<string, number>) => {
     setBusy(true); setError(null);
-    try { await completeGunometer(answers, startedAt.current); router.replace(resultHref); }
+    try {
+      const result = await completeGunometer(answers, startedAt.current);
+      // Signed in, keep it on the account too, so it is still there after the app is closed.
+      if (member) void saveToAccount(result).catch(() => {});
+      router.replace(resultHref);
+    }
     catch { setError('We could not save your result. Your answers are still here. Please try again.'); lock.current = false; setBusy(false); }
   };
   const answer = (value: number) => {

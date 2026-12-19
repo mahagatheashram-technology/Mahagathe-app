@@ -702,3 +702,20 @@ export function useContactPrefill(): import('./types').ContactPrefill | undefine
 export function useSubmitSanghaForm() {
   return useCallback(async (_tag: 'sangha-programme' | 'sangha-community', _form: import('./types').SanghaFormInput, _programmeId?: string) => { await personalDelay(300); }, []);
 }
+
+// ───────────────────────────── Saved items and earlier forms ─────────────────────────────
+
+/** Mock: Saved lives on the mock store. Newest first, `savedAt` as an ISO string. */
+export function useSavedItems(): { kind: 'vakyam' | 'episode'; id: string; savedAt: string }[] {
+  return useMockState(s => s.savedItems);
+}
+export function useSetSavedItem() {
+  return useCallback((kind: 'vakyam' | 'episode', id: string, saved: boolean) => {
+    setState(s => {
+      const rest = s.savedItems.filter(item => !(item.kind === kind && item.id === id));
+      return { savedItems: saved ? [{ kind, id, savedAt: new Date().toISOString() }, ...rest] : rest };
+    });
+  }, []);
+}
+/** Mock: earlier registrations are remembered on the Sangha store instead. */
+export function useMySanghaForms(): { programmeIds: string[]; community: boolean } | null { return null; }
