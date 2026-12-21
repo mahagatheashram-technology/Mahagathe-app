@@ -2,6 +2,7 @@ import { useAuth, useSignIn, useSignUp, useSSO } from '@clerk/clerk-expo';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { useConvexAuth, useMutation, useQuery } from 'convex/react';
+import { Platform } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { api } from '../../convex/_generated/api';
@@ -10,6 +11,8 @@ import type { AuthProvider, Profile, SessionStatus, Session } from '../data/type
 import { canUsePersonalFeatures } from '../data/session';
 import { phoneWithCountryCode } from '../data/phone';
 import { normaliseEmail } from '../data/email';
+import { appleNameForSignUp, AppleSignInError, isAppleRequestCancelled, isClerkParamRejection } from '../data/appleSignIn';
+import { appleSignInCredential } from '../data/appleNative';
 
 // Lets the web build close the OAuth popup; a no-op on iOS and Android.
 WebBrowser.maybeCompleteAuthSession();
@@ -116,10 +119,42 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
     } finally { busy.current = false; }
   }, [signInState, signUpState, finish]);
 
+  /**
+   * Native Sign in with Apple (iOS): Apple's identity token goes to Clerk as `oauth_token_apple`. A new person
+   * is moved to sign-up with the name Apple shared (it is shared only once). Age and phone come after, through
+   * the same onboarding as every account (AccountRouteGate).
+   */
+  const signInWithApple = useCallback(async () => {
+    if (!signInState.isLoaded || !signUpState.isLoaded) throw new Error('Authentication is still loading.');
+    let credential;
+    try { credential = await appleSignInCredential(); }
+    catch (error: unknown) { if (isAppleRequestCancelled(error)) return 'cancelled' as const; throw error; }
+    const attempt = await signInState.signIn.create({ strategy: 'oauth_token_apple', token: credential.identityToken });
+    if (attempt.firstFactorVerification?.status === 'transferable') {
+      const name = appleNameForSignUp({ givenName: credential.givenName, familyName: credential.familyName });
+      let created;
+      try { created = await signUpState.signUp.create({ transfer: true, ...name }); }
+      catch (error: unknown) {
+        // Name fields switched off in Clerk: never block sign-up on them.
+        if (!Object.keys(name).length || !isClerkParamRejection(error)) throw error;
+        created = await signUpState.signUp.create({ transfer: true });
+      }
+      if (created.status !== 'complete' || !created.createdSessionId)
+        throw new AppleSignInError('Your account needs more details before it can be created. Please continue with Google or email.');
+      await finish(created.createdSessionId, signUpState.setActive);
+      return 'complete' as const;
+    }
+    if (attempt.status === 'complete' && attempt.createdSessionId) { await finish(attempt.createdSessionId); return 'complete' as const; }
+    if (attempt.status === 'needs_second_factor')
+      throw new AppleSignInError('This account needs an extra verification step the app does not support yet. Please sign in the way you set it up.');
+    throw new AppleSignInError('Apple sign-in didn’t finish. Please try again.');
+  }, [signInState, signUpState, finish]);
+
   const signInWithProvider = useCallback(async (provider: AuthProvider) => {
     if (busy.current) return 'cancelled' as const;
     busy.current = true;
     try {
+      if (provider === 'apple' && Platform.OS === 'ios') return await signInWithApple();
       const { createdSessionId, setActive, authSessionResult } = await startSSOFlow({
         strategy: provider === 'google' ? 'oauth_google' : 'oauth_apple',
         // In Expo Go this is exp://…/--/sso-callback; in a build, mahagathe://sso-callback.
@@ -130,7 +165,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
       if (authSessionResult?.type === 'success') throw new Error(MISSING_REQUIREMENTS);
       return 'cancelled' as const;
     } finally { busy.current = false; }
-  }, [startSSOFlow, finish]);
+  }, [startSSOFlow, finish, signInWithApple]);
 
   const signOut = useCallback(async () => {
     await auth.signOut();

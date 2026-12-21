@@ -9,6 +9,7 @@
  */
 
 import type * as alerts from "../alerts.js";
+import type * as appleAuth from "../appleAuth.js";
 import type * as clock from "../clock.js";
 import type * as cms from "../cms.js";
 import type * as crons from "../crons.js";
@@ -16,6 +17,7 @@ import type * as dana from "../dana.js";
 import type * as embeddings from "../embeddings.js";
 import type * as http from "../http.js";
 import type * as itihasa from "../itihasa.js";
+import type * as lib_appleRevocation from "../lib/appleRevocation.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_content from "../lib/content.js";
 import type * as lib_logic from "../lib/logic.js";
@@ -41,6 +43,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   alerts: typeof alerts;
+  appleAuth: typeof appleAuth;
   clock: typeof clock;
   cms: typeof cms;
   crons: typeof crons;
@@ -48,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   embeddings: typeof embeddings;
   http: typeof http;
   itihasa: typeof itihasa;
+  "lib/appleRevocation": typeof lib_appleRevocation;
   "lib/auth": typeof lib_auth;
   "lib/content": typeof lib_content;
   "lib/logic": typeof lib_logic;

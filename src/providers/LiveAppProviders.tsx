@@ -5,6 +5,7 @@ import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import type { ReactNode } from 'react';
 
 import { clerkPublishableKey, convexUrl, isLiveBackend } from '../data/backend';
+import { AppleCredentialWatcher } from './AppleCredentialWatcher';
 import { LiveSessionProvider } from './LiveSessionProvider';
 
 const convex = isLiveBackend ? new ConvexReactClient(convexUrl!) : null;
@@ -14,7 +15,7 @@ export function LiveAppProviders({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider publishableKey={clerkPublishableKey!} tokenCache={tokenCache}>
       <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-        <LiveSessionProvider>{children}</LiveSessionProvider>
+        <LiveSessionProvider><AppleCredentialWatcher />{children}</LiveSessionProvider>
       </ConvexProviderWithClerk>
     </ClerkProvider>
   );

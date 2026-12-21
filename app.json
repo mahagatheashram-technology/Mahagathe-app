@@ -9,7 +9,12 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "org.mahagathe.app",
-      "supportsTablet": false
+      "buildNumber": "2",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "org.mahagathe.app",
@@ -56,6 +61,7 @@
         }
       ],
       "expo-secure-store",
+      "expo-apple-authentication",
       "expo-sharing",
       [
         "expo-notifications",

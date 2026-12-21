@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomActions, Button, Input, Option, Sheet, T, TimeWheel, type WheelTime } from '@/components/ui/v17';
-import { ONBOARDING_AGE_BANDS, formatReminderTime, formatRupees, type OnboardingAgeBand } from '@/data';
+import { AppleConfirmationCancelledError, ONBOARDING_AGE_BANDS, formatReminderTime, formatRupees, type OnboardingAgeBand } from '@/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Appearance } from '@/theme/tokens';
 import { v17Size as Z, v17Space as S } from '@/theme/tokens';
@@ -97,11 +97,13 @@ export function DeleteSheet({ visible, gift, onConfirm, onClose }: { visible: bo
   return <Sheet visible={visible} onClose={onClose} title="Delete your account?"><DeleteBody gift={gift} onConfirm={onConfirm} onClose={onClose} /></Sheet>;
 }
 function DeleteBody({ gift, onConfirm, onClose }: { gift: number | null; onConfirm: () => Promise<void>; onClose: () => void }) {
-  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState<string | null>(null);
   const { colors } = useTheme();
   const confirm = async () => {
-    setBusy(true); setFailed(false);
-    try { await onConfirm(); } catch { setFailed(true); setBusy(false); }
+    setBusy(true); setFailed(null);
+    try { await onConfirm(); } catch (e: unknown) {
+      setFailed(e instanceof AppleConfirmationCancelledError ? e.message : 'We could not delete your account. Please try again.'); setBusy(false);
+    }
   };
   const group = (heading: string, lines: string[]) => <View style={styles.group}>
     <T variant="item">{heading}</T>
@@ -112,7 +114,7 @@ function DeleteBody({ gift, onConfirm, onClose }: { gift: number | null; onConfi
     {group('Deleted', DELETED)}
     {gift != null ? group('Stopped', [`Your monthly donation of ${formatRupees(gift)}`]) : null}
     {group('Kept', ['Gift receipts, for as long as tax law requires'])}
-    {failed ? <T variant="meta" color={colors.redText} accessibilityLiveRegion="polite">We could not delete your account. Please try again.</T> : null}
+    {failed ? <T variant="meta" color={colors.redText} accessibilityLiveRegion="polite">{failed}</T> : null}
     <BottomActions style={styles.noSide}>
       <Button label="Delete my account" disabled={busy} onPress={confirm} />
       <Button label="Keep my account" kind="tertiary" disabled={busy} onPress={onClose} />

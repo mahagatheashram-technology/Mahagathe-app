@@ -10,6 +10,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useClock } from '../clock';
 import * as fx from '../fixtures';
 import * as WebBrowser from 'expo-web-browser';
+import { Linking, Platform } from 'react-native';
 import { useDonationStatus, useEvents, useMyDonations, useMySanghaForms, usePayDonation, useSubmitSanghaForm } from '../hooks';
 import type { AppPhotoKey, EventItem, SanghaFormInput } from '../types';
 
@@ -225,8 +226,11 @@ export function useGive() {
       // Live: a one-time gift through a Razorpay payment page. Monthly giving is not offered yet.
       if (input.repeat) throw new Error('Monthly giving is coming soon.');
       const { donationId, url } = await pay.start({ amount: input.amount, causeId: input.causeId });
-      await WebBrowser.openAuthSessionAsync(url, PAYMENT_RETURN);
-      const status = await pay.check(donationId).catch(() => 'pending' as const);
+      // iOS: App Store rules (3.2.2) send donations to Safari, not an in-app page. Razorpay's return link
+      // (mahagathe://give/result) brings the person back, and the result screen re-checks on return.
+      let status: GiveOutcome['status'] = 'pending';
+      if (Platform.OS === 'ios') await Linking.openURL(url);
+      else { await WebBrowser.openAuthSessionAsync(url, PAYMENT_RETURN); status = await pay.check(donationId).catch(() => 'pending' as const); }
       const outcome: GiveOutcome = { id: donationId, status, amount: input.amount, causeId: input.causeId, causeName: causeName(input.causeId), repeat: false,
         date: new Date().toISOString(), ref: `MGF-${donationId.slice(-8).toUpperCase()}` };
       update(st => ({ outcomes: { ...st.outcomes, [outcome.id]: outcome }, lastGive: input, ...(status === 'success' ? { receipts: [receiptFor(outcome, input), ...st.receipts] } : {}) }));
